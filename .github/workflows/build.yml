@@ -48,8 +48,9 @@ jobs:
       - name: Build for devices, unsigned
         run: |
           flutter build ios --release --no-codesign -v > "$RUNNER_TEMP/build.log" 2>&1 || {
-            grep -nE "error|Error:|undefined|Undefined|requires|FAILED" "$RUNNER_TEMP/build.log" | cut -c1-400 | sort -u -k2 | head -60
-            tail -c 6000 "$RUNNER_TEMP/build.log"
+            # The first few real errors with what surrounds them, without Xcode's list of settings.
+            grep -vE "^ +(export )?[A-Z_a-z0-9]+ ?\\\\?=" "$RUNNER_TEMP/build.log" | grep -nE -B2 -A12 "FAILED:|[^a-z]error: |CMake Error|Undefined symbols|ld: " | cut -c1-600 | head -150
+            tail -c 3000 "$RUNNER_TEMP/build.log"
             exit 1
           }
       - name: Read and convert every format on the simulator

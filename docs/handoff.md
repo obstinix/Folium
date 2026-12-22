@@ -15,7 +15,8 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 - [x] Library: grid, list, shelves, favourites, search, sort, filter
 - [x] Reader: pages, scrolling, contents, links, search, bookmarks, highlights, notes, appearance
 - [x] Places that survive layout changes and database upgrades
-- [x] Conversion to PDF: batches, progress, cancelling, interruption, history
+- [x] Conversion to PDF: batches, progress, cancelling, interruption, history, saving a copy
+- [x] Sharing notes as a Markdown file
 - [x] Small phone, phone, landscape and tablet sizes, 200 % text, light and dark
 - [x] Android release build
 
@@ -24,7 +25,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 - [ ] CBR: compressed RAR5 not tested with a real comic
 - [ ] Reading aloud: tried on the emulator's voice only
 - [ ] Word lookup: relies on an app or the system; no dictionary of its own
-- [ ] Pinch zoom, sharing notes and saving a copy: built, not checked by hand
+- [ ] Pinch zoom: built, but the emulator has no second finger to check it with; double-tap zoom was checked
 
 ### Blocked from outside
 - [ ] iOS build and test: needs a Mac, or a free hosted runner
@@ -41,7 +42,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 
 ## Things worth knowing
 
-- **Never rename a Kindle or comic reading copy.** Positions refer to it, not to the original.
+- Positions in Kindle, comic, RTF and PostScript books refer to the reading copy, not to the original. A change in how copies are made moves the marks in books already in a library.
 - `fz_try` in the engine uses `setjmp`. A local variable changed inside and read afterwards needs `fz_var`, or the value can be lost in release builds.
 - Functions passed to an isolate must be top-level, or they drag the whole screen along with them.
 - Widget tests that touch the database run inside `tester.runAsync`; under the fake clock they hang.

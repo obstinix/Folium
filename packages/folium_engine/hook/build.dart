@@ -31,7 +31,7 @@ void main(List<String> args) async {
       File('${buildDir.path}/ghostscript.path').readAsStringSync(),
       File('${buildDir.path}/ghostscript_resources.bin'),
     );
-    await _run(tools.ninja, ['-C', buildDir.path, 'folium_engine', 'folium_ps']);
+    await _run(tools.ninja, ['-C', buildDir.path, '-k', '0', 'folium_engine', 'folium_ps']);
 
     final extension = switch (code.targetOS) {
       OS.windows => 'dll',
@@ -75,7 +75,7 @@ List<String> _targetFlags(CodeConfig code) {
         '-DCMAKE_SYSTEM_NAME=iOS',
         '-DCMAKE_OSX_SYSROOT=${code.iOS.targetSdk == IOSSdk.iPhoneOS ? 'iphoneos' : 'iphonesimulator'}',
         '-DCMAKE_OSX_ARCHITECTURES=${code.targetArchitecture == Architecture.arm64 ? 'arm64' : 'x86_64'}',
-        '-DCMAKE_OSX_DEPLOYMENT_TARGET=${code.iOS.deploymentVersion}',
+        '-DCMAKE_OSX_DEPLOYMENT_TARGET=${code.iOS.deploymentVersion.major}.${code.iOS.deploymentVersion.minor}',
         '-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY',
       ];
     case OS.macOS:
