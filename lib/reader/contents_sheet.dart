@@ -40,6 +40,7 @@ class _ContentsSheetState extends ConsumerState<_ContentsSheet> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final book = widget.book;
+    final nested = book.outline.any((e) => e.level > 0);
     final marks = ref.watch(marksProvider(book.book.id)).value ?? const <Mark>[];
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.82,
@@ -67,7 +68,7 @@ class _ContentsSheetState extends ConsumerState<_ContentsSheet> {
                             decoration: here ? BoxDecoration(border: Border(left: BorderSide(color: c.ribbon, width: 4))) : null,
                             padding: EdgeInsets.only(left: Space.gutter - (here ? 4 : 0) + 18.0 * entry.level.clamp(0, 4), right: Space.gutter),
                             child: Row(children: [
-                              Expanded(child: Text(entry.title.isEmpty ? 'Untitled' : entry.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.type.bodyLarge?.copyWith(height: 1.25, fontWeight: here || entry.level == 0 ? FontWeight.w600 : FontWeight.w400, color: here ? c.ink : null))),
+                              Expanded(child: Text(entry.title.isEmpty ? 'Untitled' : entry.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.type.bodyLarge?.copyWith(height: 1.25, fontWeight: here || (entry.level == 0 && nested) ? FontWeight.w600 : FontWeight.w400, color: here ? c.ink : null))),
                               if (page != null) Padding(padding: const EdgeInsets.only(left: Space.m), child: Text('${page + 1}', style: context.type.bodyMedium?.copyWith(color: c.muted))),
                             ]),
                           ),

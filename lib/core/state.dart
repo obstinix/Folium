@@ -65,7 +65,7 @@ Future<void> installFonts(LibraryFiles files) async {
   final stamp = files.resolve('fonts/.version');
   if (await stamp.exists() && await stamp.readAsString() == version) return;
   await files.fonts.create(recursive: true);
-  for (final family in [BookFont.literata, BookFont.vollkorn, BookFont.atkinson, BookFont.openDyslexic]) {
+  for (final family in BookFont.values) {
     final extension = family == BookFont.openDyslexic ? 'otf' : 'ttf';
     for (final style in ['Regular', 'Bold', 'Italic', 'BoldItalic']) {
       final name = '${family.family}-$style.$extension';

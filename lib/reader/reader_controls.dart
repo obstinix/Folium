@@ -268,8 +268,8 @@ class BackPill extends StatelessWidget {
       color: c.ink,
       borderRadius: BorderRadius.circular(8),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        InkWell(onTap: onBack, child: Padding(padding: const EdgeInsets.fromLTRB(Space.l, 14, Space.m, 14), child: Text('Back to where you were', style: context.type.labelLarge?.copyWith(color: c.ground)))),
-        IconButton(tooltip: 'Stay here', onPressed: onDismiss, icon: Glyph(FoliumIcon.close, size: 18, color: c.ground)),
+        InkWell(onTap: onBack, child: Padding(padding: const EdgeInsets.fromLTRB(Space.l, 9, Space.s, 9), child: Text('Back to where you were', style: context.type.labelLarge?.copyWith(color: c.ground)))),
+        Tooltip(message: 'Stay here', child: InkWell(onTap: onDismiss, child: SizedBox(width: 44, height: 38, child: Center(child: Glyph(FoliumIcon.close, size: 16, color: c.ground))))),
       ]),
     );
   }

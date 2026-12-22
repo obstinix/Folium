@@ -72,11 +72,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final all = library.value ?? const <Book>[];
     _selected.removeWhere((id) => all.every((b) => b.id != id));
     final searching = _searching && _query.text.trim().isNotEmpty;
-    final books = searching ? searchBooks(all, _query.text) : ref.watch(visibleBooksProvider);
     final view = ref.watch(libraryViewProvider);
     final importing = ref.watch(importControllerProvider);
     final current = ([...all.where((b) => b.openedAt != null && b.finishedAt == null)]..sort((a, b) => b.openedAt!.compareTo(a.openedAt!))).firstOrNull;
     final showCurrent = !_searching && _selected.isEmpty && current != null && view.group == const BuiltIn(BuiltInGroup.all) && view.formats.isEmpty;
+    // The current book already stands at the top; no need to show it twice.
+    final books = searching ? searchBooks(all, _query.text) : ref.watch(visibleBooksProvider).where((b) => !showCurrent || view.sort != LibrarySort.opened || b.id != current.id).toList();
 
     return PopScope(
       canPop: _selected.isEmpty && !_searching,
@@ -118,7 +119,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           if (showCurrent) SliverToBoxAdapter(child: _CurrentBook(book: current, onDetails: () => _details(current))),
                           if (!_searching) SliverToBoxAdapter(child: _Groups(onManage: () => showShelvesSheet(context))),
                           if (books.isEmpty)
-                            SliverToBoxAdapter(child: _nothingHere(searching, view))
+                            SliverToBoxAdapter(child: showCurrent ? null : _nothingHere(searching, view))
                           else if (view.asList)
                             SliverPadding(
                               padding: const EdgeInsets.only(top: Space.s),

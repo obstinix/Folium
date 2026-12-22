@@ -12,7 +12,8 @@ Future<void> showAppearanceSheet(BuildContext context, {required bool reflowable
       context: context,
       isScrollControlled: true,
       barrierColor: Colors.transparent,
-      shape: RoundedRectangleBorder(side: BorderSide(color: context.colors.hairline), borderRadius: const BorderRadius.vertical(top: Radius.circular(14))),
+      backgroundColor: Colors.transparent,
+      showDragHandle: false,
       builder: (_) => _AppearanceSheet(reflowable: reflowable, comic: comic),
     );
 
@@ -29,13 +30,15 @@ class _AppearanceSheet extends ConsumerWidget {
     return Theme(
       data: buildTheme(style.theme.isDark ? Brightness.dark : Brightness.light, c),
       child: Builder(
-        builder: (context) => ColoredBox(
+        builder: (context) => Material(
           color: c.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(side: BorderSide(color: c.hairline), borderRadius: const BorderRadius.vertical(top: Radius.circular(14))),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.56),
             child: ListView(
               shrinkWrap: true,
-              padding: EdgeInsets.fromLTRB(Space.gutter, 0, Space.gutter, MediaQuery.viewPaddingOf(context).bottom + Space.l),
+              padding: EdgeInsets.fromLTRB(Space.gutter, Space.gutter, Space.gutter, MediaQuery.viewPaddingOf(context).bottom + Space.l),
               children: [
                 if (!comic) ...[
                   _ThemeRow(style: style, onChanged: change),
@@ -53,7 +56,7 @@ class _AppearanceSheet extends ConsumerWidget {
                       child: SizedBox(
                         height: 48,
                         child: Row(children: [
-                          Expanded(child: Text(font.label, style: TextStyle(fontFamily: font.previewFamily, fontSize: 18, color: c.ink))),
+                          Expanded(child: Text(font.label, style: TextStyle(fontFamily: font.family, fontSize: 18, color: c.ink))),
                           if (style.font == font) Glyph(FoliumIcon.check, color: c.accent),
                         ]),
                       ),

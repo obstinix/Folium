@@ -524,7 +524,10 @@ class ReaderController extends ChangeNotifier {
   Future<void> close() async {
     await save();
     dispose();
+    await _closing;
   }
+
+  Future<void>? _closing;
 
   @override
   void dispose() {
@@ -532,7 +535,7 @@ class ReaderController extends ChangeNotifier {
     _disposed = true;
     _saveTimer?.cancel();
     _images.clear();
-    if (_opened) unawaited(_worker.close());
+    if (_opened) _closing = _worker.close();
     super.dispose();
   }
 }

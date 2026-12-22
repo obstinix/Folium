@@ -165,7 +165,7 @@ class ConversionQueue extends Notifier<ActiveConversion?> {
       final options = ConversionOptions.decode(job.options);
       final format = BookFormat.byName(book.format)!;
       final request = (input: library.readable(book).path, kind: format.engineKind, output: part.path, title: book.title, author: book.author ?? '', layout: options.layout, fonts: files.fonts.path, progress: progress.address);
-      final pages = await Isolate.run(() => convertFile(request));
+      final pages = await _onOwnIsolate(request);
       await part.rename(output.path);
       String? savedTo, problem;
       if (options.folder case final folder?) {
@@ -191,6 +191,9 @@ class ConversionQueue extends Notifier<ActiveConversion?> {
     }
   }
 }
+
+/// Kept out of the class so that the closure carries only the request.
+Future<int> _onOwnIsolate(ConversionRequest request) => Isolate.run(() => convertFile(request), debugName: 'folium-convert');
 
 typedef ConversionRequest = ({String input, String kind, String output, String title, String author, PageLayout layout, String fonts, int progress});
 

@@ -22,7 +22,6 @@ class PageTheme {
 
 enum BookFont {
   literata('Literata', 'Literata'),
-  charis('Charis', 'Charis SIL'),
   vollkorn('Vollkorn', 'Vollkorn'),
   atkinson('Atkinson', 'Atkinson'),
   openDyslexic('OpenDyslexic', 'OpenDyslexic');
@@ -30,9 +29,6 @@ enum BookFont {
   const BookFont(this.label, this.family);
   final String label;
   final String family;
-
-  /// Charis is built into the engine only, so its name is shown in Literata.
-  String get previewFamily => this == charis ? 'Literata' : family;
 }
 
 enum PageFlow { paged, scroll }

@@ -96,7 +96,8 @@ EngineTask<List<SearchHit>> searchPages(int chapter, int from, int to, String qu
           var left = at - 48, right = end + 64;
           left = left <= 0 ? 0 : source.indexOf(' ', left) + 1;
           if (left > at) left = at;
-          if (right >= source.length) right = source.length;
+          right = right >= source.length ? source.length : source.lastIndexOf(' ', right);
+          if (right < end) right = end;
           hits.add(SearchHit(section: sectionIsPage ? pages[at] : chapter, start: offsets[at], end: offsets[end - 1] + 1, page: pages[at], before: source.substring(left, at), match: source.substring(at, end), after: source.substring(end, right)));
         }
         text.clear();
@@ -125,10 +126,11 @@ EngineTask<List<SearchHit>> searchPages(int chapter, int from, int to, String qu
             offset++;
             gap = false;
           } else if (c == 0x2D || (c >= 0x2010 && c <= 0x2011)) {
-            if (ends && !chars.endsBlock(i)) continue;
+            // Drop the hyphen of a word split across lines, keep "Croquet-Ground".
+            if (ends && !chars.endsBlock(i) && i + 1 < chars.length && lowerCase(chars.codepoints[i + 1]) == chars.codepoints[i + 1]) continue;
             add(0x2D, 0x2D, page);
             gap = false;
-            if (!ends) continue;
+            continue;
           } else if (c == 0xAD) {
             continue;
           }

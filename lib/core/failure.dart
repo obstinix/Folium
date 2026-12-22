@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:folium_engine/folium_engine.dart';
 
 /// A problem worth explaining to the reader, in plain words.
@@ -18,6 +19,7 @@ class Failure implements Exception {
         EngineFailure.generic => const Failure('Folium could not open this file.'),
       };
     }
+    debugPrint('Unexpected failure: $error');
     return const Failure('Something went wrong with this file.');
   }
 

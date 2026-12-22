@@ -128,6 +128,7 @@ ThemeData buildTheme(Brightness brightness, [FoliumColors? palette]) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
+      titleSpacing: 4,
       titleTextStyle: text.headlineSmall,
       systemOverlayStyle: systemBars(brightness),
     ),

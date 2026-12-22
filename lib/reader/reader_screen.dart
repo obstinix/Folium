@@ -429,7 +429,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
             autofocus: true,
             onKeyEvent: _key,
             child: Scaffold(
-              backgroundColor: colors.ground,
+              // A shade off the paper, so that the edges of fixed pages show.
+              backgroundColor: _book.ready && !_book.reflowable ? Color.lerp(shown.theme.paper, shown.theme.ink, shown.theme.isDark ? 0.10 : 0.07) : colors.ground,
               resizeToAvoidBottomInset: false,
               body: Builder(builder: (context) {
                 if (_failure case final failure?) {
@@ -480,7 +481,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                     Positioned(
                       left: 0,
                       right: 0,
-                      bottom: _insets.bottom + 44,
+                      bottom: _insets.bottom + 2,
                       child: Center(child: BackPill(onBack: _book.goBack, onDismiss: _book.forgetBack)),
                     ),
                 ]);
