@@ -11,7 +11,7 @@ import 'package:folium/reader/engine_worker.dart';
 import 'package:folium/storage/database.dart';
 import 'package:folium/storage/library_files.dart';
 
-final samples = Platform.environment['FOLIUM_SAMPLES'] ?? 'C:/dev/samples';
+final samples = Platform.environment['FOLIUM_SAMPLES'] ?? 'test/samples';
 final sources = '${Directory.current.path}/packages/folium_engine/native/.sources';
 
 void main() {

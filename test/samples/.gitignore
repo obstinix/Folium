@@ -1,0 +1,7 @@
+# Only the small generated samples are kept here. The rest comes from
+# tool/samples/get_samples.py and tool/samples/make_samples.py.
+/alice.*
+/moby.*
+/abomb.*
+/large.pdf
+/images.pdf

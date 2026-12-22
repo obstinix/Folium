@@ -73,3 +73,18 @@ for i in range(24):
     im=Image.effect_noise((1600,1200),80).convert('RGB'); ImageDraw.Draw(im).text((80,80),f'Picture {i+1}',fill='white',font_size=120)
     b=io.BytesIO(); im.save(b,'JPEG',quality=80); pdf.drawImage(ImageReader(b),0,0,800,600); pdf.showPage()
 pdf.save()
+
+# EPUB with contents, a picture, a footnote link and enough text to turn pages.
+def chapter(n,body): return f'<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter {n}</title></head><body><h1 id="top">Chapter {n}</h1>{body}</body></html>'
+words=lambda n: ''.join(f'<p>Chapter {n}, paragraph {i}: a reader turns the page and the story goes on, line after line, until the lamp burns low.</p>' for i in range(1,31))
+epub=zipfile.ZipFile('sample.epub','w',zipfile.ZIP_DEFLATED)
+epub.writestr('mimetype','application/epub+zip',zipfile.ZIP_STORED)
+epub.writestr('META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+epub.writestr('OEBPS/cover.jpg',png('Folium',(27,88,67),fmt='JPEG'))
+epub.writestr('OEBPS/c1.xhtml',chapter(1,'<p><img src="cover.jpg" alt=""/></p><p>See the <a href="c3.xhtml#note">note</a>.</p>'+words(1)))
+epub.writestr('OEBPS/c2.xhtml',chapter(2,words(2)))
+epub.writestr('OEBPS/c3.xhtml',chapter(3,words(3)+'<p id="note">Note: the end.</p>'))
+epub.writestr('OEBPS/nav.xhtml','<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Contents</title></head><body><nav epub:type="toc"><ol>'+''.join(f'<li><a href="c{n}.xhtml">Chapter {n}</a></li>' for n in (1,2,3))+'</ol></nav></body></html>')
+epub.writestr('OEBPS/toc.ncx','<?xml version="1.0" encoding="utf-8"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head/><docTitle><text>Folium Sampler</text></docTitle><navMap>'+''.join(f'<navPoint id="n{n}" playOrder="{n}"><navLabel><text>Chapter {n}</text></navLabel><content src="c{n}.xhtml"/></navPoint>' for n in (1,2,3))+'</navMap></ncx>')
+epub.writestr('OEBPS/book.opf','<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:isbn:9780306406157</dc:identifier><dc:title>Folium Sampler</dc:title><dc:creator>Anna Reader</dc:creator><dc:language>en</dc:language><meta property="dcterms:modified">2026-01-01T00:00:00Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="cover" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>'+''.join(f'<item id="c{n}" href="c{n}.xhtml" media-type="application/xhtml+xml"/>' for n in (1,2,3))+'</manifest><spine toc="ncx">'+''.join(f'<itemref idref="c{n}"/>' for n in (1,2,3))+'</spine></package>')
+epub.close()

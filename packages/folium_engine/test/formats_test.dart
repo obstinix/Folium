@@ -1,12 +1,12 @@
 // Exercises every natively handled format against real documents.
-// Extra samples are looked up in FOLIUM_SAMPLES; missing ones are skipped.
+// Samples are looked up in test/samples or FOLIUM_SAMPLES; missing ones are skipped.
 import 'dart:io';
 
 import 'package:folium_engine/folium_engine.dart';
 import 'package:test/test.dart';
 
 final sources = '${Directory.current.path}/native/.sources';
-final samples = Platform.environment['FOLIUM_SAMPLES'] ?? 'C:/dev/samples';
+final samples = Platform.environment['FOLIUM_SAMPLES'] ?? '../../test/samples';
 late Directory temp;
 
 EngineDocument open(String path, String kind) {
