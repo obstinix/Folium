@@ -1,0 +1,13 @@
+name: folium_engine
+description: Offline document engine for Folium (MuPDF, DjVuLibre, libmobi, libarchive).
+version: 1.0.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+dependencies:
+  code_assets: ^2.2.0
+  ffi: ^2.2.0
+  hooks: ^2.2.0
+dev_dependencies:
+  test: ^1.25.0
