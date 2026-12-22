@@ -290,7 +290,7 @@ class _ReaderPageState extends State<ReaderPage> {
     final accent = dark ? const Color(0xFF8AC9AE) : const Color(0xFF1B5843);
     return SizedBox(
       width: size.width,
-      height: size.height,
+      height: book.shownHeight(widget.page) * _scale,
       child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -300,7 +300,7 @@ class _ReaderPageState extends State<ReaderPage> {
           child: Semantics(
             label: info?.text.substring(0, info.text.length),
             textDirection: TextDirection.ltr,
-            child: RepaintBoundary(child: CustomPaint(painter: _PagePainter(_image, _detail, _detailRect, overlays, paper, dark))),
+            child: RepaintBoundary(child: CustomPaint(painter: _PagePainter(_image, size, _detail, _detailRect, overlays, paper, dark))),
           ),
         ),
         if (_failed) Center(child: Text('This page could not be drawn.', style: TextStyle(fontFamily: 'Atkinson', fontSize: 14, color: theme.ink))),
@@ -314,8 +314,9 @@ class _ReaderPageState extends State<ReaderPage> {
 }
 
 class _PagePainter extends CustomPainter {
-  const _PagePainter(this.image, this.detail, this.detailRect, this.overlays, this.paper, this.dark);
+  const _PagePainter(this.image, this.imageSize, this.detail, this.detailRect, this.overlays, this.paper, this.dark);
   final ui.Image? image, detail;
+  final Size imageSize;
   final Rect detailRect;
   final List<(Color, List<Rect>)> overlays;
   final Color paper;
@@ -324,10 +325,11 @@ class _PagePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final whole = Offset.zero & size;
+    canvas.clipRect(whole);
     canvas.drawRect(whole, Paint()..color = paper);
     final smooth = Paint()..filterQuality = FilterQuality.medium;
     void draw(ui.Image image, Rect target) => canvas.drawImageRect(image, Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()), target, smooth);
-    if (image != null) draw(image!, whole);
+    if (image != null) draw(image!, Offset.zero & imageSize);
     if (detail != null) draw(detail!, detailRect);
     // Multiplying (or screening, on dark paper) colours the paper, not the ink.
     for (final (color, boxes) in overlays) {

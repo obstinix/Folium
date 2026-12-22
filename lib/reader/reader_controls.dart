@@ -241,14 +241,15 @@ class SpeechBar extends StatelessWidget {
           top: false,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.xs),
-            child: Row(children: [
+            // A slider takes all the height it is offered.
+            child: SizedBox(height: 52, child: Row(children: [
               GlyphButton(FoliumIcon.previous, label: 'Previous sentence', onPressed: () => speech.skip(-1)),
               GlyphButton(speech.playing ? FoliumIcon.pause : FoliumIcon.play, label: speech.playing ? 'Pause' : 'Play', onPressed: speech.playing ? speech.pause : speech.resume),
               GlyphButton(FoliumIcon.next, label: 'Next sentence', onPressed: () => speech.skip(1)),
               Expanded(child: Slider(value: speech.rate, min: 0.2, divisions: 16, semanticFormatterCallback: (v) => 'Speed ${(v * 2).toStringAsFixed(1)} times', onChanged: onRate)),
               SizedBox(width: 38, child: Text('${(speech.rate * 2).toStringAsFixed(1)}×', style: context.type.labelMedium)),
               GlyphButton(FoliumIcon.close, label: 'Stop listening', onPressed: speech.stop),
-            ]),
+            ])),
           ),
         ),
       ),

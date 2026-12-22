@@ -75,20 +75,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final view = ref.watch(libraryViewProvider);
     final importing = ref.watch(importControllerProvider);
     final current = ([...all.where((b) => b.openedAt != null && b.finishedAt == null)]..sort((a, b) => b.openedAt!.compareTo(a.openedAt!))).firstOrNull;
-    final showCurrent = !_searching && _selected.isEmpty && current != null && view.group == const BuiltIn(BuiltInGroup.all) && view.formats.isEmpty;
+    final showCurrent = !_searching && current != null && view.group == const BuiltIn(BuiltInGroup.all) && view.formats.isEmpty;
     // The current book already stands at the top; no need to show it twice.
     final books = searching ? searchBooks(all, _query.text) : ref.watch(visibleBooksProvider).where((b) => !showCurrent || view.sort != LibrarySort.opened || b.id != current.id).toList();
 
     return PopScope(
-      canPop: _selected.isEmpty && !_searching,
+      canPop: _selected.isEmpty && !_searching && view.group == const BuiltIn(BuiltInGroup.all),
       onPopInvokedWithResult: (popped, _) {
         if (popped) return;
         setState(() {
           if (_selected.isNotEmpty) {
             _selected.clear();
-          } else {
+          } else if (_searching) {
             _searching = false;
             _query.clear();
+          } else {
+            ref.read(libraryViewProvider.notifier).show(const BuiltIn(BuiltInGroup.all));
           }
         });
       },
@@ -116,8 +118,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             ),
                           )
                         else ...[
-                          if (showCurrent) SliverToBoxAdapter(child: _CurrentBook(book: current, onDetails: () => _details(current))),
-                          if (!_searching) SliverToBoxAdapter(child: _Groups(onManage: () => showShelvesSheet(context))),
+                          if (showCurrent) SliverToBoxAdapter(child: _CurrentBook(book: current, selecting: _selected.isNotEmpty, selected: _selected.contains(current.id), onTap: () => _tap(current), onLongPress: () => _toggle(current))),
+                          if (!_searching) SliverToBoxAdapter(child: _Groups(onManage: (none) => none ? createShelf(context, ref) : showShelvesSheet(context))),
                           if (books.isEmpty)
                             SliverToBoxAdapter(child: showCurrent ? null : _nothingHere(searching, view))
                           else if (view.asList)
@@ -238,9 +240,10 @@ String positionLabel(Book book) {
 }
 
 class _CurrentBook extends ConsumerWidget {
-  const _CurrentBook({required this.book, required this.onDetails});
+  const _CurrentBook({required this.book, required this.selecting, required this.selected, required this.onTap, required this.onLongPress});
   final Book book;
-  final VoidCallback onDetails;
+  final bool selecting, selected;
+  final VoidCallback onTap, onLongPress;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -249,15 +252,16 @@ class _CurrentBook extends ConsumerWidget {
     final width = math.min(height * book.coverAspect.clamp(0.62, 1.4), 170.0);
     return Semantics(
       button: true,
-      label: 'Continue reading ${book.title}, ${positionLabel(book)}',
+      selected: selecting ? selected : null,
+      label: '${selecting ? '' : 'Continue reading '}${book.title}, ${positionLabel(book)}',
       excludeSemantics: true,
       child: InkWell(
-        onTap: () => openBook(context, book),
-        onLongPress: onDetails,
+        onTap: onTap,
+        onLongPress: onLongPress,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Space.gutter, Space.m, Space.gutter, Space.l),
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            BookCover(book: book, file: ref.watch(libraryProvider).cover(book), width: width),
+            BookCover(book: book, file: ref.watch(libraryProvider).cover(book), width: width, selected: selected),
             const SizedBox(width: Space.l),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -279,7 +283,7 @@ class _CurrentBook extends ConsumerWidget {
 /// All, Reading, Unread ... followed by the reader's own shelves.
 class _Groups extends ConsumerWidget {
   const _Groups({required this.onManage});
-  final VoidCallback onManage;
+  final void Function(bool none) onManage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -304,8 +308,12 @@ class _Groups extends ConsumerWidget {
             Semantics(
               selected: group == current,
               button: true,
-              child: InkWell(
-                onTap: () => ref.read(libraryViewProvider.notifier).show(group),
+              child: Builder(
+                builder: (tab) => InkWell(
+                onTap: () {
+                  ref.read(libraryViewProvider.notifier).show(group);
+                  unawaited(Scrollable.ensureVisible(tab, alignment: 0.5, duration: Motion.quick, curve: Motion.curve));
+                },
                 child: Container(
                   height: 48,
                   alignment: Alignment.center,
@@ -313,9 +321,9 @@ class _Groups extends ConsumerWidget {
                   decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 2, color: group == current ? c.accent : Colors.transparent))),
                   child: Text(label, style: context.type.labelLarge?.copyWith(color: group == current ? c.ink : c.muted)),
                 ),
-              ),
+              )),
             ),
-          TextButton(onPressed: onManage, child: Text(shelves.isEmpty ? 'New shelf' : 'Edit shelves')),
+          TextButton(onPressed: () => onManage(shelves.isEmpty), child: Text(shelves.isEmpty ? 'New shelf' : 'Edit shelves')),
         ]),
       ),
     );

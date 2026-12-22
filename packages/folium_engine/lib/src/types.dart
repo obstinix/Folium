@@ -54,6 +54,17 @@ class RenderedPage {
   final int width;
   final int height;
   final Uint8List rgba;
+
+  /// Rows from the top until only the background remains.
+  int inkHeight() {
+    final pixels = rgba.buffer.asUint32List(rgba.offsetInBytes, width * height);
+    final background = pixels.last;
+    var i = pixels.length - 1;
+    while (i >= 0 && pixels[i] == background) {
+      i--;
+    }
+    return i < 0 ? 0 : i ~/ width + 1;
+  }
 }
 
 class OutlineEntry {

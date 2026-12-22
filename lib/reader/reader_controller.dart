@@ -136,12 +136,14 @@ class ReaderController extends ChangeNotifier {
       counts[result.chapter] = result.count;
       final page = (chapter: result.chapter, page: result.page);
       // Draw the first page before switching, so nothing flashes.
-      final image = await _draw(page, _fullPage(page), request);
+      final image = await _draw(page, _fullPage(page), request, newCount: result.count);
       if (_disposed || request != _requested) {
         image?.dispose();
         return;
       }
       _infos.clear();
+      _used.removeWhere((key, _) => key.$1 != request);
+      _layoutId = request;
       _images.clear();
       if (image != null) _images.put(_imageKey(request, page), image);
       _counts = counts;
@@ -383,6 +385,47 @@ class ReaderController extends ChangeNotifier {
     return Size(math.max(1, w), math.max(1, h));
   }
 
+  // Scrolled book pages end where their content does, so that no gap shows
+  // where one page meets the next.
+
+  int _layoutId = 0;
+  final _used = <(int, PageRef), double>{};
+  (int, double)? _firstLineTop;
+
+  /// Height the page takes on screen, in page units.
+  double shownHeight(PageRef ref) => _used[(_layoutId, ref)] ?? pageSize(ref).height;
+
+  void _trim(PageRef ref, PageInfo info, RenderedPage drawn, int layout, {required bool chapterEnd}) {
+    final full = _viewport.height;
+    final text = info.text;
+    final pitch = style.lineHeight * style.fontSize;
+    var used = 0.0;
+    if (text.length > 0) {
+      final box = text.boxes;
+      (double, double) line(int step, int from) {
+        // Top of the line's tallest character and right edge of the line.
+        var top = box[from * 4 + 1], right = 0.0;
+        final middle = (box[from * 4 + 1] + box[from * 4 + 3]) / 2;
+        for (var i = from; i >= 0 && i < text.length && box[i * 4 + 1] < middle && box[i * 4 + 3] > middle; i += step) {
+          top = math.min(top, box[i * 4 + 1]);
+          right = math.max(right, box[i * 4 + 2]);
+        }
+        return (top, right);
+      }
+
+      final last = text.length - 1;
+      final height = box[last * 4 + 3] - box[last * 4 + 1];
+      if (ref.page > 0) _firstLineTop = (layout, line(1, 0).$1);
+      final firstTop = _firstLineTop?.$1 == layout ? _firstLineTop!.$2 : (pitch - height) / 2 - 3;
+      final (top, right) = line(-1, last);
+      used = top + pitch - firstTop;
+      if (right < _viewport.width * 0.8) used += style.paragraphSpacing * style.fontSize;
+    }
+    used = math.max(used, drawn.inkHeight() / drawn.height * full + 4);
+    if (chapterEnd) used += pitch * 2.5;
+    _used[(layout, ref)] = used.clamp(40.0, full * 1.5);
+  }
+
   Future<void> _measureRest() async {
     const step = 50;
     final total = _counts[0]!;
@@ -449,7 +492,7 @@ class ReaderController extends ChangeNotifier {
         isStale: isStale,
       );
 
-  Future<ui.Image?> _draw(PageRef ref, ({double scale, int x, int y, int width, int height}) area, int request, {bool Function()? isStale, WorkPriority priority = WorkPriority.visible}) async {
+  Future<ui.Image?> _draw(PageRef ref, ({double scale, int x, int y, int width, int height}) area, int request, {bool Function()? isStale, WorkPriority priority = WorkPriority.visible, int? newCount}) async {
     final theme = style.theme;
     final paper = theme.paper.toARGB32() & 0xFFFFFF, ink = theme.ink.toARGB32() & 0xFFFFFF;
     final tint = !reflowable && tinted;
@@ -460,6 +503,15 @@ class ReaderController extends ChangeNotifier {
         priority: priority,
         isStale: () => _disposed || request != _requested || (isStale?.call() ?? false),
       );
+      if (reflowable && style.flow == PageFlow.scroll && area.y == 0) {
+        // While a new layout is being prepared, the known pages are the old ones.
+        final layout = newCount == null ? _layoutId : request;
+        if (!_used.containsKey((layout, ref))) {
+          final info = newCount == null ? await this.info(ref, priority: priority) : await _worker.run(readPage(ref.chapter, ref.page, offsets: true), isStale: () => _disposed || request != _requested);
+          if (info == null || request != _requested) return null;
+          _trim(ref, info, page, layout, chapterEnd: ref.page + 1 == (newCount ?? _counts[ref.chapter]));
+        }
+      }
       final done = Completer<ui.Image>();
       ui.decodeImageFromPixels(page.rgba, page.width, page.height, ui.PixelFormat.rgba8888, done.complete);
       return await done.future;

@@ -289,7 +289,7 @@ class _ScrollingViewState extends State<ScrollingView> {
 
   double _heightOf(PageRef page) {
     final size = widget.controller.pageSize(page);
-    return widget.controller.reflowable ? size.height : size.height * (_area.width * _zoom / size.width) + _gap;
+    return widget.controller.reflowable ? widget.controller.shownHeight(page) : size.height * (_area.width * _zoom / size.width) + _gap;
   }
 
   /// The current page is the one crossing a line a third of the way down.
@@ -389,7 +389,8 @@ class PageRibbon extends StatelessWidget {
         right: 22,
         top: shown ? 0 : -(top + 44),
         width: 16,
-        height: top + 34,
+        // Ends just above the first line of text.
+        height: math.max(28, top + 12) - 2,
         child: IgnorePointer(child: CustomPaint(painter: RibbonPainter(color))),
       );
 }

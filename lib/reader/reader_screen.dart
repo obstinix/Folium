@@ -273,13 +273,28 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
 
   List<Mark> get _marks => ref.read(marksProvider(widget.book.id)).value ?? const [];
 
+  PageRef? _loading;
+
+  /// Whether the page carries a bookmark is only known once its text is.
+  void _loadInfo(PageRef page) {
+    if (_loading == page) return;
+    _loading = page;
+    unawaited(_book.info(page).then((info) {
+      if (_loading == page) _loading = null;
+      if (mounted && info != null) setState(() {});
+    }));
+  }
+
   Mark? _bookmarkHere(List<Mark> marks) {
     final page = _book.current, section = _book.sectionOf(page);
     final info = _book.infoNow(page);
     return marks.where((m) {
       if (m.color != null || m.section != section) return false;
       if (!_book.reflowable) return true;
-      if (info == null) return false;
+      if (info == null) {
+        _loadInfo(page);
+        return false;
+      }
       return m.start >= info.start && m.start < math.max(info.start + 1, info.offsetAt(info.text.length));
     }).firstOrNull;
   }

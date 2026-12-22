@@ -173,6 +173,29 @@ void main() {
           await reader.close();
         }));
 
+    testWidgets('scrolled pages meet without a gap or an overlap', (tester) => tester.runAsync(() async {
+          final book = await library.bring('alice.epub');
+          for (final lineHeight in [1.2, 1.5, 2.0]) {
+            final style = ReadingStyle(flow: PageFlow.scroll, lineHeight: lineHeight);
+            final reader = ReaderController(book: book, library: repo, path: repo.readable(book).path, fontDirectory: library.files.fonts.path);
+            await reader.open();
+            await reader.configure(style, screen, style.layoutFor(screen, top: 0, bottom: 0, sides: 0), 1);
+            await until(reader, () => reader.totalPages != null);
+            const chapter = 4;
+            double baseline(PageInfo info, int i) => info.text.boxes[i * 4 + 3];
+            for (final page in [2, 3, 4]) {
+              final ref = (chapter: chapter, page: page);
+              (await reader.image(ref, screen.width, forEpoch: reader.epoch, isStale: () => false))!.dispose();
+              final here = (await reader.info(ref))!, next = (await reader.info((chapter: chapter, page: page + 1)))!;
+              final last = here.text.length - 1;
+              final distance = reader.shownHeight(ref) - baseline(here, last) + baseline(next, 0);
+              final pitch = lineHeight * style.fontSize;
+              expect(distance, inInclusiveRange(pitch - 3, pitch + style.paragraphSpacing * style.fontSize + 3), reason: 'page $page at $lineHeight');
+            }
+            await reader.close();
+          }
+        }));
+
     testWidgets('locked PDFs ask for their password', (tester) => tester.runAsync(() async {
           final book = await library.bring('locked.pdf');
           expect(book.coverPath, isNull);
