@@ -196,7 +196,10 @@ elseif(WIN32)
   target_link_options(folium_engine PRIVATE -static -Wl,--gc-sections)
   target_link_libraries(folium_engine PRIVATE bcrypt)
 elseif(APPLE)
-  target_link_options(folium_engine PRIVATE -Wl,-dead_strip)
+  # DjVuLibre asks CoreFoundation how to spell file names.
+  target_link_libraries(folium_engine PRIVATE "-framework CoreFoundation")
+  file(WRITE "${CMAKE_BINARY_DIR}/folium_engine.exports" "_fe_*\n")
+  target_link_options(folium_engine PRIVATE -Wl,-dead_strip "-Wl,-exported_symbols_list,${CMAKE_BINARY_DIR}/folium_engine.exports")
   set_target_properties(folium_engine PROPERTIES INSTALL_NAME_DIR "@rpath")
 endif()
 

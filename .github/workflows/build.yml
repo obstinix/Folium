@@ -62,7 +62,6 @@ jobs:
             exit 1
           }
       - name: Read and convert every format on the simulator
-        if: success() || failure()
         timeout-minutes: 30
         run: |
           sh tool/samples/device_samples.sh "$RUNNER_TEMP/samples"
