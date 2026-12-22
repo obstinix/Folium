@@ -5,3 +5,4 @@
 *.ttf binary
 *.otf binary
 *.jar binary
+test/samples/* binary

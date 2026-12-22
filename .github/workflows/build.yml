@@ -46,8 +46,14 @@ jobs:
           brew install ninja
       - run: flutter pub get
       - name: Build for devices, unsigned
-        run: flutter build ios --release --no-codesign
+        run: |
+          flutter build ios --release --no-codesign -v > "$RUNNER_TEMP/build.log" 2>&1 || {
+            grep -nE "error|Error:|undefined|Undefined|requires|FAILED" "$RUNNER_TEMP/build.log" | cut -c1-400 | sort -u -k2 | head -60
+            tail -c 6000 "$RUNNER_TEMP/build.log"
+            exit 1
+          }
       - name: Read and convert every format on the simulator
+        if: success() || failure()
         run: |
           sh tool/samples/device_samples.sh "$RUNNER_TEMP/samples"
           device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items(), reverse=True) if 'iOS' in r for d in l if d['name'].startswith('iPhone')))")
