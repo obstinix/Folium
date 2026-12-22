@@ -269,7 +269,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (await confirm(context, title: 'Leave the book?', body: uri, action: 'Open link')) await _quietly(() => launchUrl(target, mode: LaunchMode.externalApplication));
   }
 
-  Future<void> _goToMark(Mark mark, {bool remember = true}) => _book.goToPlace((section: mark.section, offset: mark.start), remember: remember);
+  Future<void> _goToMark(Mark mark, {bool remember = true}) => _book.goToPlace((section: mark.section, offset: mark.start, pictures: mark.color == null ? mark.start - mark.end : 0), remember: remember);
 
   List<Mark> get _marks => ref.read(marksProvider(widget.book.id)).value ?? const [];
 
@@ -295,6 +295,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
         _loadInfo(page);
         return false;
       }
+      final pictures = m.start - m.end;
+      if (info.pictures > 0) return m.start == info.start && pictures == info.pictures;
+      if (pictures > 0 && info.picturesBefore > 0 && m.start == info.start) return false;
       return m.start >= info.start && m.start < math.max(info.start + 1, info.offsetAt(info.text.length));
     }).firstOrNull;
   }
@@ -311,7 +314,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     }
     final text = info.text.substring(0, end).replaceAll('\n', ' ').trim();
     final number = _book.absolutePage(page);
-    await _library.addMark(book: widget.book.id, section: _book.sectionOf(page), start: info.start, end: info.start, quote: text.isEmpty ? (number == null ? 'Bookmark' : 'Page ${number + 1}') : text, chapterTitle: _chapterTitle(page));
+    await _library.addMark(book: widget.book.id, section: _book.sectionOf(page), start: info.start, end: info.start - info.pictures, quote: text.isEmpty ? (number == null ? 'Bookmark' : 'Page ${number + 1}') : text, chapterTitle: _chapterTitle(page));
   }
 
   String? _chapterTitle(PageRef page) {
@@ -397,7 +400,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (!mounted) return;
     if (hit == null) return;
     _showControls(false);
-    await _book.goToPlace((section: hit.section, offset: hit.start));
+    await _book.goToPlace((section: hit.section, offset: hit.start, pictures: 0));
     _book.showSpotlight((section: hit.section, start: hit.start, end: hit.end));
   }
 

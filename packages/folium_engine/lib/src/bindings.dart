@@ -59,8 +59,10 @@ external int feRender(Pointer<FeDoc> doc, int chapter, int page, double scale, i
 external int fePageText(Pointer<FeDoc> doc, int chapter, int page, Pointer<Pointer<FeChar>> out);
 @Native<Int32 Function(Pointer<FeDoc>, Int32, Int32)>(symbol: 'fe_page_start_offset')
 external int fePageStartOffset(Pointer<FeDoc> doc, int chapter, int page);
-@Native<Int32 Function(Pointer<FeDoc>, Int32, Int32)>(symbol: 'fe_page_for_offset')
-external int fePageForOffset(Pointer<FeDoc> doc, int chapter, int offset);
+@Native<Int32 Function(Pointer<FeDoc>, Int32, Int32)>(symbol: 'fe_pictures_after')
+external int fePicturesAfter(Pointer<FeDoc> doc, int chapter, int page);
+@Native<Int32 Function(Pointer<FeDoc>, Int32, Int32, Int32)>(symbol: 'fe_page_for_offset')
+external int fePageForOffset(Pointer<FeDoc> doc, int chapter, int offset, int pictures);
 @Native<Int32 Function(Int32)>(symbol: 'fe_is_significant')
 external int feIsSignificant(int codepoint);
 @Native<Pointer<Utf8> Function(Pointer<FeDoc>)>(symbol: 'fe_outline_json')

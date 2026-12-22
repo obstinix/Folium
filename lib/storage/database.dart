@@ -5,6 +5,9 @@ import 'package:drift/native.dart';
 
 part 'database.g.dart';
 
+/// More pages without text than any chapter has: a position before them all.
+const fromStart = 1 << 20;
+
 @DataClassName('Book')
 class Books extends Table {
   TextColumn get id => text()();
@@ -42,6 +45,10 @@ class Books extends Table {
   IntColumn get section => integer().withDefault(const Constant(0))();
   IntColumn get offset => integer().withDefault(const Constant(0))();
 
+  /// Pages without text between the position and the character at [offset].
+  /// The default stands for "from the very start".
+  IntColumn get pictures => integer().withDefault(const Constant(fromStart))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -72,6 +79,9 @@ class Marks extends Table {
   TextColumn get color => text().nullable()();
   IntColumn get section => integer()();
   IntColumn get start => integer()();
+
+  /// End of the highlight. A bookmark ends as many places before [start] as
+  /// there are pages without text between it and the character at [start].
   IntColumn get end => integer()();
   TextColumn get quote => text()();
   TextColumn get note => text().withDefault(const Constant(''))();
@@ -138,11 +148,14 @@ class AppDatabase extends _$AppDatabase {
       }));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await m.addColumn(books, books.pictures);
+        },
         beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
       );
 }

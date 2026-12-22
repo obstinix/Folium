@@ -337,14 +337,23 @@ int32_t fe_page_start_offset(fe_doc *d, int32_t chapter, int32_t page) {
   return d->starts[chapter][page < 0 ? 0 : page > pages ? pages : page];
 }
 
-int32_t fe_page_for_offset(fe_doc *d, int32_t chapter, int32_t offset) {
+int32_t fe_pictures_after(fe_doc *d, int32_t chapter, int32_t page) {
   if (!ensure_starts(d, chapter)) return -1;
   const int *starts = d->starts[chapter];
-  int page = 0;
-  // Picture-only pages share an offset with the next page: prefer the first.
-  for (int i = 1; i < d->starts_pages[chapter] && starts[i] <= offset; i++)
-    if (starts[i] > starts[page]) page = i;
-  return page;
+  int n = 0;
+  while (page + n >= 0 && page + n < d->starts_pages[chapter] && starts[page + n] == starts[page + n + 1]) n++;
+  return n;
+}
+
+int32_t fe_page_for_offset(fe_doc *d, int32_t chapter, int32_t offset, int32_t pictures) {
+  if (!ensure_starts(d, chapter)) return -1;
+  const int *starts = d->starts[chapter];
+  int pages = d->starts_pages[chapter], page = 0;
+  // The page holding the character at `offset`, or one past the last page.
+  while (page < pages && starts[page + 1] <= offset) page++;
+  // Then back over the pictures before it, but never over other text.
+  while (pictures > 0 && page > 0 && starts[page - 1] == starts[page]) page--, pictures--;
+  return page < pages ? page : pages > 0 ? pages - 1 : 0;
 }
 
 // --- JSON -------------------------------------------------------------------

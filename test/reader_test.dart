@@ -120,7 +120,7 @@ void main() {
           expect(hits.length, greaterThan(40));
           final hit = hits[5];
           expect(hit.match.toLowerCase(), 'mock turtle');
-          await reader.goToPlace((section: hit.section, offset: hit.start));
+          await reader.goToPlace((section: hit.section, offset: hit.start, pictures: 0));
           final info = (await reader.info(reader.current))!;
           final (from, to) = info.range(hit.start, hit.end)!;
           expect(info.text.substring(from, to).toLowerCase().replaceAll('\n', ' '), 'mock turtle');
@@ -137,7 +137,7 @@ void main() {
           for (final size in [14.0, 22.0]) {
             final style = ReadingStyle(fontSize: size, font: BookFont.atkinson);
             await reader.configure(style, screen, style.layoutFor(screen, top: 40, bottom: 44, sides: 0), 1);
-            await reader.goToPlace((section: hit.section, offset: hit.start));
+            await reader.goToPlace((section: hit.section, offset: hit.start, pictures: 0));
             final info = (await reader.info(reader.current))!;
             final (from, _) = info.range(hit.start, hit.end)!;
             expect(info.text.substring(from, from + 9), 'Curiouser', reason: 'at size $size');
@@ -155,6 +155,18 @@ void main() {
           expect(image.width, 300);
           image.dispose();
           await reader.close();
+        }));
+
+    testWidgets('a book reopens on the same page beside pictures without text', (tester) => tester.runAsync(() async {
+          final book = await library.bring('sample.fb2');
+          for (final page in [0, 1, 2]) {
+            final reader = await open((await repo.book(book.id))!);
+            await reader.goTo((chapter: 0, page: page));
+            await reader.close();
+            final again = await open((await repo.book(book.id))!);
+            expect(again.current, (chapter: 0, page: page));
+            await again.close();
+          }
         }));
 
     testWidgets('a layout replaced by a newer one never shows', (tester) => tester.runAsync(() async {

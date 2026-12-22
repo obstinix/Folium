@@ -294,6 +294,18 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _picturesMeta = const VerificationMeta(
+    'pictures',
+  );
+  @override
+  late final GeneratedColumn<int> pictures = GeneratedColumn<int>(
+    'pictures',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(fromStart),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -322,6 +334,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     progress,
     section,
     offset,
+    pictures,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -517,6 +530,12 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
         offset.isAcceptableOrUnknown(data['offset']!, _offsetMeta),
       );
     }
+    if (data.containsKey('pictures')) {
+      context.handle(
+        _picturesMeta,
+        pictures.isAcceptableOrUnknown(data['pictures']!, _picturesMeta),
+      );
+    }
     return context;
   }
 
@@ -630,6 +649,10 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
         DriftSqlType.int,
         data['${effectivePrefix}offset'],
       )!,
+      pictures: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pictures'],
+      )!,
     );
   }
 
@@ -672,6 +695,10 @@ class Book extends DataClass implements Insertable<Book> {
   final double progress;
   final int section;
   final int offset;
+
+  /// Pages without text between the position and the character at [offset].
+  /// The default stands for "from the very start".
+  final int pictures;
   const Book({
     required this.id,
     required this.title,
@@ -699,6 +726,7 @@ class Book extends DataClass implements Insertable<Book> {
     required this.progress,
     required this.section,
     required this.offset,
+    required this.pictures,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -751,6 +779,7 @@ class Book extends DataClass implements Insertable<Book> {
     map['progress'] = Variable<double>(progress);
     map['section'] = Variable<int>(section);
     map['offset'] = Variable<int>(offset);
+    map['pictures'] = Variable<int>(pictures);
     return map;
   }
 
@@ -802,6 +831,7 @@ class Book extends DataClass implements Insertable<Book> {
       progress: Value(progress),
       section: Value(section),
       offset: Value(offset),
+      pictures: Value(pictures),
     );
   }
 
@@ -837,6 +867,7 @@ class Book extends DataClass implements Insertable<Book> {
       progress: serializer.fromJson<double>(json['progress']),
       section: serializer.fromJson<int>(json['section']),
       offset: serializer.fromJson<int>(json['offset']),
+      pictures: serializer.fromJson<int>(json['pictures']),
     );
   }
   @override
@@ -869,6 +900,7 @@ class Book extends DataClass implements Insertable<Book> {
       'progress': serializer.toJson<double>(progress),
       'section': serializer.toJson<int>(section),
       'offset': serializer.toJson<int>(offset),
+      'pictures': serializer.toJson<int>(pictures),
     };
   }
 
@@ -899,6 +931,7 @@ class Book extends DataClass implements Insertable<Book> {
     double? progress,
     int? section,
     int? offset,
+    int? pictures,
   }) => Book(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -926,6 +959,7 @@ class Book extends DataClass implements Insertable<Book> {
     progress: progress ?? this.progress,
     section: section ?? this.section,
     offset: offset ?? this.offset,
+    pictures: pictures ?? this.pictures,
   );
   Book copyWithCompanion(BooksCompanion data) {
     return Book(
@@ -965,6 +999,7 @@ class Book extends DataClass implements Insertable<Book> {
       progress: data.progress.present ? data.progress.value : this.progress,
       section: data.section.present ? data.section.value : this.section,
       offset: data.offset.present ? data.offset.value : this.offset,
+      pictures: data.pictures.present ? data.pictures.value : this.pictures,
     );
   }
 
@@ -996,7 +1031,8 @@ class Book extends DataClass implements Insertable<Book> {
           ..write('finishedAt: $finishedAt, ')
           ..write('progress: $progress, ')
           ..write('section: $section, ')
-          ..write('offset: $offset')
+          ..write('offset: $offset, ')
+          ..write('pictures: $pictures')
           ..write(')'))
         .toString();
   }
@@ -1029,6 +1065,7 @@ class Book extends DataClass implements Insertable<Book> {
     progress,
     section,
     offset,
+    pictures,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1059,7 +1096,8 @@ class Book extends DataClass implements Insertable<Book> {
           other.finishedAt == this.finishedAt &&
           other.progress == this.progress &&
           other.section == this.section &&
-          other.offset == this.offset);
+          other.offset == this.offset &&
+          other.pictures == this.pictures);
 }
 
 class BooksCompanion extends UpdateCompanion<Book> {
@@ -1089,6 +1127,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
   final Value<double> progress;
   final Value<int> section;
   final Value<int> offset;
+  final Value<int> pictures;
   final Value<int> rowid;
   const BooksCompanion({
     this.id = const Value.absent(),
@@ -1117,6 +1156,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
     this.progress = const Value.absent(),
     this.section = const Value.absent(),
     this.offset = const Value.absent(),
+    this.pictures = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BooksCompanion.insert({
@@ -1146,6 +1186,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
     this.progress = const Value.absent(),
     this.section = const Value.absent(),
     this.offset = const Value.absent(),
+    this.pictures = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -1184,6 +1225,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
     Expression<double>? progress,
     Expression<int>? section,
     Expression<int>? offset,
+    Expression<int>? pictures,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1213,6 +1255,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
       if (progress != null) 'progress': progress,
       if (section != null) 'section': section,
       if (offset != null) 'offset': offset,
+      if (pictures != null) 'pictures': pictures,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1244,6 +1287,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
     Value<double>? progress,
     Value<int>? section,
     Value<int>? offset,
+    Value<int>? pictures,
     Value<int>? rowid,
   }) {
     return BooksCompanion(
@@ -1273,6 +1317,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
       progress: progress ?? this.progress,
       section: section ?? this.section,
       offset: offset ?? this.offset,
+      pictures: pictures ?? this.pictures,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1358,6 +1403,9 @@ class BooksCompanion extends UpdateCompanion<Book> {
     if (offset.present) {
       map['offset'] = Variable<int>(offset.value);
     }
+    if (pictures.present) {
+      map['pictures'] = Variable<int>(pictures.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1393,6 +1441,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
           ..write('progress: $progress, ')
           ..write('section: $section, ')
           ..write('offset: $offset, ')
+          ..write('pictures: $pictures, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2129,6 +2178,9 @@ class Mark extends DataClass implements Insertable<Mark> {
   final String? color;
   final int section;
   final int start;
+
+  /// End of the highlight. A bookmark ends as many places before [start] as
+  /// there are pages without text between it and the character at [start].
   final int end;
   final String quote;
   final String note;
@@ -4128,6 +4180,7 @@ typedef $$BooksTableCreateCompanionBuilder = BooksCompanion Function({
   Value<double> progress,
   Value<int> section,
   Value<int> offset,
+  Value<int> pictures,
   Value<int> rowid,
 });
 typedef $$BooksTableUpdateCompanionBuilder = BooksCompanion Function({
@@ -4157,6 +4210,7 @@ typedef $$BooksTableUpdateCompanionBuilder = BooksCompanion Function({
   Value<double> progress,
   Value<int> section,
   Value<int> offset,
+  Value<int> pictures,
   Value<int> rowid,
 });
 
@@ -4391,6 +4445,11 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
 
   ColumnFilters<int> get offset => $composableBuilder(
     column: $table.offset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pictures => $composableBuilder(
+    column: $table.pictures,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4658,6 +4717,11 @@ class $$BooksTableOrderingComposer
     column: $table.offset,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get pictures => $composableBuilder(
+    column: $table.pictures,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BooksTableAnnotationComposer
@@ -4756,6 +4820,9 @@ class $$BooksTableAnnotationComposer
 
   GeneratedColumn<int> get offset =>
       $composableBuilder(column: $table.offset, builder: (column) => column);
+
+  GeneratedColumn<int> get pictures =>
+      $composableBuilder(column: $table.pictures, builder: (column) => column);
 
   Expression<T> shelfEntriesRefs<T extends Object>(
     Expression<T> Function($$ShelfEntriesTableAnnotationComposer a) f,
@@ -4943,6 +5010,7 @@ class $$BooksTableTableManager
                 Value<double> progress = const Value.absent(),
                 Value<int> section = const Value.absent(),
                 Value<int> offset = const Value.absent(),
+                Value<int> pictures = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BooksCompanion(
                 id: id,
@@ -4971,6 +5039,7 @@ class $$BooksTableTableManager
                 progress: progress,
                 section: section,
                 offset: offset,
+                pictures: pictures,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5001,6 +5070,7 @@ class $$BooksTableTableManager
                 Value<double> progress = const Value.absent(),
                 Value<int> section = const Value.absent(),
                 Value<int> offset = const Value.absent(),
+                Value<int> pictures = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BooksCompanion.insert(
                 id: id,
@@ -5029,6 +5099,7 @@ class $$BooksTableTableManager
                 progress: progress,
                 section: section,
                 offset: offset,
+                pictures: pictures,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -75,7 +75,13 @@ class EngineDocument {
       });
 
   int pageStartOffset(int chapter, int page) => _count(fePageStartOffset(_doc, chapter, page));
-  int pageForOffset(int chapter, int offset) => _count(fePageForOffset(_doc, chapter, offset));
+
+  /// Pages without text from [page] up to the next text; 0 on a page of text.
+  int picturesAfter(int chapter, int page) => _count(fePicturesAfter(_doc, chapter, page));
+
+  /// The page holding the character at [offset], or the one [pictures] pages
+  /// without text before it.
+  int pageForOffset(int chapter, int offset, {int pictures = 0}) => _count(fePageForOffset(_doc, chapter, offset, pictures));
 
   List<OutlineEntry> outline() => [
         for (final item in _json(feOutlineJson(_doc)) as List)

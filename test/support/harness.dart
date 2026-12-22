@@ -106,4 +106,5 @@ Book fakeBook(String title, {String? author, String format = 'epub', DateTime? a
       progress: progress,
       section: 0,
       offset: 0,
+      pictures: fromStart,
     );

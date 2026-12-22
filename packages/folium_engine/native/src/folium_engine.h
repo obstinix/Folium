@@ -76,7 +76,10 @@ FE_API int32_t fe_page_text(fe_doc *doc, int32_t chapter, int32_t page, fe_char 
 // Layout-independent positions: the count of significant characters (not
 // spaces or hyphens) from the start of the chapter.
 FE_API int32_t fe_page_start_offset(fe_doc *doc, int32_t chapter, int32_t page);
-FE_API int32_t fe_page_for_offset(fe_doc *doc, int32_t chapter, int32_t offset);
+// Pages without text share the offset of the text after them. They are told
+// apart by the number of such pages from the place up to that text.
+FE_API int32_t fe_pictures_after(fe_doc *doc, int32_t chapter, int32_t page);
+FE_API int32_t fe_page_for_offset(fe_doc *doc, int32_t chapter, int32_t offset, int32_t pictures);
 FE_API int32_t fe_is_significant(int32_t codepoint);
 
 // JSON strings, released with fe_free. NULL on failure.

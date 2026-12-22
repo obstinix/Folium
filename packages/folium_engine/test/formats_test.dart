@@ -152,6 +152,21 @@ void main() {
     expect([for (var p = 0; p < doc.pageCount(0); p++) page(p)], ['one', 'two', 'three\nfour']);
   });
 
+  test('every page can be found again, with or without text', () {
+    const picture = '<p style="page-break-before:always"><img width="50" height="50" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="/></p>';
+    const text = '<p style="page-break-before:always">Words here</p>';
+    final html = '${temp.path}/pictures.html';
+    File(html).writeAsStringSync('<!DOCTYPE html><html><body>$picture$picture$text$text$picture$picture$picture$text$picture$picture</body></html>');
+    final doc = open(html, 'html');
+    addTearDown(doc.close);
+    expect(doc.pageCount(0), 10);
+    expect([for (var p = 0; p < 10; p++) doc.picturesAfter(0, p)], [2, 1, 0, 0, 3, 2, 1, 0, 2, 1]);
+    for (var p = 0; p < 10; p++) {
+      expect(doc.pageForOffset(0, doc.pageStartOffset(0, p), pictures: doc.picturesAfter(0, p)), p);
+    }
+    expect(doc.pageForOffset(0, 0, pictures: 1 << 20), 0);
+  });
+
   test('cancelling a conversion leaves no file', () {
     final doc = open('$samples/alice.epub', 'epub');
     addTearDown(doc.close);

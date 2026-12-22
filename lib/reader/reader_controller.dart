@@ -19,7 +19,7 @@ typedef PageRef = ({int chapter, int page});
 
 /// A place that survives layout changes. In reflowable books [section] is the
 /// chapter and [offset] counts characters; elsewhere [section] is the page.
-typedef Place = ({int section, int offset});
+typedef Place = ({int section, int offset, int pictures});
 
 class TextSelectionOnPage {
   const TextSelectionOnPage(this.ref, this.start, this.end);
@@ -59,7 +59,7 @@ class ReaderController extends ChangeNotifier {
   List<int?> _counts = const [];
   PageRef anchor = (chapter: 0, page: 0);
   int index = base;
-  late Place _place = (section: book.section, offset: book.offset);
+  late Place _place = (section: book.section, offset: book.offset, pictures: book.pictures);
   int first = base, last = base;
 
   List<OutlineEntry> outline = const [];
@@ -129,7 +129,7 @@ class ReaderController extends ChangeNotifier {
     final cached = await library.pageCounts(book.id, key);
     if (_disposed || request != _requested) return;
     try {
-      final result = await _worker.run(relayout(layout, _place.section, _place.offset), isStale: () => request != _requested);
+      final result = await _worker.run(relayout(layout, _place.section, _place.offset, _place.pictures), isStale: () => request != _requested);
       if (result.chapters == 0) throw const Failure('There are no pages in this file.');
       final counts = List<int?>.filled(result.chapters, null);
       if (cached != null && cached.length == result.chapters) counts.setAll(0, cached);
@@ -163,7 +163,10 @@ class ReaderController extends ChangeNotifier {
     }
   }
 
-  String _layoutKey(PageLayout l) => sha1.convert(utf8.encode('1|${l.width}|${l.height}|${l.fontSize}|${l.publisherStyles}|${l.css}')).toString();
+  /// Raise when the engine lays out pages differently, so that page counts
+  /// stored by an older version are not trusted.
+  static const _layoutRevision = 2;
+  String _layoutKey(PageLayout l) => sha1.convert(utf8.encode('$_layoutRevision|${l.width}|${l.height}|${l.fontSize}|${l.publisherStyles}|${l.css}')).toString();
 
   Future<void> _countAll(int request, String key) async {
     bool stale() => _disposed || request != _requested;
@@ -315,15 +318,20 @@ class ReaderController extends ChangeNotifier {
     final ref = current, request = _requested, share = progress;
     if (!_placeKnown) {
       try {
-        final int offset = reflowable ? _infos[ref]?.start ?? await _worker.run(startOf(ref.chapter, ref.page), isStale: () => request != _requested) : 0;
+        final known = _infos[ref];
+        final (offset, pictures) = !reflowable
+            ? (0, 0)
+            : known != null
+                ? (known.start, known.pictures)
+                : await _worker.run(startOf(ref.chapter, ref.page), isStale: () => request != _requested);
         if (ref != current && !_disposed) return;
-        _place = (section: sectionOf(ref), offset: offset);
+        _place = (section: sectionOf(ref), offset: offset, pictures: pictures);
         _placeKnown = true;
       } on Exception {
         return;
       }
     }
-    await library.savePosition(book.id, section: _place.section, offset: _place.offset, progress: share);
+    await library.savePosition(book.id, section: _place.section, offset: _place.offset, pictures: _place.pictures, progress: share);
   }
 
   void _reanchor(PageRef ref) {
@@ -337,7 +345,7 @@ class ReaderController extends ChangeNotifier {
   Future<PageRef> locatePlace(Place place) async {
     if (!reflowable) return (chapter: 0, page: place.section.clamp(0, _counts[0]! - 1));
     final chapter = place.section.clamp(0, _counts.length - 1);
-    final page = await _worker.run(locate(chapter, place.offset));
+    final page = await _worker.run(locate(chapter, place.offset, place.pictures));
     _counts[chapter] ??= await _worker.run(countPages(chapter));
     return (chapter: chapter, page: page.clamp(0, _counts[chapter]! - 1));
   }

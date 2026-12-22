@@ -11,17 +11,17 @@ typedef DocumentShape = ({bool reflowable, int chapters, int pages});
 EngineTask<DocumentShape> describe() => (doc) => doc.isReflowable ? (reflowable: true, chapters: 0, pages: 0) : (reflowable: false, chapters: doc.chapterCount, pages: doc.pageCount(0));
 
 /// Lays the book out again and finds the page that now holds [offset].
-EngineTask<({int chapters, int chapter, int page, int count})> relayout(PageLayout layout, int chapter, int offset) => (doc) {
+EngineTask<({int chapters, int chapter, int page, int count})> relayout(PageLayout layout, int chapter, int offset, int pictures) => (doc) {
       doc.layout(layout);
       final chapters = doc.chapterCount;
       final c = chapter.clamp(0, chapters - 1);
       final count = doc.pageCount(c);
-      return (chapters: chapters, chapter: c, page: doc.pageForOffset(c, offset).clamp(0, count - 1), count: count);
+      return (chapters: chapters, chapter: c, page: doc.pageForOffset(c, offset, pictures: pictures).clamp(0, count - 1), count: count);
     };
 
 EngineTask<int> countPages(int chapter) => (doc) => doc.pageCount(chapter);
-EngineTask<int> locate(int chapter, int offset) => (doc) => doc.pageForOffset(chapter, offset);
-EngineTask<int> startOf(int chapter, int page) => (doc) => doc.pageStartOffset(chapter, page);
+EngineTask<int> locate(int chapter, int offset, int pictures) => (doc) => doc.pageForOffset(chapter, offset, pictures: pictures);
+EngineTask<(int, int)> startOf(int chapter, int page) => (doc) => (doc.pageStartOffset(chapter, page), doc.picturesAfter(chapter, page));
 EngineTask<List<OutlineEntry>> readOutline() => (doc) => doc.outline();
 EngineTask<(double, double)> measure(int chapter, int page) => (doc) => doc.pageSize(chapter, page);
 
@@ -32,12 +32,18 @@ EngineTask<RenderedPage> renderPage(int chapter, int page, double scale, int x, 
 
 /// The text of a page with everything needed to select, mark and link from it.
 class PageInfo {
-  PageInfo(this.text, this.start, this.links);
+  PageInfo(this.text, this.start, this.links, {this.pictures = 0, this.picturesBefore = 0});
   final PageText text;
 
   /// Significant characters before this page within its section.
   final int start;
   final List<PageLink> links;
+
+  /// Pages without text from here to the next text; 0 on a page of text.
+  final int pictures;
+
+  /// Pages without text directly before this one.
+  final int picturesBefore;
 
   /// Offset of character [index] within the section.
   int offsetAt(int index) {
@@ -67,7 +73,13 @@ class PageInfo {
   }
 }
 
-EngineTask<PageInfo> readPage(int chapter, int page, {required bool offsets}) => (doc) => PageInfo(doc.text(chapter, page), offsets ? doc.pageStartOffset(chapter, page) : 0, doc.links(chapter, page));
+EngineTask<PageInfo> readPage(int chapter, int page, {required bool offsets}) => (doc) => PageInfo(
+      doc.text(chapter, page),
+      offsets ? doc.pageStartOffset(chapter, page) : 0,
+      doc.links(chapter, page),
+      pictures: offsets ? doc.picturesAfter(chapter, page) : 0,
+      picturesBefore: offsets && page > 0 ? doc.picturesAfter(chapter, page - 1) : 0,
+    );
 
 /// One search result. [before], [match] and [after] make up its snippet.
 class SearchHit {

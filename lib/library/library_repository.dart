@@ -29,7 +29,7 @@ class LibraryRepository {
 
   Future<void> markOpened(String id) => _edit(id, BooksCompanion(openedAt: Value(DateTime.now())));
 
-  Future<void> savePosition(String id, {required int section, required int offset, required double progress}) => _db.transaction(() async {
+  Future<void> savePosition(String id, {required int section, required int offset, int pictures = 0, required double progress}) => _db.transaction(() async {
         final current = await book(id);
         if (current == null) return;
         await _edit(
@@ -37,6 +37,7 @@ class LibraryRepository {
           BooksCompanion(
             section: Value(section),
             offset: Value(offset),
+            pictures: Value(pictures),
             progress: Value(progress),
             finishedAt: progress >= 1 && current.finishedAt == null ? Value(DateTime.now()) : const Value.absent(),
           ),
@@ -47,7 +48,7 @@ class LibraryRepository {
         id,
         finished
             ? BooksCompanion(finishedAt: Value(DateTime.now()), progress: const Value(1))
-            : const BooksCompanion(finishedAt: Value(null), progress: Value(0), section: Value(0), offset: Value(0)),
+            : const BooksCompanion(finishedAt: Value(null), progress: Value(0), section: Value(0), offset: Value(0), pictures: Value(fromStart)),
       );
 
   Future<void> setPageCount(String id, int pages) => _edit(id, BooksCompanion(pageCount: Value(pages)));
