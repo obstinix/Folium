@@ -4,7 +4,7 @@
 
 **Every Format. One Library.**
 
-Folium is an offline ebook reader and library for Android, with iOS in preparation. It opens thirteen document formats, remembers your place in each, and can turn them into PDF without sending anything to a server.
+Folium is an offline ebook reader and library for Android and iOS. It opens thirteen document formats, remembers your place in each, and can turn them into PDF without sending anything to a server.
 
 <p>
   <img src="docs/images/library.png" width="24%" alt="Library with covers on shelves">
@@ -36,7 +36,7 @@ Books with DRM cannot be opened, and Folium does not try to remove it. Limits an
 
 ## Status
 
-Version 1.0.0 is complete on Android and tested on an emulator. The iOS app shares its Dart and engine code but has not been built successfully yet; [docs/ios.md](docs/ios.md) has the details. There are no store releases, so for now you build it yourself.
+Version 1.0.0 is complete on Android and tested on an emulator. The iOS app builds, and reads and converts every format on a simulator, but has not been used by hand yet; [docs/ios.md](docs/ios.md) has the details. There are no store releases, so for now you build it yourself.
 
 ## Build it
 

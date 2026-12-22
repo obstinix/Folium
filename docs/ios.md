@@ -4,15 +4,19 @@ The iOS app uses the same Dart code and the same document engine as Android. Its
 
 ## What has been verified
 
+State of 22 December 2026, on GitHub's hosted Macs with Xcode 16.4. The *Build* workflow in `.github/workflows/build.yml` repeats these checks when the code changes.
+
 | | State |
 | --- | --- |
-| Project configuration, document types, icons, launch screen | Written, **not verified in Xcode** |
-| Engine compiled for iPhone and simulator | **Not verified** |
-| App build without signing | **Not verified.** The first automatic build failed in Xcode; the cause is still unknown |
-| Every format on a simulator | **Not verified** |
-| Real iPhone or iPad | **Not verified** |
+| Engine compiled for iPhone and simulator | Verified |
+| Release build for devices, without signing | Verified |
+| Every format imported, read and converted on a simulator (iPhone 17 Pro) | Verified |
+| Icon and the book details screen | Seen in simulator screenshots |
+| Pickers, "open with", sharing, dictionary, reading aloud | Compiled, **not tried** |
+| The other screens, iPad, large text | Layout covered by `test/ui_test.dart`, **not seen on iOS** |
+| Real iPhone or iPad | **Not tried** |
 
-Development happened on Windows, without a Mac. The *Build* workflow in `.github/workflows/build.yml` builds the app on a hosted Mac and runs `integration_test` on a simulator; it prints Xcode's messages when something fails. Until it passes, treat iOS as untested.
+Development happened on Windows, without a Mac, so nobody has used the iOS app by hand yet. GitHub sometimes has no free Mac and cancels the job after 15 minutes without running it; restart it with `gh run rerun <run> --failed`.
 
 ## Trying it on a Mac
 
@@ -20,7 +24,14 @@ Development happened on Windows, without a Mac. The *Build* workflow in `.github
 brew install cmake ninja
 flutter pub get
 flutter build ios --release --no-codesign
+sh tool/samples/device_samples.sh /tmp/folium-samples
 flutter test integration_test -d <simulator> --dart-define=FOLIUM_SAMPLES=/tmp/folium-samples
 ```
 
-Then check by hand: importing from Files, opening a book from Mail or Files with Folium, saving a PDF to a folder, reading aloud with the screen locked, looking up a word, and rotating an iPad.
+Then check by hand: importing from Files, opening a book from Mail or Files with Folium, saving a PDF to a folder, reading aloud, looking up a word, and rotating an iPad.
+
+## Differences in the engine
+
+- The iOS SDK has no `sys/random.h`. `native/src/ios` supplies it to MuPDF, using `arc4random_buf`.
+- DjVuLibre needs CoreFoundation.
+- CMake must be able to link its test programs, or libarchive picks functions iOS does not have.

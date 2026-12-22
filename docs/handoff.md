@@ -5,7 +5,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 ## Where things stand
 
 - **Android:** complete. All thirteen formats are imported, read and converted by an automatic test on an Android 16 emulator, and the main screens were checked by hand there. It has not been used on a physical phone.
-- **iOS:** written but never built successfully. See [ios.md](ios.md). This is the most important open item.
+- **iOS:** builds without signing, and the same automatic test passes on an iPhone simulator. Nobody has used it by hand, on a simulator or a device. See [ios.md](ios.md).
 - **Tests:** 72 for the app, 32 for the engine, one device test covering every format.
 
 ## Checklist
@@ -20,6 +20,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 - [x] Double-tap and pinch zoom (pinching only in a simulated test, `test/pinch_test.dart`)
 - [x] Small phone, phone, landscape and tablet sizes, 200 % text, light and dark
 - [x] Android release build
+- [x] iOS release build without signing, and every format on a simulator
 
 ### Partly done
 - [ ] AZW: tested only with a MOBI file under that name
@@ -28,7 +29,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 - [ ] Word lookup: relies on an app or the system; no dictionary of its own
 
 ### Blocked from outside
-- [ ] iOS build and test: needs a Mac, or a free hosted runner
+- [ ] Using the iOS app by hand: needs a Mac or an iPhone
 - [ ] Android store release: needs a signing key made and kept by the owner
 - [ ] App Store release: needs an Apple developer account and a decision on [licensing](licensing.md#app-stores)
 
@@ -51,7 +52,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 
 ## Next steps
 
-1. Get the iOS job green, look at the simulator screenshots it uploads, and update `ios.md`.
+1. Go through the hand checks in `ios.md` on a Mac.
 2. Use the app on a real Android phone for a few days, with your own books.
 3. Make a signing key, tag `v1.0.0`, and publish the APKs.
 4. Add library export and import.
