@@ -65,6 +65,7 @@ class ReaderController extends ChangeNotifier {
   List<OutlineEntry> outline = const [];
   ReadingStyle style = const ReadingStyle();
   Size _viewport = Size.zero;
+  double _topMargin = 0;
   final _backStack = <Place>[];
 
   Future<void> open({String? password}) async {
@@ -144,6 +145,7 @@ class ReaderController extends ChangeNotifier {
       _infos.clear();
       _used.removeWhere((key, _) => key.$1 != request);
       _layoutId = request;
+      _topMargin = layout.topMargin;
       _images.clear();
       if (image != null) _images.put(_imageKey(request, page), image);
       _counts = counts;
@@ -366,6 +368,11 @@ class ReaderController extends ChangeNotifier {
     selection = null;
     _reanchor((chapter: ref.chapter, page: ref.page.clamp(0, _counts[ref.chapter]! - 1)));
     await save();
+  }
+
+  Future<void> followLink(PageLink link) async {
+    final (chapter, page) = reflowable ? await _worker.run(placeWithContent(link.chapter, link.page, link.y + _topMargin)) : (link.chapter, link.page);
+    await goTo((chapter: chapter, page: page));
   }
 
   Future<void> goToPlace(Place place, {bool remember = true}) async => goTo(await locatePlace(place), remember: remember);

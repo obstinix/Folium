@@ -103,7 +103,7 @@ class ReadingStyle {
       if (font != BookFont.literata) css.write('p,div,span,li,td,blockquote{font-family:"${font.family}",serif !important}');
     }
     css.write('html,body{color:${hex(t.ink)} !important;background-color:${hex(t.paper)} !important}a{color:${t.isDark ? '#8AC9AE' : '#1B5843'} !important}');
-    return PageLayout(width: size.width, height: size.height, fontSize: fontSize, publisherStyles: publisherStyles, css: css.toString());
+    return PageLayout(width: size.width, height: size.height, fontSize: fontSize, publisherStyles: publisherStyles, css: css.toString(), topMargin: top.roundToDouble());
   }
 
   String encode() => jsonEncode({

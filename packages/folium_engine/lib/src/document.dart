@@ -88,6 +88,15 @@ class EngineDocument {
           OutlineEntry(title: (item['title'] as String).trim(), level: item['level'] as int, chapter: item['chapter'] as int, page: item['page'] as int),
       ];
 
+  /// Where the text or picture after height [y] of a page appears: usually
+  /// that page, but a target may stand in the blank space before a new page or
+  /// at the very end of a chapter.
+  (int, int) placeWithContent(int chapter, int page, double y) {
+    final found = fePageWithContent(_doc, chapter, page, y);
+    if (found < pageCount(chapter)) return (chapter, found);
+    return chapter + 1 < chapterCount ? (chapter + 1, 0) : (chapter, page);
+  }
+
   List<PageLink> links(int chapter, int page) => [
         for (final item in _json(feLinksJson(_doc, chapter, page)) as List)
           PageLink(
@@ -97,6 +106,7 @@ class EngineDocument {
             bottom: (item['rect'][3] as num).toDouble(),
             chapter: item['chapter'] as int,
             page: item['page'] as int,
+            y: (item['y'] as num).toDouble(),
             uri: item['uri'] as String,
           ),
       ];

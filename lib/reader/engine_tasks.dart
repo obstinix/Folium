@@ -22,6 +22,7 @@ EngineTask<({int chapters, int chapter, int page, int count})> relayout(PageLayo
 EngineTask<int> countPages(int chapter) => (doc) => doc.pageCount(chapter);
 EngineTask<int> locate(int chapter, int offset, int pictures) => (doc) => doc.pageForOffset(chapter, offset, pictures: pictures);
 EngineTask<(int, int)> startOf(int chapter, int page) => (doc) => (doc.pageStartOffset(chapter, page), doc.picturesAfter(chapter, page));
+EngineTask<(int, int)> placeWithContent(int chapter, int page, double y) => (doc) => doc.placeWithContent(chapter, page, y);
 EngineTask<List<OutlineEntry>> readOutline() => (doc) => doc.outline();
 EngineTask<(double, double)> measure(int chapter, int page) => (doc) => doc.pageSize(chapter, page);
 

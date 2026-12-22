@@ -356,6 +356,39 @@ int32_t fe_page_for_offset(fe_doc *d, int32_t chapter, int32_t offset, int32_t p
   return page < pages ? page : pages > 0 ? pages - 1 : 0;
 }
 
+static int has_content_below(fe_doc *d, int chapter, int page, float y) {
+  fz_context *ctx = d->ctx;
+  fz_stext_options options = {FZ_STEXT_PRESERVE_IMAGES};
+  fz_stext_page *text = fz_new_stext_page_from_chapter_page_number(ctx, d->doc, chapter, page, &options);
+  int found = 0;
+  for (fz_stext_block *b = text->first_block; b && !found; b = b->next) {
+    if (b->type == FZ_STEXT_BLOCK_IMAGE) found = b->bbox.y1 > y + 1;
+    if (b->type != FZ_STEXT_BLOCK_TEXT) continue;
+    for (fz_stext_line *l = b->u.t.first_line; l && !found; l = l->next)
+      // Judged by the middle: a line's box may reach past the next line's top.
+      if ((l->bbox.y0 + l->bbox.y1) / 2 > y)
+        for (fz_stext_char *c = l->first_char; c && !found; c = c->next) found = fe_is_significant(c->c);
+  }
+  fz_drop_stext_page(ctx, text);
+  return found;
+}
+
+int32_t fe_page_with_content(fe_doc *d, int32_t chapter, int32_t page, float y) {
+  fz_context *ctx = d->ctx;
+  int i = page;
+  fz_var(i);
+  fz_try(ctx) {
+    int pages = fz_count_chapter_pages(ctx, d->doc, chapter);
+    for (; i < pages; i++, y = -1e6f)
+      if (has_content_below(d, chapter, i, y)) break;
+  }
+  fz_catch(ctx) {
+    fail(d);
+    return page;
+  }
+  return i;
+}
+
 // --- JSON -------------------------------------------------------------------
 
 static void json_string(fz_context *ctx, fz_buffer *b, const char *s) {
@@ -434,8 +467,10 @@ char *fe_links_json(fe_doc *d, int32_t chapter, int32_t number) {
     fz_append_byte(ctx, b, '[');
     for (fz_link *l = links; l; l = l->next) {
       int external = fz_is_external_link(ctx, l->uri);
-      fz_location loc = external ? fz_make_location(-1, -1) : fz_resolve_link(ctx, d->doc, l->uri, NULL, NULL);
-      fz_append_printf(ctx, b, "%s{\"rect\":[%g,%g,%g,%g],\"chapter\":%d,\"page\":%d,\"uri\":", l == links ? "" : ",", l->rect.x0, l->rect.y0, l->rect.x1, l->rect.y1, loc.chapter, loc.page);
+      float y = 0;
+      fz_location loc = external ? fz_make_location(-1, -1) : fz_resolve_link(ctx, d->doc, l->uri, NULL, &y);
+      if (!(y > 0 && y < 1e6f)) y = 0;
+      fz_append_printf(ctx, b, "%s{\"rect\":[%g,%g,%g,%g],\"chapter\":%d,\"page\":%d,\"y\":%g,\"uri\":", l == links ? "" : ",", l->rect.x0, l->rect.y0, l->rect.x1, l->rect.y1, loc.chapter, loc.page, y);
       json_string(ctx, b, external ? l->uri : "");
       fz_append_byte(ctx, b, '}');
     }

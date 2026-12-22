@@ -169,6 +169,27 @@ void main() {
           }
         }));
 
+    testWidgets('links in the contents lead to the chapter heading', (tester) => tester.runAsync(() async {
+          final reader = await open(await library.bring('moby.epub'));
+          await until(reader, () => reader.totalPages != null);
+          var checked = 0;
+          for (var page = 0; page < 12; page++) {
+            final info = (await reader.info((chapter: 1, page: page)))!;
+            for (final link in info.links.where((l) => l.uri.isEmpty)) {
+              final middle = Offset((link.left + link.right) / 2, (link.top + link.bottom) / 2);
+              final at = [for (var i = 0; i < info.text.length; i++) if ((info.text.boxes[i * 4 + 1] + info.text.boxes[i * 4 + 3]) / 2 - middle.dy < 8 && middle.dy - (info.text.boxes[i * 4 + 1] + info.text.boxes[i * 4 + 3]) / 2 < 8) info.text.codepoints[i]];
+              final number = RegExp(r'CHAPTER (\d+)').firstMatch(String.fromCharCodes(at))?.group(1);
+              if (number == null) continue;
+              await reader.followLink(link);
+              final target = (await reader.info(reader.current))!;
+              expect(target.text.substring(0, target.text.length), contains('CHAPTER $number.'));
+              checked++;
+            }
+          }
+          expect(checked, greaterThan(100));
+          await reader.close();
+        }), timeout: const Timeout(Duration(minutes: 2)));
+
     testWidgets('a layout replaced by a newer one never shows', (tester) => tester.runAsync(() async {
           final reader = await open(await library.bring('alice.epub'));
           Future<void> at(double size) {

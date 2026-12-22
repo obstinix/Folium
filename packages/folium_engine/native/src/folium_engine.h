@@ -82,6 +82,11 @@ FE_API int32_t fe_pictures_after(fe_doc *doc, int32_t chapter, int32_t page);
 FE_API int32_t fe_page_for_offset(fe_doc *doc, int32_t chapter, int32_t offset, int32_t pictures);
 FE_API int32_t fe_is_significant(int32_t codepoint);
 
+// Link targets often stand in blank space above the heading they mean. Returns
+// the page where the text or picture after height `y` of this one appears, or one
+// past the last page when the chapter ends first.
+FE_API int32_t fe_page_with_content(fe_doc *doc, int32_t chapter, int32_t page, float y);
+
 // JSON strings, released with fe_free. NULL on failure.
 FE_API char *fe_outline_json(fe_doc *doc);
 FE_API char *fe_links_json(fe_doc *doc, int32_t chapter, int32_t page);

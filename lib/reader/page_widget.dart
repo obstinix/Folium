@@ -276,7 +276,14 @@ class _ReaderPageState extends State<ReaderPage> {
     if (info != null) {
       for (final mark in _marksHere) {
         final range = info.range(mark.start, mark.end);
-        if (range != null) overlays.add((HighlightColor.of(mark.color).on(dark: dark), _boxes(range.$1, range.$2)));
+        if (range == null) continue;
+        final color = HighlightColor.of(mark.color).on(dark: dark), boxes = _boxes(range.$1, range.$2);
+        overlays.add((color, boxes));
+        if (mark.note.isNotEmpty) {
+          // A line under the words shows that there is a note to read.
+          final line = Color.lerp(color, dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000), 0.5)!;
+          overlays.add((line, [for (final box in boxes) Rect.fromLTRB(box.left, box.bottom - 2, box.right, box.bottom)]));
+        }
       }
       if (spot != null && spot.section == book.sectionOf(widget.page)) {
         final range = info.range(spot.start, spot.end);

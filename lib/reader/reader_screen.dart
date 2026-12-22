@@ -239,7 +239,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (_book.spotlight != null && !_speech.active) _book.showSpotlight(null);
     if (tap.link case final link?) {
       if (link.uri.isEmpty) {
-        if (link.chapter >= 0) unawaited(_book.goTo((chapter: link.chapter, page: link.page)));
+        if (link.chapter >= 0) unawaited(_book.followLink(link));
       } else {
         unawaited(_openLink(link.uri));
       }

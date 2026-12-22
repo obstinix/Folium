@@ -144,7 +144,7 @@ void main() {
   test('page breaks inside a chapter start a new page', () {
     final html = '${temp.path}/breaks.html';
     File(html).writeAsStringSync('<!DOCTYPE html><html><body style="margin:2em"><a id="top"></a><div style="page-break-before:always"><p>one</p></div>'
-        '<p style="page-break-before:always">two</p>'
+        '<p style="page-break-before:always">two</p><div style="height:2em"><br/><br/></div><p style="page-break-before:always"><br/></p>'
         '<div style="page-break-before:always"><table><tr><td>three</td></tr></table></div><p>four</p></body></html>');
     final doc = open(html, 'html');
     addTearDown(doc.close);

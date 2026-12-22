@@ -81,8 +81,7 @@ file(GLOB MUPDF_SOURCES CONFIGURE_DEPENDS
   "${MUPDF}/source/html/*.c" "${MUPDF}/source/reflow/*.c" "${MUPDF}/source/cbz/*.c")
 # MuPDF 1.28.7 reads "page-break-before" but then moves a value that is no
 # longer used, so breaks inside a chapter are lost. Folium builds a copy of the
-# file with that corrected, except for a break before any content, which would
-# leave an empty page. The check fails if an update changes these lines.
+# file with that corrected. A page that is still empty is not left behind. The check fails if an update changes these lines.
 set(LAYOUT "${MUPDF}/source/html/html-layout.c")
 file(READ "${LAYOUT}" layout_source)
 function(correct_layout wrong right)
@@ -94,12 +93,30 @@ function(correct_layout wrong right)
   set(layout_source "${layout_source}" PARENT_SCOPE)
 endfunction()
 correct_layout("static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)\n{" [[
-/* Folium: has nothing been laid out before this box? */
-static int box_starts_document(fz_html_box *box)
+/* Folium: does the box show words or pictures below `top`? */
+static int box_has_ink(fz_html_box *box, float top)
 {
+	if (box->type == BOX_FLOW)
+	{
+		for (fz_html_flow *flow = box->u.flow.head; flow; flow = flow->next)
+			if ((flow->type == FLOW_WORD || flow->type == FLOW_IMAGE) && flow->y >= top)
+				return 1;
+		return 0;
+	}
+	for (fz_html_box *child = box->down; child; child = child->next)
+		if (box_has_ink(child, top))
+			return 1;
+	return 0;
+}
+
+/* Folium: is the page on which this box is about to start still empty? */
+static int page_is_blank(layout_data *ld, fz_html_box *box)
+{
+	float page_h = ld->page[B] - ld->page[T];
+	float top = page_h > 0 ? ld->bounds[T] - fmodf(ld->bounds[T] - ld->page[T], page_h) : ld->page[T];
 	for (; box->up; box = box->up)
 		for (fz_html_box *before = box->up->down; before && before != box; before = before->next)
-			if (before->s.layout.b > before->s.layout.y)
+			if (before->s.layout.b > top && box_has_ink(before, top))
 				return 0;
 	return 1;
 }
@@ -107,7 +124,7 @@ static int box_starts_document(fz_html_box *box)
 static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)
 {]])
 correct_layout("eop = layout_block_page_break(ctx, ld, &ld->used[B], style->page_break_before);"
-  "eop = box_starts_document(box) ? 0 : layout_block_page_break(ctx, ld, &ld->bounds[T], style->page_break_before);")
+  "eop = page_is_blank(ld, box) ? 0 : layout_block_page_break(ctx, ld, &ld->bounds[T], style->page_break_before);")
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/html-layout.c" CONTENT "${layout_source}")
 list(REMOVE_ITEM MUPDF_SOURCES "${LAYOUT}")
 add_library(mupdf OBJECT ${MUPDF_SOURCES} "${CMAKE_BINARY_DIR}/html-layout.c")

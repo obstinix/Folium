@@ -28,6 +28,7 @@ class PageLayout {
     required this.fontSize,
     this.publisherStyles = true,
     this.css = '',
+    this.topMargin = 0,
   });
 
   final double width;
@@ -35,6 +36,9 @@ class PageLayout {
   final double fontSize;
   final bool publisherStyles;
   final String css;
+
+  /// The top page margin set in [css], for finding heights within a page.
+  final double topMargin;
 
   @override
   bool operator ==(Object other) =>
@@ -78,10 +82,13 @@ class OutlineEntry {
 }
 
 class PageLink {
-  const PageLink({required this.left, required this.top, required this.right, required this.bottom, required this.chapter, required this.page, required this.uri});
+  const PageLink({required this.left, required this.top, required this.right, required this.bottom, required this.chapter, required this.page, required this.y, required this.uri});
   final double left, top, right, bottom;
   final int chapter;
   final int page;
+
+  /// Height of the target within its page, not counting the page's margin.
+  final double y;
 
   /// Non-empty for links that leave the document.
   final String uri;
