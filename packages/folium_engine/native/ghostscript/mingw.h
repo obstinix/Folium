@@ -1,0 +1,11 @@
+/* Ghostscript expects Microsoft's compiler on Windows; Folium uses llvm-mingw
+ * there, and only to run the engine's tests on a development machine. */
+#ifndef FOLIUM_GS_MINGW_H
+#define FOLIUM_GS_MINGW_H
+#include <stdio.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#define stat _stat64
+#define fstat _fstat64
+FILE *mswin_popen(const char *cmd, const char *mode);
+#endif

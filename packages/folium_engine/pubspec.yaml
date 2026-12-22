@@ -1,5 +1,5 @@
 name: folium_engine
-description: Offline document engine for Folium (MuPDF, DjVuLibre, libmobi, libarchive).
+description: Offline document engine for Folium (MuPDF, DjVuLibre, libmobi, libarchive, Ghostscript).
 version: 1.0.0
 publish_to: none
 resolution: workspace

@@ -140,12 +140,12 @@ class _ReaderControlsState extends State<ReaderControls> {
           excludeSemantics: true,
           child: InkWell(
             onTap: onTap,
-            child: SizedBox(
-              height: 60,
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                SizedBox(height: 26, child: icon == null ? Text('Aa', style: context.type.headlineSmall?.copyWith(height: 1.2)) : Glyph(icon)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 60),
+              child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                SizedBox(height: 26, child: icon == null ? Text('Aa', textScaler: TextScaler.noScaling, style: context.type.headlineSmall?.copyWith(height: 1.2)) : Glyph(icon)),
                 const SizedBox(height: 3),
-                Text(label, style: context.type.labelSmall),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.labelSmall),
               ]),
             ),
           ),

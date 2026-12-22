@@ -26,9 +26,7 @@ enum BookFormat {
   final ReadingCopy? copy;
   final bool isComic;
 
-  /// PostScript is recognised so that it can be refused with a clear reason.
-  bool get isSupported => this != ps;
-  bool get convertsToPdf => this != pdf && isSupported;
+  bool get convertsToPdf => this != pdf;
 
   static BookFormat? fromExtension(String extension) {
     final wanted = extension.toLowerCase().replaceFirst('.', '');

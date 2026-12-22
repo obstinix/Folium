@@ -120,7 +120,7 @@ class _ThemeRow extends StatelessWidget {
                   child: theme.id == 'custom' && style.themeId == 'custom' ? Glyph(FoliumIcon.edit, size: 18, color: theme.ink) : Text('Aa', style: TextStyle(fontFamily: 'Literata', fontSize: 17, color: theme.ink)),
                 ),
                 const SizedBox(height: 4),
-                Text(theme.name, maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: context.type.labelSmall?.copyWith(color: style.themeId == theme.id ? c.ink : c.muted)),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(theme.name, style: context.type.labelSmall?.copyWith(color: style.themeId == theme.id ? c.ink : c.muted))),
               ]),
             ),
           ),
@@ -206,7 +206,7 @@ class _Stepper extends StatelessWidget {
     return Row(children: [
       Expanded(child: Text(label, style: context.type.bodyLarge)),
       button('−', 'Less ${label.toLowerCase()}', onLess),
-      SizedBox(width: 36, child: Text(value, textAlign: TextAlign.center, style: context.type.titleMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
+      SizedBox(width: MediaQuery.textScalerOf(context).scale(36), child: Text(value, softWrap: false, textAlign: TextAlign.center, style: context.type.titleMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
       button('+', 'More ${label.toLowerCase()}', onMore),
     ]);
   }

@@ -57,6 +57,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           body: wide
               ? Row(children: [
                   DecoratedBox(
+                    position: DecorationPosition.foreground,
                     decoration: BoxDecoration(border: Border(right: BorderSide(color: c.hairline))),
                     child: SafeArea(
                       right: false,

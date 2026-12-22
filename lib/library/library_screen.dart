@@ -221,7 +221,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 }
 
-String supportedFormatNames() => [for (final f in BookFormat.values) if (f.isSupported) f.label].join(', ');
+String supportedFormatNames() => [for (final f in BookFormat.values) f.label].join(', ');
 
 Future<bool> confirmRemoval(BuildContext context, List<Book> books) => confirm(
       context,

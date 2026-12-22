@@ -30,7 +30,7 @@ Future<BookMetadata> buildReadingCopy(ReadingCopy kind, File source, File target
           File(to).writeAsStringSync(document.html);
           return BookMetadata(title: cleanText(document.title), author: cleanText(document.author));
         case ReadingCopy.postScript:
-          throw const EngineException(EngineFailure.unsupported);
+          postScriptToPdf(from, to, tempDir: Directory.systemTemp.path);
       }
       return const BookMetadata();
     });

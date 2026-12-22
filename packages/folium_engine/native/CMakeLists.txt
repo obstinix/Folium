@@ -147,3 +147,6 @@ elseif(APPLE)
   target_link_options(folium_engine PRIVATE -Wl,-dead_strip)
   set_target_properties(folium_engine PROPERTIES INSTALL_NAME_DIR "@rpath")
 endif()
+
+# --- PostScript, in a library of its own ---------------------------------------------
+include(cmake/ghostscript.cmake)

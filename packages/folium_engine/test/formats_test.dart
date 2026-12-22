@@ -150,4 +150,57 @@ void main() {
     expect(() => doc.convertToPdf(out, progress: progress), throwsA(isA<EngineException>().having((e) => e.failure, 'failure', EngineFailure.cancelled)));
     expect(File(out).existsSync(), isFalse);
   });
+
+  group('PostScript', () {
+    void write(String path, String text) => File(path).writeAsStringSync(text);
+    void convert(String from, String to, {Duration limit = const Duration(minutes: 1)}) =>
+        postScriptToPdf(from, to, tempDir: temp.path, limit: limit);
+
+    test('keeps pages, text and page size', () {
+      if (!File('$samples/sample.ps').existsSync()) return markTestSkipped('missing sample');
+      final pdf = '${temp.path}/100% ps é.pdf';
+      convert('$samples/sample.ps', pdf);
+      check(pdf, 'pdf', minPages: 2, contains: 'Second page');
+    });
+
+    test('EPS is cropped to its bounding box', () {
+      final eps = '${temp.path}/figure.eps', pdf = '${temp.path}/figure.pdf';
+      write(eps, '%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 100 100 300 200\n/Times-Roman findfont 24 scalefont setfont\n'
+          '110 150 moveto (Cropped figure) show\nshowpage\n%%EOF\n');
+      convert(eps, pdf);
+      final doc = open(pdf, 'pdf');
+      final page = doc.pageSize(0, 0);
+      expect([page.$1.round(), page.$2.round()], [200, 100]);
+      doc.close();
+    });
+
+    test('a faulty program is reported, and the next file still works', () {
+      final bad = '${temp.path}/bad.ps', good = '${temp.path}/good.ps';
+      write(bad, '%!PS\nthisoperatordoesnotexist\nshowpage\n');
+      write(good, '%!PS\n72 72 moveto 200 200 lineto stroke showpage\n');
+      expect(() => convert(bad, '${temp.path}/bad.pdf'), throwsA(isA<EngineException>().having((e) => e.failure, 'failure', EngineFailure.corrupt)));
+      convert(good, '${temp.path}/good.pdf');
+      expect(File('${temp.path}/good.pdf').lengthSync(), greaterThan(500));
+    });
+
+    for (final (name, program) in [('loops', '{ } loop'), ('ignores errors', '{ { { } loop } stopped pop } loop')]) {
+      test('an endless program that $name is stopped', () {
+        final endless = '${temp.path}/endless.ps';
+        write(endless, '%!PS\n$program\n');
+        expect(() => convert(endless, '${temp.path}/endless.pdf', limit: const Duration(seconds: 1)),
+            throwsA(isA<EngineException>().having((e) => e.detail, 'detail', contains('gave up'))));
+      });
+    }
+
+    test('a program cannot read or write other files', () {
+      final secret = '${temp.path}/secret.txt', target = '${temp.path}/written.txt';
+      write(secret, 'private');
+      for (final (name, program) in [('read', '($secret) (r) file pop'), ('write', '($target) (w) file closefile'), ('pipe', '(%pipe%echo) (r) file pop')]) {
+        final file = '${temp.path}/$name.ps';
+        write(file, '%!PS\n${program.replaceAll(r'\', '/')}\nshowpage\n');
+        expect(() => convert(file, '${temp.path}/$name.pdf'), throwsA(isA<EngineException>()), reason: name);
+      }
+      expect(File(target).existsSync(), isFalse);
+    });
+  });
 }

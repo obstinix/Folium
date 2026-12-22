@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 
+import 'ghostscript_resources.dart';
+
 void main(List<String> args) async {
   await build(args, (input, output) async {
     if (!input.config.buildCodeAssets) return;
@@ -25,23 +27,29 @@ void main(List<String> args) async {
       ..._targetFlags(code),
     ];
     await _run(tools.cmake, configure);
-    await _run(tools.ninja, ['-C', buildDir.path, 'folium_engine']);
+    packGhostscriptResources(
+      File('${buildDir.path}/ghostscript.path').readAsStringSync(),
+      File('${buildDir.path}/ghostscript_resources.bin'),
+    );
+    await _run(tools.ninja, ['-C', buildDir.path, 'folium_engine', 'folium_ps']);
 
-    final name = switch (code.targetOS) {
-      OS.windows => 'libfolium_engine.dll',
-      OS.iOS || OS.macOS => 'libfolium_engine.dylib',
-      _ => 'libfolium_engine.so',
+    final extension = switch (code.targetOS) {
+      OS.windows => 'dll',
+      OS.iOS || OS.macOS => 'dylib',
+      _ => 'so',
     };
-    output.assets.code.add(CodeAsset(
-      package: input.packageName,
-      name: 'src/bindings.dart',
-      linkMode: DynamicLoadingBundled(),
-      file: buildDir.uri.resolve(name),
-    ));
+    for (final (library, bindings) in [('folium_engine', 'bindings'), ('folium_ps', 'postscript_bindings')]) {
+      output.assets.code.add(CodeAsset(
+        package: input.packageName,
+        name: 'src/$bindings.dart',
+        linkMode: DynamicLoadingBundled(),
+        file: buildDir.uri.resolve('lib$library.$extension'),
+      ));
+    }
     output.dependencies.addAll([
       native.resolve('CMakeLists.txt'),
-      native.resolve('cmake/sources.cmake'),
-      for (final file in Directory.fromUri(native.resolve('src/')).listSync()) file.uri,
+      for (final folder in ['cmake/', 'ghostscript/', 'src/'])
+        for (final file in Directory.fromUri(native.resolve(folder)).listSync()) file.uri,
     ]);
   });
 }

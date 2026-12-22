@@ -24,7 +24,7 @@ void main() {
   Future<List<Conversion>> rows() => library.db.select(library.db.conversions).get();
 
   test('converts a batch of different formats and records each result', () async {
-    final books = [for (final name in ['sample.fb2', 'sample.cbz', 'sample.rtf', 'sample.xps', 'alice.azw3']) await library.bring(name)];
+    final books = [for (final name in ['sample.fb2', 'sample.cbz', 'sample.rtf', 'sample.xps', 'sample.ps', 'alice.azw3']) await library.bring(name)];
     await queue.enqueue(books, const ConversionOptions(paper: PaperSize.a5));
     final done = await rows();
     expect([for (final r in done) (r.status, r.error)], everyElement((ConversionStatus.done, null)));

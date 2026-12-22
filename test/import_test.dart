@@ -44,6 +44,7 @@ void main() {
     ('alice.mobi', BookFormat.mobi, "Alice's Adventures in Wonderland", 'Lewis Carroll'),
     ('sample.fb2', BookFormat.fb2, 'Образец FB2', 'Anna Reader'),
     ('sample.rtf', BookFormat.rtf, 'RTF Sample', 'Anna Reader'),
+    ('sample.ps', BookFormat.ps, 'Sample', null),
     ('sample.cbz', BookFormat.cbz, 'Sample', null),
     ('abomb.cbr', BookFormat.cbr, 'Abomb', null),
     ('sample.xps', BookFormat.xps, 'Sample', null),
