@@ -24,12 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with: { distribution: temurin, java-version: '17', cache: gradle }
       - name: Install Flutter and Ninja
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           sudo apt-get install -y ninja-build
+      - uses: actions/cache@v4
+        with:
+          path: packages/folium_engine/native/.sources
+          key: engine-sources-${{ hashFiles('packages/folium_engine/native/CMakeLists.txt', 'packages/folium_engine/native/cmake/*') }}
       - run: flutter pub get
       - run: dart analyze lib test integration_test packages/folium_engine
       - run: flutter build apk --debug --target-platform android-arm64
@@ -44,6 +48,10 @@ jobs:
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           brew install ninja
+      - uses: actions/cache@v4
+        with:
+          path: packages/folium_engine/native/.sources
+          key: engine-sources-${{ hashFiles('packages/folium_engine/native/CMakeLists.txt', 'packages/folium_engine/native/cmake/*') }}
       - run: flutter pub get
       - name: Build for devices, unsigned
         run: |
@@ -55,12 +63,14 @@ jobs:
           }
       - name: Read and convert every format on the simulator
         if: success() || failure()
+        timeout-minutes: 30
         run: |
           sh tool/samples/device_samples.sh "$RUNNER_TEMP/samples"
           device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items(), reverse=True) if 'iOS' in r for d in l if d['name'].startswith('iPhone')))")
           xcrun simctl boot "$device" && xcrun simctl bootstatus "$device" -b
           mkdir -p "$RUNNER_TEMP/shots"
-          (while true; do sleep 3; xcrun simctl io "$device" screenshot "$RUNNER_TEMP/shots/$(date +%H%M%S).png" >/dev/null 2>&1 || true; done) &
+          (while true; do sleep 5; xcrun simctl io "$device" screenshot --type=jpeg "$RUNNER_TEMP/shots/$(date +%H%M%S).jpg" || true; done) >/dev/null 2>&1 &
+          trap "kill $!" EXIT
           flutter test integration_test -d "$device" --dart-define=FOLIUM_SAMPLES="$RUNNER_TEMP/samples" --dart-define=HOLD=8
       - uses: actions/upload-artifact@v4
         if: always()

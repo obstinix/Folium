@@ -76,7 +76,8 @@ List<String> _targetFlags(CodeConfig code) {
         '-DCMAKE_OSX_SYSROOT=${code.iOS.targetSdk == IOSSdk.iPhoneOS ? 'iphoneos' : 'iphonesimulator'}',
         '-DCMAKE_OSX_ARCHITECTURES=${code.targetArchitecture == Architecture.arm64 ? 'arm64' : 'x86_64'}',
         '-DCMAKE_OSX_DEPLOYMENT_TARGET=${code.iOS.deploymentVersion.major}.${code.iOS.deploymentVersion.minor}',
-        '-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY',
+        // Checks for functions must link, so they need plain programs, not app bundles.
+        '-DCMAKE_MACOSX_BUNDLE=OFF',
       ];
     case OS.macOS:
       return ['-DCMAKE_OSX_ARCHITECTURES=${code.targetArchitecture == Architecture.arm64 ? 'arm64' : 'x86_64'}'];
