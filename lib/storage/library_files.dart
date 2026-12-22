@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'database.dart';
+
 /// Where Folium keeps its files. Everything is private to the app.
 class LibraryFiles {
   LibraryFiles({required this.root, required this.scratch});
@@ -23,6 +25,15 @@ class LibraryFiles {
   Future<void> prepare() async {
     for (final dir in [root, scratch, converted, Directory(p.join(root.path, 'books'))]) {
       await dir.create(recursive: true);
+    }
+  }
+
+  /// Deletes book folders that never made it into the database because the app
+  /// was stopped during an import. Runs at start-up, before any new import.
+  Future<void> removeLeftovers(AppDatabase database) async {
+    final known = {for (final book in await database.select(database.books).get()) book.id};
+    await for (final entry in Directory(p.join(root.path, 'books')).list()) {
+      if (entry is Directory && !known.contains(p.basename(entry.path))) await entry.delete(recursive: true);
     }
   }
 }

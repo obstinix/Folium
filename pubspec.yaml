@@ -43,6 +43,7 @@ flutter:
   assets:
     - assets/fonts/
     - assets/fonts/licences/
+    - assets/licences/
   fonts:
     - family: Atkinson
       fonts:

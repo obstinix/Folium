@@ -1,0 +1,5 @@
+MuPDF is Copyright (c) 2006-2026 Artifex Software, Inc.
+
+Distributed under the GNU Affero General Public License, version 3 or later. The full text appears under Folium.
+
+MuPDF includes the Noto fonts (SIL Open Font License 1.1), the Charis SIL fonts (SIL Open Font License 1.1) and the URW base 35 fonts (GNU AGPL with a font embedding exception).

@@ -30,6 +30,9 @@ enum BookFont {
   const BookFont(this.label, this.family);
   final String label;
   final String family;
+
+  /// Charis is built into the engine only, so its name is shown in Literata.
+  String get previewFamily => this == charis ? 'Literata' : family;
 }
 
 enum PageFlow { paged, scroll }
@@ -98,6 +101,8 @@ class ReadingStyle {
       ..write('p{margin-bottom:${paragraphSpacing}em !important}')
       ..write('h1,h2,h3,h4,h5,h6{text-align:left;line-height:1.25 !important}');
     if (publisherStyles) {
+      // Headings sized for paper swamp a phone.
+      css.write('h1{font-size:1.75em !important}h2{font-size:1.45em !important}h3{font-size:1.2em !important}');
       css.write('p,div,span,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,em,i,b,strong,dt,dd,cite{color:${hex(t.ink)} !important;background-color:transparent !important}');
       if (font != BookFont.literata) css.write('p,div,span,li,td,blockquote{font-family:"${font.family}",serif !important}');
     }

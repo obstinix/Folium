@@ -98,6 +98,10 @@ class Conversions extends Table {
   TextColumn get title => text()();
   TextColumn get format => text()();
   TextColumn get status => textEnum<ConversionStatus>()();
+
+  /// The chosen page setup, so that an interrupted conversion can be repeated.
+  TextColumn get options => text()();
+  TextColumn get savedTo => text().nullable()();
   TextColumn get outputPath => text().nullable()();
   TextColumn get error => text().nullable()();
   IntColumn get pages => integer().nullable()();

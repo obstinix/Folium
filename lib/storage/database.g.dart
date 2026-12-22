@@ -2855,6 +2855,28 @@ class $ConversionsTable extends Conversions
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<ConversionStatus>($ConversionsTable.$converterstatus);
+  static const VerificationMeta _optionsMeta = const VerificationMeta(
+    'options',
+  );
+  @override
+  late final GeneratedColumn<String> options = GeneratedColumn<String>(
+    'options',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _savedToMeta = const VerificationMeta(
+    'savedTo',
+  );
+  @override
+  late final GeneratedColumn<String> savedTo = GeneratedColumn<String>(
+    'saved_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _outputPathMeta = const VerificationMeta(
     'outputPath',
   );
@@ -2924,6 +2946,8 @@ class $ConversionsTable extends Conversions
     title,
     format,
     status,
+    options,
+    savedTo,
     outputPath,
     error,
     pages,
@@ -2967,6 +2991,20 @@ class $ConversionsTable extends Conversions
       );
     } else if (isInserting) {
       context.missing(_formatMeta);
+    }
+    if (data.containsKey('options')) {
+      context.handle(
+        _optionsMeta,
+        options.isAcceptableOrUnknown(data['options']!, _optionsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_optionsMeta);
+    }
+    if (data.containsKey('saved_to')) {
+      context.handle(
+        _savedToMeta,
+        savedTo.isAcceptableOrUnknown(data['saved_to']!, _savedToMeta),
+      );
     }
     if (data.containsKey('output_path')) {
       context.handle(
@@ -3037,6 +3075,14 @@ class $ConversionsTable extends Conversions
           data['${effectivePrefix}status'],
         )!,
       ),
+      options: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}options'],
+      )!,
+      savedTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}saved_to'],
+      ),
       outputPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}output_path'],
@@ -3079,6 +3125,10 @@ class Conversion extends DataClass implements Insertable<Conversion> {
   final String title;
   final String format;
   final ConversionStatus status;
+
+  /// The chosen page setup, so that an interrupted conversion can be repeated.
+  final String options;
+  final String? savedTo;
   final String? outputPath;
   final String? error;
   final int? pages;
@@ -3091,6 +3141,8 @@ class Conversion extends DataClass implements Insertable<Conversion> {
     required this.title,
     required this.format,
     required this.status,
+    required this.options,
+    this.savedTo,
     this.outputPath,
     this.error,
     this.pages,
@@ -3111,6 +3163,10 @@ class Conversion extends DataClass implements Insertable<Conversion> {
       map['status'] = Variable<String>(
         $ConversionsTable.$converterstatus.toSql(status),
       );
+    }
+    map['options'] = Variable<String>(options);
+    if (!nullToAbsent || savedTo != null) {
+      map['saved_to'] = Variable<String>(savedTo);
     }
     if (!nullToAbsent || outputPath != null) {
       map['output_path'] = Variable<String>(outputPath);
@@ -3138,6 +3194,10 @@ class Conversion extends DataClass implements Insertable<Conversion> {
       title: Value(title),
       format: Value(format),
       status: Value(status),
+      options: Value(options),
+      savedTo: savedTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(savedTo),
       outputPath: outputPath == null && nullToAbsent
           ? const Value.absent()
           : Value(outputPath),
@@ -3170,6 +3230,8 @@ class Conversion extends DataClass implements Insertable<Conversion> {
       status: $ConversionsTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
       ),
+      options: serializer.fromJson<String>(json['options']),
+      savedTo: serializer.fromJson<String?>(json['savedTo']),
       outputPath: serializer.fromJson<String?>(json['outputPath']),
       error: serializer.fromJson<String?>(json['error']),
       pages: serializer.fromJson<int?>(json['pages']),
@@ -3189,6 +3251,8 @@ class Conversion extends DataClass implements Insertable<Conversion> {
       'status': serializer.toJson<String>(
         $ConversionsTable.$converterstatus.toJson(status),
       ),
+      'options': serializer.toJson<String>(options),
+      'savedTo': serializer.toJson<String?>(savedTo),
       'outputPath': serializer.toJson<String?>(outputPath),
       'error': serializer.toJson<String?>(error),
       'pages': serializer.toJson<int?>(pages),
@@ -3204,6 +3268,8 @@ class Conversion extends DataClass implements Insertable<Conversion> {
     String? title,
     String? format,
     ConversionStatus? status,
+    String? options,
+    Value<String?> savedTo = const Value.absent(),
     Value<String?> outputPath = const Value.absent(),
     Value<String?> error = const Value.absent(),
     Value<int?> pages = const Value.absent(),
@@ -3216,6 +3282,8 @@ class Conversion extends DataClass implements Insertable<Conversion> {
     title: title ?? this.title,
     format: format ?? this.format,
     status: status ?? this.status,
+    options: options ?? this.options,
+    savedTo: savedTo.present ? savedTo.value : this.savedTo,
     outputPath: outputPath.present ? outputPath.value : this.outputPath,
     error: error.present ? error.value : this.error,
     pages: pages.present ? pages.value : this.pages,
@@ -3230,6 +3298,8 @@ class Conversion extends DataClass implements Insertable<Conversion> {
       title: data.title.present ? data.title.value : this.title,
       format: data.format.present ? data.format.value : this.format,
       status: data.status.present ? data.status.value : this.status,
+      options: data.options.present ? data.options.value : this.options,
+      savedTo: data.savedTo.present ? data.savedTo.value : this.savedTo,
       outputPath: data.outputPath.present
           ? data.outputPath.value
           : this.outputPath,
@@ -3251,6 +3321,8 @@ class Conversion extends DataClass implements Insertable<Conversion> {
           ..write('title: $title, ')
           ..write('format: $format, ')
           ..write('status: $status, ')
+          ..write('options: $options, ')
+          ..write('savedTo: $savedTo, ')
           ..write('outputPath: $outputPath, ')
           ..write('error: $error, ')
           ..write('pages: $pages, ')
@@ -3268,6 +3340,8 @@ class Conversion extends DataClass implements Insertable<Conversion> {
     title,
     format,
     status,
+    options,
+    savedTo,
     outputPath,
     error,
     pages,
@@ -3284,6 +3358,8 @@ class Conversion extends DataClass implements Insertable<Conversion> {
           other.title == this.title &&
           other.format == this.format &&
           other.status == this.status &&
+          other.options == this.options &&
+          other.savedTo == this.savedTo &&
           other.outputPath == this.outputPath &&
           other.error == this.error &&
           other.pages == this.pages &&
@@ -3298,6 +3374,8 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
   final Value<String> title;
   final Value<String> format;
   final Value<ConversionStatus> status;
+  final Value<String> options;
+  final Value<String?> savedTo;
   final Value<String?> outputPath;
   final Value<String?> error;
   final Value<int?> pages;
@@ -3310,6 +3388,8 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
     this.title = const Value.absent(),
     this.format = const Value.absent(),
     this.status = const Value.absent(),
+    this.options = const Value.absent(),
+    this.savedTo = const Value.absent(),
     this.outputPath = const Value.absent(),
     this.error = const Value.absent(),
     this.pages = const Value.absent(),
@@ -3323,6 +3403,8 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
     required String title,
     required String format,
     required ConversionStatus status,
+    required String options,
+    this.savedTo = const Value.absent(),
     this.outputPath = const Value.absent(),
     this.error = const Value.absent(),
     this.pages = const Value.absent(),
@@ -3332,6 +3414,7 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
   }) : title = Value(title),
        format = Value(format),
        status = Value(status),
+       options = Value(options),
        createdAt = Value(createdAt);
   static Insertable<Conversion> custom({
     Expression<int>? id,
@@ -3339,6 +3422,8 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
     Expression<String>? title,
     Expression<String>? format,
     Expression<String>? status,
+    Expression<String>? options,
+    Expression<String>? savedTo,
     Expression<String>? outputPath,
     Expression<String>? error,
     Expression<int>? pages,
@@ -3352,6 +3437,8 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
       if (title != null) 'title': title,
       if (format != null) 'format': format,
       if (status != null) 'status': status,
+      if (options != null) 'options': options,
+      if (savedTo != null) 'saved_to': savedTo,
       if (outputPath != null) 'output_path': outputPath,
       if (error != null) 'error': error,
       if (pages != null) 'pages': pages,
@@ -3367,6 +3454,8 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
     Value<String>? title,
     Value<String>? format,
     Value<ConversionStatus>? status,
+    Value<String>? options,
+    Value<String?>? savedTo,
     Value<String?>? outputPath,
     Value<String?>? error,
     Value<int?>? pages,
@@ -3380,6 +3469,8 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
       title: title ?? this.title,
       format: format ?? this.format,
       status: status ?? this.status,
+      options: options ?? this.options,
+      savedTo: savedTo ?? this.savedTo,
       outputPath: outputPath ?? this.outputPath,
       error: error ?? this.error,
       pages: pages ?? this.pages,
@@ -3408,6 +3499,12 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
       map['status'] = Variable<String>(
         $ConversionsTable.$converterstatus.toSql(status.value),
       );
+    }
+    if (options.present) {
+      map['options'] = Variable<String>(options.value);
+    }
+    if (savedTo.present) {
+      map['saved_to'] = Variable<String>(savedTo.value);
     }
     if (outputPath.present) {
       map['output_path'] = Variable<String>(outputPath.value);
@@ -3438,6 +3535,8 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
           ..write('title: $title, ')
           ..write('format: $format, ')
           ..write('status: $status, ')
+          ..write('options: $options, ')
+          ..write('savedTo: $savedTo, ')
           ..write('outputPath: $outputPath, ')
           ..write('error: $error, ')
           ..write('pages: $pages, ')
@@ -6388,6 +6487,8 @@ typedef $$ConversionsTableCreateCompanionBuilder =
       required String title,
       required String format,
       required ConversionStatus status,
+      required String options,
+      Value<String?> savedTo,
       Value<String?> outputPath,
       Value<String?> error,
       Value<int?> pages,
@@ -6402,6 +6503,8 @@ typedef $$ConversionsTableUpdateCompanionBuilder =
       Value<String> title,
       Value<String> format,
       Value<ConversionStatus> status,
+      Value<String> options,
+      Value<String?> savedTo,
       Value<String?> outputPath,
       Value<String?> error,
       Value<int?> pages,
@@ -6460,6 +6563,16 @@ class $$ConversionsTableFilterComposer
   get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get options => $composableBuilder(
+    column: $table.options,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get savedTo => $composableBuilder(
+    column: $table.savedTo,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<String> get outputPath => $composableBuilder(
@@ -6545,6 +6658,16 @@ class $$ConversionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get options => $composableBuilder(
+    column: $table.options,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get savedTo => $composableBuilder(
+    column: $table.savedTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get outputPath => $composableBuilder(
     column: $table.outputPath,
     builder: (column) => ColumnOrderings(column),
@@ -6619,6 +6742,12 @@ class $$ConversionsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<ConversionStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get options =>
+      $composableBuilder(column: $table.options, builder: (column) => column);
+
+  GeneratedColumn<String> get savedTo =>
+      $composableBuilder(column: $table.savedTo, builder: (column) => column);
 
   GeneratedColumn<String> get outputPath => $composableBuilder(
     column: $table.outputPath,
@@ -6699,6 +6828,8 @@ class $$ConversionsTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<String> format = const Value.absent(),
                 Value<ConversionStatus> status = const Value.absent(),
+                Value<String> options = const Value.absent(),
+                Value<String?> savedTo = const Value.absent(),
                 Value<String?> outputPath = const Value.absent(),
                 Value<String?> error = const Value.absent(),
                 Value<int?> pages = const Value.absent(),
@@ -6711,6 +6842,8 @@ class $$ConversionsTableTableManager
                 title: title,
                 format: format,
                 status: status,
+                options: options,
+                savedTo: savedTo,
                 outputPath: outputPath,
                 error: error,
                 pages: pages,
@@ -6725,6 +6858,8 @@ class $$ConversionsTableTableManager
                 required String title,
                 required String format,
                 required ConversionStatus status,
+                required String options,
+                Value<String?> savedTo = const Value.absent(),
                 Value<String?> outputPath = const Value.absent(),
                 Value<String?> error = const Value.absent(),
                 Value<int?> pages = const Value.absent(),
@@ -6737,6 +6872,8 @@ class $$ConversionsTableTableManager
                 title: title,
                 format: format,
                 status: status,
+                options: options,
+                savedTo: savedTo,
                 outputPath: outputPath,
                 error: error,
                 pages: pages,

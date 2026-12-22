@@ -67,8 +67,15 @@ extension FoliumTheme on BuildContext {
   TextTheme get type => Theme.of(this).textTheme;
 }
 
-ThemeData buildTheme(Brightness brightness) {
-  final c = brightness == Brightness.light ? FoliumColors.light : FoliumColors.dark;
+/// Controls that sit on a page borrow its paper and ink.
+FoliumColors pageColors(Color paper, Color ink) {
+  final base = paper.computeLuminance() < 0.25 ? FoliumColors.dark : FoliumColors.light;
+  Color mix(double t) => Color.lerp(paper, ink, t)!;
+  return FoliumColors(ground: paper, surface: paper, ink: ink, muted: mix(0.68), hairline: mix(0.16), accent: base.accent, onAccent: base.onAccent, ribbon: base.ribbon);
+}
+
+ThemeData buildTheme(Brightness brightness, [FoliumColors? palette]) {
+  final c = palette ?? (brightness == Brightness.light ? FoliumColors.light : FoliumColors.dark);
   TextStyle ui(double size, FontWeight weight, {Color? color, double height = 1.35}) => TextStyle(fontFamily: 'Atkinson', fontSize: size, fontWeight: weight, color: color ?? c.ink, height: height, letterSpacing: 0);
   TextStyle display(double size, {double height = 1.2}) => TextStyle(fontFamily: 'LiterataDisplay', fontSize: size, fontWeight: FontWeight.w600, color: c.ink, height: height, letterSpacing: -0.01 * size);
 
