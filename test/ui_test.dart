@@ -1,0 +1,128 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart' show LicenseRegistry;
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:folium/app.dart';
+import 'package:folium/convert/convert_sheet.dart';
+import 'package:folium/library/book_screen.dart';
+import 'package:folium/library/edit_book_screen.dart';
+import 'package:folium/settings/settings_screen.dart';
+import 'package:folium/storage/database.dart';
+import 'package:folium/ui/icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/harness.dart';
+
+/// Screens at the sizes people use. A widget that runs out of room throws in a
+/// test, so building each screen is itself the check.
+const _screens = {
+  'phone': (Size(412, 915), 1.0),
+  'small phone, large text': (Size(320, 568), 2.0),
+  'phone on its side': (Size(800, 360), 1.0),
+  'tablet': (Size(1280, 800), 1.3),
+};
+
+void main() {
+  setUpAll(() async {
+    for (final (family, prefix) in const [('Atkinson', 'Atkinson'), ('Literata', 'Literata'), ('LiterataDisplay', 'LiterataDisplay')]) {
+      final loader = FontLoader(family);
+      for (final file in Directory('assets/fonts').listSync().whereType<File>().where((f) => f.uri.pathSegments.last.startsWith('$prefix-'))) {
+        loader.addFont(file.readAsBytes().then(ByteData.sublistView));
+      }
+      await loader.load();
+    }
+  });
+
+  test('every icon draws inside its grid', () {
+    for (final icon in FoliumIcon.values) {
+      final bounds = icon.path.getBounds();
+      expect(bounds.isEmpty && !icon.dots, isFalse, reason: icon.name);
+      expect(const Rect.fromLTRB(-0.5, -0.5, 24.5, 24.5).expandToInclude(bounds), const Rect.fromLTRB(-0.5, -0.5, 24.5, 24.5), reason: icon.name);
+    }
+  });
+
+  testWidgets('every library and font comes with its licence', (tester) async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    registerLicences();
+    final names = <String>{};
+    await tester.runAsync(() async {
+      await for (final entry in LicenseRegistry.licenses) {
+        names.addAll(entry.packages);
+      }
+    });
+    expect(names, containsAll(['Folium', 'MuPDF', 'DjVuLibre', 'libmobi', 'libarchive', 'Ghostscript', 'Atkinson Hyperlegible Next', 'Literata', 'Vollkorn', 'OpenDyslexic']));
+  });
+
+  for (final MapEntry(key: name, value: (size, scale)) in _screens.entries) {
+    for (final brightness in Brightness.values) {
+      testWidgets('screens fit: $name, ${brightness.name}', (tester) => tester.runAsync(() async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+        final library = TestLibrary();
+        await library.open();
+        final long = fakeBook('The Life and Strange Surprizing Adventures of Robinson Crusoe, of York, Mariner', author: 'Daniel Defoe and a Great Many Other Contributors', opened: DateTime(2026, 5), progress: 0.4);
+        final books = [long, fakeBook('Emma', author: 'Jane Austen', favourite: true), fakeBook('Beowulf', format: 'pdf', opened: DateTime(2026, 4), finished: DateTime(2026, 6), progress: 1)];
+
+        Future<void> settle() async {
+          for (var i = 0; i < 4; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            await tester.pump(const Duration(milliseconds: 200));
+          }
+        }
+
+        /// Lists are only laid out as far as they are seen.
+        Future<void> toEnd() async {
+          final list = find.byWidgetPredicate((w) => w is ScrollView && w.scrollDirection == Axis.vertical).hitTestable();
+          for (var i = 0; i < 6 && list.evaluate().isNotEmpty; i++) {
+            await tester.drag(list.last, const Offset(0, -300), warnIfMissed: false);
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          await settle();
+        }
+
+        await tester.pumpWidget(UncontrolledProviderScope(container: library.container, child: const FoliumApp()));
+        await settle();
+        expect(find.text('Your library is empty'), findsOneWidget);
+
+        for (final book in books) {
+          await library.db.into(library.db.books).insert(book.toCompanion(false));
+        }
+        await library.db.into(library.db.marks).insert(MarksCompanion.insert(book: long.id, section: 0, start: 10, end: 40, color: const Value('straw'), quote: 'My father, a wise and grave man, gave me serious and excellent counsel', note: const Value('Compare chapter two'), createdAt: DateTime(2026, 5, 2)));
+        await settle();
+        expect(find.text(long.title), findsWidgets);
+        await toEnd();
+        expect(find.text('Emma'), findsWidgets);
+
+        for (final tab in ['Convert', 'Journal', 'Library']) {
+          await tester.tap(find.text(tab).last);
+          await settle();
+        }
+        final context = tester.element(find.byType(HomeScreen));
+        for (final screen in <Widget>[BookScreen(id: long.id), EditBookScreen(book: long), const SettingsScreen()]) {
+          Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen)).ignore();
+          await settle();
+          expect(find.byWidget(screen), findsOneWidget);
+          await toEnd();
+          Navigator.pop(context);
+          await settle();
+        }
+        showConvertSheet(context, [books[1]]).ignore();
+        await settle();
+        expect(find.text('Page size'), findsOneWidget);
+        Navigator.pop(context);
+        await settle();
+
+        await tester.pumpWidget(const SizedBox());
+        await library.destroy();
+      }), timeout: const Timeout(Duration(minutes: 1)));
+    }
+  }
+}

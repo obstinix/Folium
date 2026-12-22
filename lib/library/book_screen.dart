@@ -165,9 +165,16 @@ class _LinkRow extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
             child: Row(children: [
-              Text(label, style: context.type.titleMedium),
-              const SizedBox(width: Space.l),
-              Expanded(child: Text(value, textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium?.copyWith(color: context.colors.muted))),
+              // The value moves below the label when large text leaves no room.
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.s),
+                  child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: Space.l, children: [
+                    Text(label, style: context.type.titleMedium),
+                    Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium?.copyWith(color: context.colors.muted)),
+                  ]),
+                ),
+              ),
               if (onTap != null) Padding(padding: const EdgeInsets.only(left: Space.s), child: Glyph(FoliumIcon.forward, size: 18, color: context.colors.muted)),
             ]),
           ),

@@ -47,6 +47,7 @@ void main() {
     ('sample.ps', BookFormat.ps, 'Sample', null),
     ('sample.cbz', BookFormat.cbz, 'Sample', null),
     ('abomb.cbr', BookFormat.cbr, 'Abomb', null),
+    ('sample.cbr', BookFormat.cbr, 'Sample', null),
     ('sample.xps', BookFormat.xps, 'Sample', null),
     ('sample.oxps', BookFormat.oxps, 'Sample', null),
   ];
@@ -62,6 +63,12 @@ void main() {
       expect(File('$samples/$name').existsSync(), isTrue, reason: 'the original must stay');
     });
   }
+
+  test('an AZW file is a Kindle book under another name', () async {
+    final book = await bring('$samples/alice.mobi', as: 'alice.azw');
+    expect((book.format, book.title), ('azw', "Alice's Adventures in Wonderland"));
+    expect(files.resolve(book.readingPath!).existsSync(), isTrue);
+  });
 
   test('imports DjVu', () async {
     final book = await bring('$sources/djvulibre-3.5.30/doc/djvu3spec.djvu');

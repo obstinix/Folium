@@ -29,7 +29,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final _selected = <String>{};
   final _query = TextEditingController();
   bool _searching = false;
-  StreamSubscription<List<ImportResult>>? _imports;
+  StreamSubscription<ImportBatch>? _imports;
 
   @override
   void initState() {
@@ -46,13 +46,19 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     super.dispose();
   }
 
-  void _onImported(List<ImportResult> results) {
+  void _onImported(ImportBatch batch) {
     if (!mounted) return;
+    final results = batch.results;
     final failed = results.whereType<ImportFailed>().toList();
     final added = results.whereType<Imported>().toList();
     final owned = results.whereType<AlreadyOwned>().toList();
     if (results.length == 1 && failed.isEmpty) {
       final book = added.firstOrNull?.book ?? owned.first.book;
+      // Someone who opens one file with Folium wants to read it.
+      if (batch.sent) {
+        openBook(context, book);
+        return;
+      }
       showMessage(context, added.isEmpty ? '“${book.title}” is already in your library' : 'Added “${book.title}”', action: SnackBarAction(label: 'Read', onPressed: () => openBook(context, book)));
     } else if (failed.isEmpty) {
       showMessage(context, ['${added.length} added', if (owned.isNotEmpty) '${owned.length} already in your library'].join(', '));
@@ -120,6 +126,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         else ...[
                           if (showCurrent) SliverToBoxAdapter(child: _CurrentBook(book: current, selecting: _selected.isNotEmpty, selected: _selected.contains(current.id), onTap: () => _tap(current), onLongPress: () => _toggle(current))),
                           if (!_searching) SliverToBoxAdapter(child: _Groups(onManage: (none) => none ? createShelf(context, ref) : showShelvesSheet(context))),
+                          if (!_searching && books.isNotEmpty && view.formats.isNotEmpty) SliverToBoxAdapter(child: _FormatNotice(view.formats)),
                           if (books.isEmpty)
                             SliverToBoxAdapter(child: showCurrent ? null : _nothingHere(searching, view))
                           else if (view.asList)
@@ -445,6 +452,21 @@ class _ImportStrip extends StatelessWidget {
               if (progress.total > 1) Text('${progress.done + 1} of ${progress.total}', style: context.type.bodySmall),
             ]),
           ),
+        ]),
+      );
+}
+
+/// Says that some books are hidden, and brings them back.
+class _FormatNotice extends ConsumerWidget {
+  const _FormatNotice(this.formats);
+  final Set<String> formats;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+        padding: const EdgeInsets.only(left: Space.gutter, right: Space.s, top: Space.xs),
+        child: Row(children: [
+          Expanded(child: Text('Only ${[for (final f in BookFormat.values) if (formats.contains(f.name)) f.label].join(', ')}', style: context.type.bodySmall)),
+          TextButton(onPressed: ref.read(libraryViewProvider.notifier).clearFormats, child: const Text('Show all formats')),
         ]),
       );
 }

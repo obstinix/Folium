@@ -60,6 +60,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   Object? _configured;
   Timer? _configureTimer;
   double? _brightness;
+  static int _readers = 0;
 
   ReaderController _newController() => ReaderController(book: widget.book, library: ref.read(libraryProvider), path: ref.read(libraryProvider).readable(widget.book).path, fontDirectory: ref.read(libraryFilesProvider).fonts.path)..addListener(_bookChanged);
   SpeechController _newSpeech() => SpeechController(_book, rate: ref.read(readingStyleProvider).speechRate, onSentence: _clock.touch)..addListener(_speechChanged);
@@ -70,6 +71,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     _library = ref.read(libraryProvider);
     WidgetsBinding.instance.addObserver(this);
     _systemBars(visible: false);
+    _readers++;
     unawaited(_quietly(WakelockPlus.enable));
     unawaited(_start());
   }
@@ -84,9 +86,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     _keys.dispose();
     _book.removeListener(_bookChanged);
     unawaited(_book.close());
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    unawaited(_quietly(WakelockPlus.disable));
-    if (_brightness != null) unawaited(_quietly(ScreenBrightness.instance.resetApplicationScreenBrightness));
+    // A reader that replaces this one has already set the screen up.
+    if (--_readers == 0) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      unawaited(_quietly(WakelockPlus.disable));
+      if (_brightness != null) unawaited(_quietly(ScreenBrightness.instance.resetApplicationScreenBrightness));
+    }
     super.dispose();
   }
 

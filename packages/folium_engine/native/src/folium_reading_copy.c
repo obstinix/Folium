@@ -135,6 +135,7 @@ int32_t fe_rar_to_cbz(const char *in_path, const char *out_path, fe_progress *pr
   fz_var(zip);
   fz_var(buffer);
   fz_var(pages);
+  fz_var(status);
   fz_try(ctx) {
     if (archive_read_open_filename(a, in_path, 65536) != ARCHIVE_OK) {
       status = FE_ERR_CORRUPT;

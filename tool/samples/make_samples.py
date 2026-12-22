@@ -1,4 +1,6 @@
-import base64, io, zipfile, sys
+"""Writes the test documents into the current folder. Needs Pillow and reportlab,
+and sample.xps from make_xps.ps1."""
+import base64, io, struct, sys, zipfile, zlib
 from PIL import Image, ImageDraw
 def png(text, color, size=(600,900), fmt='PNG'):
     im=Image.new('RGB',size,color); d=ImageDraw.Draw(im); d.text((60,60),text,fill='white',font_size=48); d.ellipse((150,300,450,600),fill='gold')
@@ -37,3 +39,37 @@ open('sample.ps','w').write('''%!PS-Adobe-3.0
 ''')
 open('corrupt.pdf','wb').write(b'%PDF-1.7\n'+b'\x00garbage'*50)
 open('corrupt.epub','wb').write(b'PK\x03\x04broken')
+
+# RAR5 comic. The pages are stored uncompressed: no free tool writes RAR.
+def vint(n):
+    out=b''
+    while n>127: out+=bytes([n&127|128]); n>>=7
+    return out+bytes([n])
+def block(body): # size and checksum in front of a header
+    sized=vint(len(body))+body
+    return struct.pack('<I',zlib.crc32(sized))+sized
+rar=b'Rar!\x1a\x07\x01\x00'+block(vint(1)+vint(0)+vint(0))
+for i in range(1,6):
+    page,name=png(f'RAR5 page {i}',(110,50+i*12,60),fmt='JPEG'),f'page{i}.jpg'.encode()
+    rar+=block(vint(2)+vint(2)+vint(len(page))+vint(4)+vint(len(page))+vint(32)+struct.pack('<I',zlib.crc32(page))+vint(0)+vint(1)+vint(len(name))+name)+page
+open('sample.cbr','wb').write(rar+block(vint(5)+vint(0)+vint(0)))
+
+# PDFs: password protected (the password is "folium"), long, and full of pictures.
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.pdfencrypt import StandardEncryption
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen import canvas
+pdf=canvas.Canvas('locked.pdf',pagesize=A4,encrypt=StandardEncryption('folium',canPrint=1))
+for i in range(3): pdf.drawString(72,720,f'Locked page {i+1}'); pdf.showPage()
+pdf.save()
+pdf=canvas.Canvas('large.pdf',pagesize=A4); pdf.setTitle('Large Test Document'); pdf.setAuthor('Folium Tests')
+for i in range(2000):
+    if i%100==0: pdf.bookmarkPage(f'p{i}'); pdf.addOutlineEntry(f'Part {i//100+1}',f'p{i}')
+    for k in range(45): pdf.drawString(72,770-k*15,f'Page {i+1}, line {k+1}: the quick brown fox jumps over the lazy dog.')
+    pdf.showPage()
+pdf.save()
+pdf=canvas.Canvas('images.pdf',pagesize=(800,600)); pdf.setTitle('Image Heavy Document')
+for i in range(24):
+    im=Image.effect_noise((1600,1200),80).convert('RGB'); ImageDraw.Draw(im).text((80,80),f'Picture {i+1}',fill='white',font_size=120)
+    b=io.BytesIO(); im.save(b,'JPEG',quality=80); pdf.drawImage(ImageReader(b),0,0,800,600); pdf.showPage()
+pdf.save()

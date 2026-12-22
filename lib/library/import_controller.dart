@@ -14,17 +14,24 @@ class ImportProgress {
   final String name;
 }
 
+/// A finished batch. [sent] files came from another app rather than the picker.
+class ImportBatch {
+  const ImportBatch(this.results, {required this.sent});
+  final List<ImportResult> results;
+  final bool sent;
+}
+
 /// Runs imports one at a time and reports progress while they last.
 class ImportController extends Notifier<ImportProgress?> {
   Future<void> _tail = Future.value();
-  final _results = StreamController<List<ImportResult>>.broadcast();
+  final _results = StreamController<ImportBatch>.broadcast();
 
   /// One event per finished batch.
-  Stream<List<ImportResult>> get results => _results.stream;
+  Stream<ImportBatch> get results => _results.stream;
 
   @override
   ImportProgress? build() {
-    final subscription = ref.read(platformFilesProvider).opened.listen(add);
+    final subscription = ref.read(platformFilesProvider).opened.listen((files) => add(files, sent: true));
     ref.onDispose(() {
       subscription.cancel();
       _results.close();
@@ -35,7 +42,7 @@ class ImportController extends Notifier<ImportProgress?> {
   Future<void> takeLaunchFiles() async {
     try {
       final files = await ref.read(platformFilesProvider).takeLaunchFiles();
-      if (files.isNotEmpty) await add(files);
+      if (files.isNotEmpty) await add(files, sent: true);
     } on MissingPluginException {
       // No native side in tests.
     }
@@ -46,7 +53,7 @@ class ImportController extends Notifier<ImportProgress?> {
     if (files.isNotEmpty) await add(files);
   }
 
-  Future<List<ImportResult>> add(List<PickedFile> files) {
+  Future<List<ImportResult>> add(List<PickedFile> files, {bool sent = false}) {
     final batch = Completer<List<ImportResult>>();
     _tail = _tail.then((_) async {
       final results = <ImportResult>[];
@@ -56,7 +63,7 @@ class ImportController extends Notifier<ImportProgress?> {
       }
       state = null;
       batch.complete(results);
-      if (!_results.isClosed) _results.add(results);
+      if (!_results.isClosed) _results.add(ImportBatch(results, sent: sent));
     });
     return batch.future;
   }

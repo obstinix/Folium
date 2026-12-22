@@ -37,6 +37,15 @@ bool hasInk(EngineDocument doc, int c, int p) {
   return image.rgba.any((v) => v < 128);
 }
 
+List<int> uudecode(List<String> lines) => [
+      for (final line in lines.skip(1).takeWhile((l) => l != 'end'))
+        if (line.isNotEmpty)
+          ...[
+            for (var i = 1; i + 3 < line.length; i += 4)
+              for (var bits = [0, 1, 2, 3].fold(0, (sum, k) => sum << 6 | (line.codeUnitAt(i + k) - 32) & 63), shift = 16; shift >= 0; shift -= 8) bits >> shift & 255,
+          ].take((line.codeUnitAt(0) - 32) & 63),
+    ];
+
 void check(String path, String kind, {int minPages = 1, String? contains, bool ink = true}) {
   final file = File(path);
   if (!file.existsSync()) return markTestSkipped('missing sample $path');
@@ -104,6 +113,26 @@ void main() {
     rarToCbz('$samples/abomb.cbr', cbz);
     check(cbz, 'cbz', minPages: 5);
   });
+
+  test('CBR in the RAR5 format', () {
+    if (!File('$samples/sample.cbr').existsSync()) return markTestSkipped('missing sample');
+    final cbz = '${temp.path}/rar5.cbz';
+    rarToCbz('$samples/sample.cbr', cbz);
+    final doc = open(cbz, 'cbz');
+    addTearDown(doc.close);
+    expect(doc.pageCount(0), 5);
+    expect(doc.pageSize(0, 0).$2 / doc.pageSize(0, 0).$1, closeTo(1.5, 0.01));
+  });
+
+  for (final name in ['rar4_encrypted', 'rar4_encrypted_filenames', 'rar5_encrypted', 'rar5_encrypted_filenames']) {
+    test('a comic with a password is refused: $name', () {
+      final encoded = File('$sources/libarchive-3.8.12/libarchive/test/test_read_format_$name.rar.uu');
+      final rar = '${temp.path}/$name.cbr', cbz = '${temp.path}/$name.cbz';
+      File(rar).writeAsBytesSync(uudecode(encoded.readAsLinesSync()));
+      expect(() => rarToCbz(rar, cbz), throwsA(isA<EngineException>().having((e) => e.failure, 'failure', EngineFailure.password)));
+      expect(File(cbz).existsSync(), isFalse);
+    });
+  }
 
   test('damaged files fail cleanly', () {
     for (final name in ['corrupt.pdf', 'corrupt.epub']) {
