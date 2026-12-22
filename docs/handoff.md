@@ -6,7 +6,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 
 - **Android:** complete. All thirteen formats are imported, read and converted by an automatic test on an Android 16 emulator, and the main screens were checked by hand there. It has not been used on a physical phone.
 - **iOS:** written but never built successfully. See [ios.md](ios.md). This is the most important open item.
-- **Tests:** 68 for the app, 32 for the engine, one device test covering every format.
+- **Tests:** 72 for the app, 32 for the engine, one device test covering every format.
 
 ## Checklist
 
@@ -17,6 +17,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 - [x] Places that survive layout changes and database upgrades
 - [x] Conversion to PDF: batches, progress, cancelling, interruption, history, saving a copy
 - [x] Sharing notes as a Markdown file
+- [x] Double-tap and pinch zoom (pinching only in a simulated test, `test/pinch_test.dart`)
 - [x] Small phone, phone, landscape and tablet sizes, 200 % text, light and dark
 - [x] Android release build
 
@@ -25,7 +26,6 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 - [ ] CBR: compressed RAR5 not tested with a real comic
 - [ ] Reading aloud: tried on the emulator's voice only
 - [ ] Word lookup: relies on an app or the system; no dictionary of its own
-- [ ] Pinch zoom: built, but the emulator has no second finger to check it with; double-tap zoom was checked
 
 ### Blocked from outside
 - [ ] iOS build and test: needs a Mac, or a free hosted runner
