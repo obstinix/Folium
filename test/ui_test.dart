@@ -44,6 +44,10 @@ void main() {
     }
   });
 
+  test('the version shown is the version built', () {
+    expect(File('pubspec.yaml').readAsStringSync(), contains('\nversion: $appVersion+'));
+  });
+
   testWidgets('every library and font comes with its licence', (tester) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     registerLicences();

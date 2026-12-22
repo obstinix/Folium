@@ -146,7 +146,7 @@ void main() {
         }));
 
     testWidgets('fixed pages open on the saved page and draw', (tester) => tester.runAsync(() async {
-          final book = await library.bring('abomb.cbr');
+          final book = await library.bring('sample.cbr');
           await repo.savePosition(book.id, section: 3, offset: 0, progress: 0.4);
           final reader = await open(book);
           expect(reader.reflowable, isFalse);

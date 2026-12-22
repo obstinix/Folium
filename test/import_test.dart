@@ -81,7 +81,7 @@ void main() {
   });
 
   test('contents win over a wrong extension', () async {
-    expect((await bring('$samples/abomb.cbr', as: 'comic.cbz')).format, 'cbr');
+    expect((await bring('$samples/sample.cbr', as: 'comic.cbz')).format, 'cbr');
     expect((await bring('$samples/alice.epub', as: 'book.pdf')).format, 'epub');
   });
 

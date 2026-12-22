@@ -343,9 +343,13 @@ class _PagePainter extends CustomPainter {
       final paint = Paint()
         ..color = color
         ..blendMode = dark ? BlendMode.screen : BlendMode.multiply;
-      for (final box in boxes) {
-        canvas.drawRect(Rect.fromLTRB(box.left - 1, box.top, box.right + 1, box.bottom), paint);
+      // One shape whose lines meet, so that no seam shows between them.
+      final shape = Path();
+      for (var i = 0; i < boxes.length; i++) {
+        final box = boxes[i], gap = i + 1 < boxes.length ? boxes[i + 1].top - box.bottom : double.infinity;
+        shape.addRect(Rect.fromLTRB(box.left - 1, box.top, box.right + 1, gap.abs() < box.height * 0.2 ? box.bottom + gap : box.bottom));
       }
+      canvas.drawPath(shape, paint);
     }
   }
 

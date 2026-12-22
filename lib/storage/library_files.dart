@@ -8,7 +8,7 @@ import 'database.dart';
 class LibraryFiles {
   LibraryFiles({required this.root, required this.scratch});
 
-  /// Backed-up app storage: originals, covers, converted PDFs, the database.
+  /// Private app storage: originals, covers, converted PDFs, the database.
   final Directory root;
 
   /// Space the system may clear at any time.
