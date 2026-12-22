@@ -9,7 +9,10 @@ void main(List<String> args) async {
     if (!input.config.buildCodeAssets) return;
     final code = input.config.code;
     final native = input.packageRoot.resolve('native/');
-    final buildDir = Directory.fromUri(input.outputDirectory.resolve('cmake/'));
+    // One folder per target, shared between configurations, so that Ninja only
+    // rebuilds what changed.
+    final variant = code.targetOS == OS.iOS ? '-${code.iOS.targetSdk.type}' : '';
+    final buildDir = Directory.fromUri(input.outputDirectoryShared.resolve('${code.targetOS}-${code.targetArchitecture}$variant/'));
     await buildDir.create(recursive: true);
 
     final tools = _findTools();

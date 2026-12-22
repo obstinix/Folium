@@ -1,0 +1,29 @@
+import 'package:folium_engine/folium_engine.dart';
+
+/// A problem worth explaining to the reader, in plain words.
+class Failure implements Exception {
+  const Failure(this.message, {this.needsPassword = false});
+
+  factory Failure.from(Object error) {
+    if (error is Failure) return error;
+    if (error is EngineException) {
+      return switch (error.failure) {
+        EngineFailure.drm => const Failure('This book is protected by DRM. Folium can only open DRM-free files.'),
+        EngineFailure.password => const Failure('This file is locked with a password.', needsPassword: true),
+        EngineFailure.corrupt => const Failure('This file is damaged or incomplete, so it could not be opened.'),
+        EngineFailure.unsupported => const Failure('This file uses a feature Folium does not support yet.'),
+        EngineFailure.empty => const Failure('There are no pages in this file.'),
+        EngineFailure.cancelled => const Failure('Cancelled.'),
+        EngineFailure.io => const Failure('Folium could not read or save the file. Check that there is free storage.'),
+        EngineFailure.generic => const Failure('Folium could not open this file.'),
+      };
+    }
+    return const Failure('Something went wrong with this file.');
+  }
+
+  final String message;
+  final bool needsPassword;
+
+  @override
+  String toString() => message;
+}

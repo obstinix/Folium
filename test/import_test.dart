@@ -1,0 +1,121 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:folium/core/format.dart';
+import 'package:folium/files/importer.dart';
+import 'package:folium/files/rtf.dart';
+import 'package:folium/metadata/book_metadata.dart';
+import 'package:folium/reader/engine_worker.dart';
+import 'package:folium/storage/database.dart';
+import 'package:folium/storage/library_files.dart';
+
+final samples = Platform.environment['FOLIUM_SAMPLES'] ?? 'C:/dev/samples';
+final sources = '${Directory.current.path}/packages/folium_engine/native/.sources';
+
+void main() {
+  late Directory temp;
+  late AppDatabase db;
+  late LibraryFiles files;
+  late Importer importer;
+
+  setUp(() async {
+    temp = Directory.systemTemp.createTempSync('folium_import');
+    files = LibraryFiles(root: Directory('${temp.path}/root'), scratch: Directory('${temp.path}/scratch'));
+    await files.prepare();
+    db = AppDatabase(NativeDatabase(files.database));
+    importer = Importer(db, files);
+  });
+  tearDown(() async {
+    await db.close();
+    temp.deleteSync(recursive: true);
+  });
+
+  Future<Book> bring(String path, {String? as}) async {
+    final result = await importer.import(File(path), name: as);
+    if (result is ImportFailed) fail('$path: ${result.failure}');
+    return (result as Imported).book;
+  }
+
+  final cases = <(String, BookFormat, String, String?)>[
+    ('alice.epub', BookFormat.epub, "Alice's Adventures in Wonderland", 'Lewis Carroll'),
+    ('alice.azw3', BookFormat.azw3, "Alice's Adventures in Wonderland", 'Lewis Carroll'),
+    ('alice.mobi', BookFormat.mobi, "Alice's Adventures in Wonderland", 'Lewis Carroll'),
+    ('sample.fb2', BookFormat.fb2, 'Образец FB2', 'Anna Reader'),
+    ('sample.rtf', BookFormat.rtf, 'RTF Sample', 'Anna Reader'),
+    ('sample.cbz', BookFormat.cbz, 'Sample', null),
+    ('abomb.cbr', BookFormat.cbr, 'Abomb', null),
+    ('sample.xps', BookFormat.xps, 'Sample', null),
+    ('sample.oxps', BookFormat.oxps, 'Sample', null),
+  ];
+  for (final (name, format, title, author) in cases) {
+    test('imports $name', () async {
+      if (!File('$samples/$name').existsSync()) return markTestSkipped('missing $name');
+      final book = await bring('$samples/$name');
+      expect(book.format, format.name);
+      expect(book.title, title);
+      expect(book.author, author);
+      expect(files.resolve(book.coverPath!).lengthSync(), greaterThan(500));
+      expect(files.resolve(book.filePath).existsSync(), isTrue);
+      expect(File('$samples/$name').existsSync(), isTrue, reason: 'the original must stay');
+    });
+  }
+
+  test('imports DjVu', () async {
+    final book = await bring('$sources/djvulibre-3.5.30/doc/djvu3spec.djvu');
+    expect((book.format, book.reflowable, book.pageCount), ('djvu', false, 71));
+  });
+
+  test('FB2 metadata is complete', () async {
+    final book = await bring('$samples/sample.fb2');
+    expect((book.publisher, book.published, book.language, book.isbn), ('Folium Press', '2021', 'ru', '9780306406157'));
+  });
+
+  test('contents win over a wrong extension', () async {
+    expect((await bring('$samples/abomb.cbr', as: 'comic.cbz')).format, 'cbr');
+    expect((await bring('$samples/alice.epub', as: 'book.pdf')).format, 'epub');
+  });
+
+  test('the same file is only added once', () async {
+    final first = await bring('$samples/sample.cbz');
+    final again = await importer.import(File('$samples/sample.cbz'), name: 'renamed.cbz');
+    expect((again as AlreadyOwned).book.id, first.id);
+    expect(await db.select(db.books).get(), hasLength(1));
+  });
+
+  test('refused files explain themselves and leave nothing behind', () async {
+    File('${temp.path}/empty.pdf').createSync();
+    File('${temp.path}/notes.txt').writeAsStringSync('plain text');
+    final drm = await importer.import(File('$sources/libmobi-0.12/tests/samples/sample-drm-v1.mobi'));
+    expect((drm as ImportFailed).failure.message, contains('DRM'));
+    for (final path in ['$samples/corrupt.pdf', '$samples/corrupt.epub', '${temp.path}/empty.pdf', '${temp.path}/notes.txt']) {
+      expect(await importer.import(File(path)), isA<ImportFailed>(), reason: path);
+    }
+    expect(Directory('${files.root.path}/books').listSync(), isEmpty);
+    expect(await db.select(db.books).get(), isEmpty);
+  });
+
+  test('RTF keeps formatting, tables, pictures and unusual characters', () async {
+    final html = convertRtf(File('$samples/sample.rtf').readAsBytesSync()).html;
+    for (final piece in ['font-weight:bold">bold', 'font-style:italic">italic', 'color:#c80000">red text', 'Café', '\u201Cquotes\u201D', 'при', '<td>A1</td><td>B1</td>', 'data:image/png;base64,', 'class="break"']) {
+      expect(html, contains(piece));
+    }
+    expect(html, isNot(contains('hidden text')));
+    expect('<table>'.allMatches(html).length, 1);
+    expect(() => convertRtf(Uint8List.fromList([1, 2, 3])), throwsFormatException);
+    final book = await bring('$samples/sample.rtf');
+    final worker = await EngineWorker.open(files.resolve(book.readingPath!).path, 'html');
+    final text = await worker.run((d) => d.text(0, 0).substring(0, d.text(0, 0).length));
+    expect(text, contains('Plain, bold, italic'));
+    await worker.close();
+  });
+
+  test('metadata helpers', () {
+    expect(findIsbn('urn:isbn:978-0-306-40615-7'), '9780306406157');
+    expect(findIsbn('0-306-40615-2'), '0306406152');
+    expect(findIsbn('1234567890123'), isNull);
+    expect(titleFromFileName('the_great-book (1).epub'), 'The great-book');
+    expect(sortKey('The Trial'), 'trial');
+  });
+}
