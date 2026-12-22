@@ -42,7 +42,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   late ReaderController _book = _newController();
   late SpeechController _speech = _newSpeech();
   late BookSearch _search = BookSearch(_book);
-  late final LibraryRepository _library = ref.read(libraryProvider);
+  // Read in initState: dispose needs it, and ref is gone by then.
+  late final LibraryRepository _library;
   final _clock = ReadingClock();
   final _turner = PageTurner();
   final _keys = FocusNode();
@@ -66,6 +67,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   @override
   void initState() {
     super.initState();
+    _library = ref.read(libraryProvider);
     WidgetsBinding.instance.addObserver(this);
     _systemBars(visible: false);
     unawaited(_quietly(WakelockPlus.enable));
@@ -112,7 +114,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     final session = _clock.stop();
     final pages = _book.pageTurns - _turnsCounted;
     _turnsCounted = _book.pageTurns;
-    if (session.seconds >= 10) unawaited(_library.addSession(widget.book.id, session.startedAt, session.seconds, pages));
+    if (_open && session.seconds >= 10) unawaited(_library.addSession(widget.book.id, session.startedAt, session.seconds, pages));
   }
 
   void _systemBars({required bool visible}) => SystemChrome.setEnabledSystemUIMode(visible ? SystemUiMode.edgeToEdge : SystemUiMode.immersiveSticky);
@@ -134,6 +136,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
       }
     }
     if (!mounted) return;
+    // Time spent on a password prompt is not reading.
+    _clock
+      ..stop()
+      ..resume();
     setState(() => _open = true);
   }
 

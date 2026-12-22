@@ -31,7 +31,7 @@ class BookMetadata {
 String? cleanText(String? value) {
   if (value == null) return null;
   final text = value.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll('\u0000', '').replaceAll(RegExp(r'\s+'), ' ').trim();
-  return text.isEmpty || text.toLowerCase() == 'unknown' || text.toLowerCase() == 'untitled' ? null : text;
+  return text.isEmpty || text.toLowerCase() == 'unknown' || text.toLowerCase() == 'untitled' || text == 'anonymous' || text == '(anonymous)' || text == '(unspecified)' ? null : text;
 }
 
 /// Finds a valid ISBN-10 or ISBN-13 in free text.

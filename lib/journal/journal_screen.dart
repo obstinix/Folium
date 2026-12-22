@@ -116,7 +116,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                       const SizedBox(width: Space.l),
                       Expanded(child: Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.type.bodyLarge?.copyWith(height: 1.3))),
                       const SizedBox(width: Space.m),
-                      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(duration(seconds), style: context.type.labelMedium), Text('$pages ${pages == 1 ? 'page' : 'pages'}', style: context.type.labelSmall)]),
+                      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(duration(seconds), style: context.type.labelMedium), if (pages > 0) Text('$pages ${pages == 1 ? 'page' : 'pages'}', style: context.type.labelSmall)]),
                     ]),
                   ),
                 ),
