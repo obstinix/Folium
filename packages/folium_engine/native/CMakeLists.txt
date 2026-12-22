@@ -79,8 +79,39 @@ third_party(CMARKGFM INCLUDES "${T}/cmark-gfm/src")
 file(GLOB MUPDF_SOURCES CONFIGURE_DEPENDS
   "${MUPDF}/source/fitz/*.c" "${MUPDF}/source/pdf/*.c" "${MUPDF}/source/xps/*.c" "${MUPDF}/source/svg/*.c"
   "${MUPDF}/source/html/*.c" "${MUPDF}/source/reflow/*.c" "${MUPDF}/source/cbz/*.c")
-add_library(mupdf OBJECT ${MUPDF_SOURCES})
-target_include_directories(mupdf PRIVATE ${MUPDF_INCLUDES})
+# MuPDF 1.28.7 reads "page-break-before" but then moves a value that is no
+# longer used, so breaks inside a chapter are lost. Folium builds a copy of the
+# file with that corrected, except for a break before any content, which would
+# leave an empty page. The check fails if an update changes these lines.
+set(LAYOUT "${MUPDF}/source/html/html-layout.c")
+file(READ "${LAYOUT}" layout_source)
+function(correct_layout wrong right)
+  string(FIND "${layout_source}" "${wrong}" at)
+  if(at EQUAL -1)
+    message(FATAL_ERROR "The page break correction no longer applies to MuPDF's html-layout.c")
+  endif()
+  string(REPLACE "${wrong}" "${right}" layout_source "${layout_source}")
+  set(layout_source "${layout_source}" PARENT_SCOPE)
+endfunction()
+correct_layout("static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)\n{" [[
+/* Folium: has nothing been laid out before this box? */
+static int box_starts_document(fz_html_box *box)
+{
+	for (; box->up; box = box->up)
+		for (fz_html_box *before = box->up->down; before && before != box; before = before->next)
+			if (before->s.layout.b > before->s.layout.y)
+				return 0;
+	return 1;
+}
+
+static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)
+{]])
+correct_layout("eop = layout_block_page_break(ctx, ld, &ld->used[B], style->page_break_before);"
+  "eop = box_starts_document(box) ? 0 : layout_block_page_break(ctx, ld, &ld->bounds[T], style->page_break_before);")
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/html-layout.c" CONTENT "${layout_source}")
+list(REMOVE_ITEM MUPDF_SOURCES "${LAYOUT}")
+add_library(mupdf OBJECT ${MUPDF_SOURCES} "${CMAKE_BINARY_DIR}/html-layout.c")
+target_include_directories(mupdf PRIVATE ${MUPDF_INCLUDES} "${MUPDF}/source/html")
 target_compile_definitions(mupdf PRIVATE ${MUPDF_DEFINES})
 if(ANDROID_ABI STREQUAL "x86_64" OR (NOT ANDROID AND NOT APPLE AND CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64"))
   target_compile_options(mupdf PRIVATE -msse4.1)

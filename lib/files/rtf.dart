@@ -71,6 +71,9 @@ class _RtfReader {
   int pos = 0;
 
   final body = StringBuffer();
+
+  /// Set by a page break: the next paragraph or table starts a new page.
+  bool newPage = false;
   final runs = StringBuffer();
   final title = StringBuffer(), author = StringBuffer();
   final colors = <String>[];
@@ -129,7 +132,7 @@ class _RtfReader {
       author: by.isEmpty ? null : by,
       html: '<!DOCTYPE html><html><head><meta charset="utf-8"/><title>${_escape(text)}</title><style>'
           'table{border-collapse:collapse;margin:0.6em 0}td{border:1px solid #888;padding:0.25em 0.5em;vertical-align:top}'
-          'p{margin:0 0 0.5em 0;text-indent:0}.break{page-break-before:always}</style></head><body>$body</body></html>',
+          'p{margin:0 0 0.5em 0;text-indent:0}</style></head><body>$body</body></html>',
     );
   }
 
@@ -296,7 +299,7 @@ class _RtfReader {
       case 'page':
         _endParagraph(force: false);
         _closeTable();
-        body.write('<div class="break"></div>');
+        newPage = true;
       // Tables
       case 'trowd':
         row.clear();
@@ -305,7 +308,8 @@ class _RtfReader {
         row.add(runs.toString());
         runs.clear();
       case 'row':
-        if (!tableOpen) body.write('<table>');
+        // The engine honours page breaks on blocks but not on tables.
+        if (!tableOpen) body.write(_takeBreak() ? '<div style="page-break-before:always"><table>' : '<div><table>');
         tableOpen = true;
         body.write('<tr>${row.map((cell) => '<td>${cell.isEmpty ? '&#160;' : cell}</td>').join()}</tr>');
         row.clear();
@@ -442,6 +446,7 @@ class _RtfReader {
     if (runs.isEmpty && !force) return;
     if (!style.inTable) _closeTable();
     final css = [
+      if (_takeBreak()) 'page-break-before:always',
       if (style.align.isNotEmpty) 'text-align:${style.align}',
       if (style.left > 0) 'margin-left:${_em(style.left)}',
       if (style.first != 0) 'text-indent:${_em(style.first)}',
@@ -453,8 +458,14 @@ class _RtfReader {
     runs.clear();
   }
 
+  bool _takeBreak() {
+    final wanted = newPage;
+    newPage = false;
+    return wanted;
+  }
+
   void _closeTable() {
-    if (tableOpen) body.write('</table>');
+    if (tableOpen) body.write('</table></div>');
     tableOpen = false;
   }
 

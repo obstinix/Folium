@@ -141,6 +141,17 @@ void main() {
     expect(significant.indexOf(words), offset - doc.pageStartOffset(chapter, page));
   });
 
+  test('page breaks inside a chapter start a new page', () {
+    final html = '${temp.path}/breaks.html';
+    File(html).writeAsStringSync('<!DOCTYPE html><html><body style="margin:2em"><a id="top"></a><div style="page-break-before:always"><p>one</p></div>'
+        '<p style="page-break-before:always">two</p>'
+        '<div style="page-break-before:always"><table><tr><td>three</td></tr></table></div><p>four</p></body></html>');
+    final doc = open(html, 'html');
+    addTearDown(doc.close);
+    String page(int p) => doc.text(0, p).substring(0, doc.text(0, p).length).trim();
+    expect([for (var p = 0; p < doc.pageCount(0); p++) page(p)], ['one', 'two', 'three\nfour']);
+  });
+
   test('cancelling a conversion leaves no file', () {
     final doc = open('$samples/alice.epub', 'epub');
     addTearDown(doc.close);

@@ -99,7 +99,7 @@ void main() {
 
   test('RTF keeps formatting, tables, pictures and unusual characters', () async {
     final html = convertRtf(File('$samples/sample.rtf').readAsBytesSync()).html;
-    for (final piece in ['font-weight:bold">bold', 'font-style:italic">italic', 'color:#c80000">red text', 'Café', '\u201Cquotes\u201D', 'при', '<td>A1</td><td>B1</td>', 'data:image/png;base64,', 'class="break"']) {
+    for (final piece in ['font-weight:bold">bold', 'font-style:italic">italic', 'color:#c80000">red text', 'Café', '\u201Cquotes\u201D', 'при', '<td>A1</td><td>B1</td>', 'data:image/png;base64,']) {
       expect(html, contains(piece));
     }
     expect(html, isNot(contains('hidden text')));
@@ -109,6 +109,9 @@ void main() {
     final worker = await EngineWorker.open(files.resolve(book.readingPath!).path, 'html');
     final text = await worker.run((d) => d.text(0, 0).substring(0, d.text(0, 0).length));
     expect(text, contains('Plain, bold, italic'));
+    expect(text, isNot(contains('after a break')));
+    final next = await worker.run((d) => d.text(0, 1).substring(0, d.text(0, 1).length));
+    expect(next, startsWith('Second page after a break'));
     await worker.close();
   });
 

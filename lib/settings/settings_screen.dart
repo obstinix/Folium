@@ -81,6 +81,7 @@ void registerLicences() => LicenseRegistry.addLicense(() async* {
         'DjVuLibre': 'djvulibre',
         'libmobi': 'libmobi',
         'libarchive': 'libarchive',
+        'Ghostscript': 'ghostscript',
         'FreeType, HarfBuzz, OpenJPEG, libjpeg, zlib and others in MuPDF': 'mupdf-thirdparty',
         'Atkinson Hyperlegible Next': 'OFL-Atkinson',
         'Literata': 'OFL-Literata',
