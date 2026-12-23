@@ -145,6 +145,8 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.file(File file) => AppDatabase(NativeDatabase.createInBackground(file, setup: (db) {
         db.execute('PRAGMA journal_mode = WAL');
         db.execute('PRAGMA synchronous = NORMAL');
+        // What the reader deletes is overwritten, not only marked as free.
+        db.execute('PRAGMA secure_delete = ON');
       }));
 
   @override
