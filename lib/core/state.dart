@@ -14,6 +14,9 @@ import '../storage/library_files.dart';
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('set in main'));
 final libraryFilesProvider = Provider<LibraryFiles>((ref) => throw UnimplementedError('set in main'));
 final initialPreferencesProvider = Provider<Map<String, String>>((ref) => const {});
+
+/// Whether the library was damaged and has just been rebuilt.
+final libraryRepairedProvider = Provider<bool>((ref) => false);
 final platformFilesProvider = Provider<PlatformFiles>((ref) => PlatformFiles());
 final importerProvider = Provider<Importer>((ref) => Importer(ref.watch(databaseProvider), ref.watch(libraryFilesProvider)));
 

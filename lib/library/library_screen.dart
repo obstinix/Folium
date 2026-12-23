@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../convert/convert_sheet.dart';
 import '../core/format.dart';
+import '../core/state.dart';
 import '../core/theme.dart';
 import '../files/importer.dart';
 import '../reader/open_book.dart';
@@ -36,6 +37,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     super.initState();
     final imports = ref.read(importControllerProvider.notifier);
     _imports = imports.results.listen(_onImported);
+    if (ref.read(libraryRepairedProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => showMessage(context, 'Your library was damaged and has been repaired. Some notes or shelves may be missing.'));
+    }
+    imports.takeReturningBooks();
     imports.takeLaunchFiles();
   }
 

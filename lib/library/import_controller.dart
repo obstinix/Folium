@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../core/failure.dart';
 import '../core/state.dart';
@@ -46,6 +48,17 @@ class ImportController extends Notifier<ImportProgress?> {
     } on MissingPluginException {
       // No native side in tests.
     }
+  }
+
+  /// Brings back books whose record was lost with a damaged database.
+  Future<void> takeReturningBooks() async {
+    final folder = ref.read(libraryFilesProvider).returning;
+    if (!folder.existsSync()) return;
+    await add([
+      await for (final file in folder.list())
+        if (file is File) PickedFile(file, 'Recovered book${p.extension(file.path)}'),
+    ]);
+    if (await folder.list().isEmpty) await folder.delete();
   }
 
   Future<void> pick() async {
