@@ -1,18 +1,30 @@
 # Design
 
-Folium looks to the bound book: cloth, ink, paper and one red ribbon. The books bring the colour, so the interface stays quiet.
+Rubrium looks to the printed book: black ink, white paper, and red for the one line that tells you where you are. The books bring the colour, so the interface stays quiet.
+
+## Name and logo
+
+A rubric is a heading in red, from the time when scribes and early printers set red headings over black text. The logo is a black woodpecker on the spine of a book: its red head is the rubric. `tool/make_icons.py` holds the drawing and writes every icon from it; icons under 50 pixels get a simpler version.
+
+| | On light | On dark |
+| --- | --- | --- |
+| Ground | `#FFFFFF` | `#151417` |
+| Bird, spine and name | `#151417` | `#F6F4F0` |
+| Head | `#D92818` | `#FF4B3A` |
+
+The name is set in Eczar (SIL Open Font License 1.1) and used as outlines, in `docs/images/logo-*.svg`. The app does not contain the font. Leave a quarter of the bird's height free around the logo, and do not recolour, tilt or outline it.
 
 ## Colour
 
 | Role | Light | Dark | Use |
 | --- | --- | --- | --- |
-| Ground | `#F4F6F3` | `#101412` | Behind everything |
-| Surface | `#FFFFFF` | `#1A201D` | Sheets, fields, menus |
-| Ink | `#18201C` | `#E3E9E5` | Text and icons |
-| Muted | `#56625C` | `#98A59E` | Secondary text |
-| Hairline | `#D5DCD6` | `#2B332F` | Shelves, dividers, outlines |
-| Accent | `#1B5843` | `#8AC9AE` | Actions and the current choice |
-| Ribbon | `#B4372A` | `#E2705F` | Your place in a book, and bookmarks. Nothing else. |
+| Ground | `#F5F5F6` | `#111013` | Behind everything |
+| Surface | `#FFFFFF` | `#1B1A1E` | Sheets, fields, menus |
+| Ink | `#151417` | `#EFEDEA` | Text and icons |
+| Muted | `#5D5A62` | `#A3A0A8` | Secondary text |
+| Hairline | `#DBD9DF` | `#302E35` | Shelves, dividers, outlines |
+| Accent | `#151417` | `#EFEDEA` | Actions and the current choice |
+| Ribbon | `#D02414` | `#FF6A5A` | Your place in a book, bookmarks, and warnings. Nothing else. |
 
 Pages have colours of their own, chosen by the reader. Eight of them add a second ink:
 
@@ -32,7 +44,7 @@ Pages have colours of their own, chosen by the reader. Eight of them add a secon
 | Pine | `#103C37` | `#DCEBE4` | `#FFC187` |
 | Madder | `#3B1019` | `#F6DFDC` | `#FF9A92` |
 
-The second ink prints headings and links, and replaces the accent in the controls over the page. Text on every page has a contrast of at least 7:1; links, small text and highlighted words have at least 4.5:1. The tests check this.
+The second ink prints headings and links, and replaces the accent in the controls over the page. Pages without one print links in red. Text everywhere has a contrast of at least 7:1; links, small text and highlighted words have at least 4.5:1. The tests check this.
 
 No gradients, glows, blur or tinted cards. Shadows appear only on menus and messages that float.
 
@@ -52,7 +64,7 @@ Lists are rows divided by hairlines, not cards.
 
 ## Icons
 
-Folium draws its own (`lib/ui/icons.dart`): a 24-unit grid, one stroke weight, square joins. Icons without a label need a tooltip, which is also read out by screen readers.
+Rubrium draws its own (`lib/ui/icons.dart`): a 24-unit grid, one stroke weight, square joins. Icons without a label need a tooltip, which is also read out by screen readers.
 
 ## Motion
 

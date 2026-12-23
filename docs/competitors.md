@@ -1,6 +1,6 @@
 # Other readers
 
-Notes from December 2026 that shaped Folium, taken from store listings, public reviews and the apps' own sites. Prices and features change; check before quoting.
+Notes from December 2026 that shaped Rubrium, taken from store listings, public reviews and the apps' own sites. Prices and features change; check before quoting.
 
 | | ReadEra | Lithium | Moon+ Reader | Librera |
 | --- | --- | --- | --- | --- |
@@ -9,7 +9,7 @@ Notes from December 2026 that shaped Folium, taken from store listings, public r
 | Common complaints | Highlight colours behind payment, lost notes, weak footnotes | Needs access to all files, thin dictionary | Ads, statistics and speech behind payment, access to all files | Hard to learn, crowded screens |
 | Offline conversion to PDF | Not offered | Not offered | Not advertised | Not checked |
 
-## What Folium does with this
+## What Rubrium does with this
 
 | Observation | Decision |
 | --- | --- |
@@ -21,6 +21,6 @@ Notes from December 2026 that shaped Folium, taken from store listings, public r
 | Conversion means uploading to a website | Conversion on the device |
 | Libraries look like file lists | Covers in their own proportions, the current book first |
 
-What Folium does not offer that some of them do: catalogues and downloads, cloud sync, a built-in dictionary, and scanning the whole device for books.
+What Rubrium does not offer that some of them do: catalogues and downloads, cloud sync, a built-in dictionary, and scanning the whole device for books.
 
 Sources: the Google Play listings `org.readera`, `com.faultexception.reader`, `com.flyersoft.moonreader` and `com.foobnix.pdf.reader`; readera.org; Android Authority's overview of ebook readers.

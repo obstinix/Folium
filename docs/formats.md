@@ -1,6 +1,6 @@
 # Formats
 
-What each format can do in Folium 1.0.0, how it is handled, and what it was tested with. "Yes" means a test or a check on a device covers it.
+What each format can do in Rubrium 1.0.0, how it is handled, and what it was tested with. "Yes" means a test or a check on a device covers it.
 
 | Format | Import | Metadata | Read | Search | Highlight, notes | To PDF | Batch |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ What each format can do in Folium 1.0.0, how it is handled, and what it was test
 | PostScript, EPS | Yes | File name | Yes, own pages | Yes¹ | Yes¹ | Yes | Yes |
 | CBZ, CBR | Yes | File name | Yes, own pages | No text | Bookmarks only | Yes | Yes |
 
-¹ If the document contains text. Scans without a text layer have none, and Folium does no text recognition.
+¹ If the document contains text. Scans without a text layer have none, and Rubrium does no text recognition.
 ² AZW is Amazon's name for a MOBI file. Tested with a MOBI book named `.azw`, because no DRM-free file straight from Amazon was available.
 
 Metadata can be corrected by hand for every format.
@@ -31,7 +31,7 @@ Metadata can be corrected by hand for every format.
 
 **FB2.** Tested with Cyrillic text, a cover and nested sections. Zipped `.fb2.zip` files need to be unpacked first.
 
-**RTF.** Read by Folium's own converter: styles, colours, tables, lists as text, PNG and JPEG pictures, page breaks and Unicode. WMF and EMF pictures, headers, footers and footnotes are left out.
+**RTF.** Read by Rubrium's own converter: styles, colours, tables, lists as text, PNG and JPEG pictures, page breaks and Unicode. WMF and EMF pictures, headers, footers and footnotes are left out.
 
 **DjVu.** Bilevel, colour and layered pages and the text layer. In converted PDFs the pictures are exact copies of the pages, so colour scans become large, and searchable text outside the Latin alphabet can be lost.
 
@@ -45,4 +45,4 @@ Metadata can be corrected by hand for every format.
 
 Books that reflow are laid out for A4, Letter or A5 in one of three text sizes, with their contents list kept as PDF bookmarks. Documents with their own pages keep each page's size. Text stays text wherever the source has it.
 
-Large collections convert one at a time. If the system closes Folium, the running conversion is marked as interrupted and can be started again; it does not continue in the background.
+Large collections convert one at a time. If the system closes Rubrium, the running conversion is marked as interrupted and can be started again; it does not continue in the background.

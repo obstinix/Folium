@@ -1,4 +1,4 @@
-# Folium on iOS
+# Rubrium on iOS
 
 The iOS app uses the same Dart code and the same document engine as Android. Its own parts are `ios/Runner/FileBridge.swift` (pickers, sharing, files opened from other apps, dictionary), the icons and launch screen, and the document types in `Info.plist`.
 
@@ -24,11 +24,11 @@ Development happened on Windows, without a Mac, so nobody has used the iOS app b
 brew install cmake ninja
 flutter pub get
 flutter build ios --release --no-codesign
-sh tool/samples/device_samples.sh /tmp/folium-samples
-flutter test integration_test -d <simulator> --dart-define=FOLIUM_SAMPLES=/tmp/folium-samples
+sh tool/samples/device_samples.sh /tmp/rubrium-samples
+flutter test integration_test -d <simulator> --dart-define=RUBRIUM_SAMPLES=/tmp/rubrium-samples
 ```
 
-Then check by hand: importing from Files, opening a book from Mail or Files with Folium, saving a PDF to a folder, reading aloud, looking up a word, and rotating an iPad.
+Then check by hand: importing from Files, opening a book from Mail or Files with Rubrium, saving a PDF to a folder, reading aloud, looking up a word, and rotating an iPad.
 
 ## Differences in the engine
 

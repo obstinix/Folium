@@ -1,7 +1,7 @@
 # Releasing
 
 1. Update `version` in `pubspec.yaml` (`1.0.1+2`: the number after `+` must rise with each store upload) and `appVersion` in `lib/settings/settings_screen.dart` (a test compares the two). Move the *unreleased* notes in `CHANGELOG.md` under the version.
-2. Run `flutter analyze`, `flutter test`, `dart test` in `packages/folium_engine`, and `integration_test` on a device.
+2. Run `flutter analyze`, `flutter test`, `dart test` in `packages/rubrium_engine`, and `integration_test` on a device.
 3. Build, install the release build over the previous version, and open a book that was being read before.
 4. Tag the commit (`v1.0.1`) and push the tag. The tag is also the source offer the AGPL requires.
 
@@ -10,15 +10,15 @@
 Create a key once and keep it, and its password, somewhere safe and outside the repository. An app signed with a different key cannot update the old one.
 
 ```sh
-keytool -genkeypair -v -keystore folium.jks -alias folium -keyalg RSA -keysize 4096 -validity 10000
+keytool -genkeypair -v -keystore rubrium.jks -alias rubrium -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 Put the details in `android/key.properties`, which Git ignores:
 
 ```properties
-storeFile=C:/keys/folium.jks
+storeFile=C:/keys/rubrium.jks
 storePassword=…
-keyAlias=folium
+keyAlias=rubrium
 keyPassword=…
 ```
 

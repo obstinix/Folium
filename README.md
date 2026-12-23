@@ -1,10 +1,13 @@
-<img src="docs/images/icon.png" width="88" alt="">
+# Rubrium
 
-# Folium
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo-light.svg" width="360" alt="">
+</picture>
 
-**Every Format. One Library.**
+**Every chapter starts in red.**
 
-Folium is an offline ebook reader and library for Android and iOS. It opens thirteen document formats, remembers your place in each, and can turn them into PDF without sending anything to a server.
+Rubrium is an offline ebook reader and library for Android and iOS. It opens thirteen document formats, remembers your place in each, and can turn them into PDF without sending anything to a server.
 
 <p>
   <img src="docs/images/library.png" width="24%" alt="Library with covers on shelves">
@@ -32,7 +35,7 @@ Folium is an offline ebook reader and library for Android and iOS. It opens thir
 | DjVu | ✓ | if it has a text layer | ✓ |
 | CBZ, CBR | ✓ | pictures only | ✓ |
 
-Books with DRM cannot be opened, and Folium does not try to remove it. Limits and test coverage for each format are in [docs/formats.md](docs/formats.md).
+Books with DRM cannot be opened, and Rubrium does not try to remove it. Limits and test coverage for each format are in [docs/formats.md](docs/formats.md).
 
 ## Status
 
@@ -46,8 +49,8 @@ You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 or newer, 
 - **iOS:** a Mac with Xcode, and `brew install cmake ninja`.
 
 ```sh
-git clone https://github.com/obstinix/Folium.git
-cd Folium
+git clone https://github.com/obstinix/Rubrium.git
+cd Rubrium
 flutter pub get
 flutter run
 ```
@@ -67,14 +70,14 @@ Signing, versions and store requirements are covered in [docs/releasing.md](docs
 
 ```sh
 flutter test                                  # app
-cd packages/folium_engine && dart test        # document engine
+cd packages/rubrium_engine && dart test        # document engine
 ```
 
 Some tests read public-domain books that are not in the repository. Run `python tool/samples/get_samples.py` once to download them. [CONTRIBUTING.md](CONTRIBUTING.md) explains the rest, including running every format on a phone or simulator.
 
 ## How it works
 
-The interface is written in Flutter, with Riverpod for state and SQLite (through Drift) for the library. Documents are handled by a C library, `folium_engine`, that combines MuPDF, DjVuLibre, libmobi and libarchive; a second one holds Ghostscript for PostScript. Dart calls both directly, on background isolates. [docs/architecture.md](docs/architecture.md) goes through the parts.
+The interface is written in Flutter, with Riverpod for state and SQLite (through Drift) for the library. Documents are handled by a C library, `rubrium_engine`, that combines MuPDF, DjVuLibre, libmobi and libarchive; a second one holds Ghostscript for PostScript. Dart calls both directly, on background isolates. [docs/architecture.md](docs/architecture.md) goes through the parts.
 
 ## Contributing
 
@@ -82,4 +85,4 @@ Bug reports with a sample file are the most useful thing you can send, as long a
 
 ## Licence
 
-Folium is free software under the [GNU Affero General Public License, version 3](LICENSE). MuPDF and Ghostscript, which it is built on, use the same licence. What that means for redistribution and app stores, and the licences of all other components, is in [docs/licensing.md](docs/licensing.md).
+Rubrium is free software under the [GNU Affero General Public License, version 3](LICENSE). MuPDF and Ghostscript, which it is built on, use the same licence. What that means for redistribution and app stores, and the licences of all other components, is in [docs/licensing.md](docs/licensing.md).

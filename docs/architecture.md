@@ -7,8 +7,8 @@ lib/                       the app (Flutter)
   metadata/                reading titles, authors and covers
   storage/                 database and folders
   core/ ui/                theme, shared state, icons and small widgets
-packages/folium_engine/    the document engine
-  native/src/              Folium's C interface
+packages/rubrium_engine/    the document engine
+  native/src/              Rubrium's C interface
   native/cmake/            fetching and building the C libraries
   hook/build.dart          runs CMake for whichever device Flutter builds for
   lib/                     Dart classes over the C functions
@@ -26,7 +26,7 @@ MuPDF does most of the work. DjVuLibre is added to it as another document type. 
 | MOBI, AZW, AZW3 | EPUB | libmobi |
 | CBR | CBZ | libarchive |
 | RTF | HTML | `lib/files/rtf.dart` |
-| PostScript, EPS | PDF | Ghostscript (`folium_ps`, a library of its own) |
+| PostScript, EPS | PDF | Ghostscript (`rubrium_ps`, a library of its own) |
 
 MuPDF is not modified by hand, with one exception: the build corrects `html-layout.c` so that page breaks inside chapters are honoured without leaving empty pages. The build stops if a new MuPDF release changes those lines.
 
@@ -34,14 +34,14 @@ Each open document lives on its own isolate (`EngineWorker`), so drawing never b
 
 ## Places in a book
 
-A page number means nothing once the text size changes. Folium stores the section and the number of visible characters before the place. Pages without text share the position of the text after them, so the number of such pages in between is stored as well. Highlights use the same positions. In documents with fixed pages, the section is the page.
+A page number means nothing once the text size changes. Rubrium stores the section and the number of visible characters before the place. Pages without text share the position of the text after them, so the number of such pages in between is stored as well. Highlights use the same positions. In documents with fixed pages, the section is the page.
 
 ## Storage
 
 Everything is in the app's private folder:
 
 ```
-library/folium.db          books, marks, sessions, shelves, conversions, preferences
+library/rubrium.sqlite     books, marks, sessions, shelves, conversions, preferences
 library/books/<id>/        original file, reading copy, cover
 library/converted/         PDFs
 library/fonts/             typefaces, unpacked for the engine

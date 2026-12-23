@@ -4,7 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org). The number after `+` 
 
 ## 1.0.0 – unreleased
 
-The first version of Folium. The repository previously held an unused Flutter template called Thanos; nothing of it remains.
+The first version of Rubrium. Until December 2026 the project was called Folium. Before that, the repository held an unused Flutter template called Thanos; nothing of it remains.
 
 ### Library
 - Import from the system file picker, "open with" and sharing, one or many files at a time.
