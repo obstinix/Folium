@@ -23,8 +23,9 @@ Future<bool> showConvertSheet(BuildContext context, List<Book> books) async {
         builder: (_) => _ConvertSheet(convertible, skipped: books.length - convertible.length),
       ) ??
       false;
-  if (queued && context.mounted)
+  if (queued && context.mounted) {
     showMessage(context, convertible.length == 1 ? 'Converting. You can keep reading.' : 'Converting ${convertible.length} books. You can keep reading.');
+  }
   return queued;
 }
 

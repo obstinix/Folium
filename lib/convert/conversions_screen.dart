@@ -189,8 +189,9 @@ class _ConversionRow extends ConsumerWidget {
               body: 'The book it came from stays in your library.${job.savedTo == null ? '' : ' The copy in ${job.savedTo} is kept.'}',
               action: 'Delete',
               destructive: true,
-            ))
+            )) {
           return;
+        }
         await queue.remove(job);
     }
   }

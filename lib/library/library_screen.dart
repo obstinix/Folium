@@ -301,12 +301,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   Widget _nothingHere(bool searching, LibraryView view) {
     if (searching) return EmptyMessage(title: 'No matches', body: 'Nothing in your library matches “${_query.text.trim()}”.');
-    if (view.formats.isNotEmpty)
+    if (view.formats.isNotEmpty) {
       return EmptyMessage(
         title: 'No matches',
         body: 'No books here in the formats you picked.',
         action: OutlinedButton(onPressed: ref.read(libraryViewProvider.notifier).clearFormats, child: const Text('Show all formats')),
       );
+    }
     final (title, body) = switch (view.group) {
       BuiltIn(group: BuiltInGroup.reading) => ('Nothing in progress', 'Books you have started show up here until you finish them.'),
       BuiltIn(group: BuiltInGroup.unread) => ('All caught up', 'Every book here has been opened at least once.'),

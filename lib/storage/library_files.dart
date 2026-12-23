@@ -56,8 +56,9 @@ class LibraryFiles {
     await for (final folder in _books.list()) {
       if (folder is! Directory || known.contains(p.basename(folder.path))) continue;
       await for (final file in folder.list()) {
-        if (p.basenameWithoutExtension(file.path) == 'original')
+        if (p.basenameWithoutExtension(file.path) == 'original') {
           await file.rename(p.join(returning.path, '${p.basename(folder.path)}${p.extension(file.path)}'));
+        }
       }
     }
     for (final suffix in ['-wal', '-shm', '']) {

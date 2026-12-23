@@ -76,12 +76,13 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   }
 
   List<Widget> _noteSlivers(Map<String, Book> books, List<Mark> marks) {
-    if (marks.isEmpty)
+    if (marks.isEmpty) {
       return const [
         SliverToBoxAdapter(
           child: EmptyMessage(title: 'No notes yet', body: 'Press and hold a word while reading to highlight it or write a note. They all collect here.'),
         ),
       ];
+    }
     return [
       SliverList.separated(
         itemCount: marks.length,
@@ -105,12 +106,13 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     if (sessions.isLoading) return const [];
     final stats = ReadingStats(sessions.value ?? const []);
     final finished = books.values.where((b) => b.finishedAt != null).length;
-    if (stats.total == 0)
+    if (stats.total == 0) {
       return const [
         SliverToBoxAdapter(
           child: EmptyMessage(title: 'Nothing read yet', body: 'Time spent in each book is kept here, on this device only.'),
         ),
       ];
+    }
     final days = stats.days;
     return [
       SliverToBoxAdapter(

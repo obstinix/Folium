@@ -117,8 +117,9 @@ class _ShelfEditor extends ConsumerWidget {
                       body: 'The books on it stay in your library.',
                       action: 'Delete',
                       destructive: true,
-                    ))
+                    )) {
                       return;
+                    }
                     if (ref.read(libraryViewProvider).group == OnShelf(shelf.id)) ref.read(libraryViewProvider.notifier).show(const BuiltIn(BuiltInGroup.all));
                     await library.deleteShelf(shelf.id);
                   },

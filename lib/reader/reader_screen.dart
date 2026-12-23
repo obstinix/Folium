@@ -286,8 +286,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   Future<void> _openLink(String uri) async {
     final target = Uri.tryParse(uri);
     if (target == null || !const {'http', 'https', 'mailto'}.contains(target.scheme)) return;
-    if (await confirm(context, title: 'Leave the book?', body: uri, action: 'Open link'))
+    if (await confirm(context, title: 'Leave the book?', body: uri, action: 'Open link')) {
       await _quietly(() => launchUrl(target, mode: LaunchMode.externalApplication));
+    }
   }
 
   Future<void> _goToMark(Mark mark, {bool remember = true}) =>
