@@ -18,7 +18,7 @@ If you find a weakness, please open an issue that says only that, without detail
 | Method | Scope |
 | --- | --- |
 | Reading the code | The Dart code, the Android part, and all C code of the document engine. A second, structured review of the C code used the [c-review](https://github.com/trailofbits/skills) method with automated reviewers; every finding was then confirmed or refuted by hand |
-| [Fuzzing](../packages/rubrium_engine/native/fuzz/README.md) | About 270,000 damaged documents through the engine's C interface under AddressSanitizer, on an x86-64 Android emulator. PDF, EPUB, FB2, CBZ, XPS, DjVu, HTML, Kindle and RAR; not PostScript. No memory error was found |
+| [Fuzzing](../packages/rubrium_engine/native/fuzz/README.md) | About 325,000 damaged documents through the engine's C interface under AddressSanitizer, on x86-64 and 32-bit x86 Android emulators. PDF, EPUB, FB2, CBZ, XPS, DjVu, HTML, Kindle and RAR; not PostScript. No memory error was found |
 | Mutated files | 66,840 damaged RTF documents through Rubrium's own RTF reader |
 | Attempts to break out | 17 PostScript programs that try to read, write, rename or delete files, start programs, or switch the protection off |
 | Hostile documents | 13 of them, and 18 PostScript programs that try to break out, never end or take all the memory, are part of the engine's tests and run on every change |
