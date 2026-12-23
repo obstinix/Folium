@@ -23,6 +23,8 @@ set(CMAKE_C_VISIBILITY_PRESET hidden)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 add_compile_options(-w -ffunction-sections -fdata-sections)
+# Messages name the source file. Leave out where it lay on the builder's computer.
+add_compile_options("-ffile-prefix-map=${CMAKE_BINARY_DIR}/=" "-ffile-prefix-map=${CMAKE_CURRENT_LIST_DIR}/=" "-ffile-prefix-map=${RUBRIUM_SOURCE_CACHE}/=")
 
 # --- MuPDF and its bundled libraries --------------------------------------------
 # File lists come from MuPDF's own Makelists, so upgrades stay mechanical.
