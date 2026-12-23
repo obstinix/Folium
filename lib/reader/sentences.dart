@@ -1,4 +1,4 @@
-import 'package:folium_engine/folium_engine.dart';
+import 'package:rubrium_engine/rubrium_engine.dart';
 
 /// Splits a page into sentences for reading aloud, as character ranges.
 /// The last range may be the start of a sentence that ends on the next page;

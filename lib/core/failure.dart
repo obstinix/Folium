@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show debugPrint;
-import 'package:folium_engine/folium_engine.dart';
+import 'package:rubrium_engine/rubrium_engine.dart';
 
 /// A problem worth explaining to the reader, in plain words.
 class Failure implements Exception {

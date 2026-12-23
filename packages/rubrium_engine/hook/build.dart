@@ -31,14 +31,14 @@ void main(List<String> args) async {
       File('${buildDir.path}/ghostscript.path').readAsStringSync(),
       File('${buildDir.path}/ghostscript_resources.bin'),
     );
-    await _run(tools.ninja, ['-C', buildDir.path, 'folium_engine', 'folium_ps']);
+    await _run(tools.ninja, ['-C', buildDir.path, 'rubrium_engine', 'rubrium_ps']);
 
     final extension = switch (code.targetOS) {
       OS.windows => 'dll',
       OS.iOS || OS.macOS => 'dylib',
       _ => 'so',
     };
-    for (final (library, bindings) in [('folium_engine', 'bindings'), ('folium_ps', 'postscript_bindings')]) {
+    for (final (library, bindings) in [('rubrium_engine', 'bindings'), ('rubrium_ps', 'postscript_bindings')]) {
       output.assets.code.add(CodeAsset(
         package: input.packageName,
         name: 'src/$bindings.dart',
@@ -120,7 +120,7 @@ String _findNdk(CodeConfig code) {
     }
   }
   final cmake = _which('cmake'), ninja = _which('ninja');
-  if (cmake == null || ninja == null) throw StateError('CMake 3.22+ and Ninja are required to build folium_engine.');
+  if (cmake == null || ninja == null) throw StateError('CMake 3.22+ and Ninja are required to build rubrium_engine.');
   return (cmake: cmake, ninja: ninja);
 }
 

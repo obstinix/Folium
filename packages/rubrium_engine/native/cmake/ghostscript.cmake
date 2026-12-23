@@ -1,7 +1,7 @@
 # Ghostscript's PostScript interpreter with the pdfwrite device only. Its
 # makefile needs Unix tools and runs programs it has just compiled, so the few
 # files it would generate are kept in ghostscript/ and the rest is listed here.
-folium_fetch(ghostscript "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/ghostscript-10.08.1.tar.gz"
+rubrium_fetch(ghostscript "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/ghostscript-10.08.1.tar.gz"
   a5e504299d3a605b86d7306d73f8be37a4531a492de2bccc22f4c3ff3b1c6594 ghostscript-10.08.1 GS)
 include("${CMAKE_CURRENT_LIST_DIR}/../ghostscript/sources.cmake")
 file(WRITE "${CMAKE_BINARY_DIR}/ghostscript.path" "${GS}")
@@ -98,26 +98,26 @@ gs_part(zlib ${GS_ZLIB} INCLUDES zlib DEFINES verbose=-1)
 
 # The build hook writes this file after configuring; see hook/ghostscript_resources.dart.
 set(GS_RESOURCES "${CMAKE_BINARY_DIR}/ghostscript_resources.bin")
-set(ASM "#if defined(__APPLE__)\n#define SYM(x) _##x\n.section __TEXT,__const\n#elif defined(_WIN32)\n#define SYM(x) x\n.section .rdata,\"dr\"\n#else\n#define SYM(x) x\n.section .rodata\n#endif\n.globl SYM(folium_gs_resources)\n.balign 16\nSYM(folium_gs_resources):\n.incbin \"${GS_RESOURCES}\"\n#if defined(__ELF__)\n.section .note.GNU-stack,\"\",%progbits\n#endif\n")
+set(ASM "#if defined(__APPLE__)\n#define SYM(x) _##x\n.section __TEXT,__const\n#elif defined(_WIN32)\n#define SYM(x) x\n.section .rdata,\"dr\"\n#else\n#define SYM(x) x\n.section .rodata\n#endif\n.globl SYM(rubrium_gs_resources)\n.balign 16\nSYM(rubrium_gs_resources):\n.incbin \"${GS_RESOURCES}\"\n#if defined(__ELF__)\n.section .note.GNU-stack,\"\",%progbits\n#endif\n")
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/gs_resources.S" CONTENT "${ASM}")
 set_source_files_properties("${CMAKE_BINARY_DIR}/gs_resources.S" PROPERTIES GENERATED ON LANGUAGE ASM OBJECT_DEPENDS "${GS_RESOURCES}")
 
-add_library(folium_ps SHARED src/folium_ps.c "${CMAKE_BINARY_DIR}/gs_resources.S"
+add_library(rubrium_ps SHARED src/rubrium_ps.c "${CMAKE_BINARY_DIR}/gs_resources.S"
   $<TARGET_OBJECTS:gs_core> $<TARGET_OBJECTS:gs_pdf> $<TARGET_OBJECTS:gs_freetype> $<TARGET_OBJECTS:gs_jpeg>
   $<TARGET_OBJECTS:gs_brotli> $<TARGET_OBJECTS:gs_lcms> $<TARGET_OBJECTS:gs_openjpeg> $<TARGET_OBJECTS:gs_jbig2>
   $<TARGET_OBJECTS:gs_png> $<TARGET_OBJECTS:gs_zlib>)
-target_include_directories(folium_ps PRIVATE "${GEN}" "${GS}/psi" "${GS}/base")
-set_target_properties(folium_ps PROPERTIES PREFIX "lib" LINKER_LANGUAGE C)
+target_include_directories(rubrium_ps PRIVATE "${GEN}" "${GS}/psi" "${GS}/base")
+set_target_properties(rubrium_ps PROPERTIES PREFIX "lib" LINKER_LANGUAGE C)
 if(ANDROID)
-  target_link_libraries(folium_ps PRIVATE m dl)
-  file(WRITE "${CMAKE_BINARY_DIR}/folium_ps.map" "{ global: fp_*; local: *; };\n")
-  target_link_options(folium_ps PRIVATE -Wl,--gc-sections -Wl,-z,max-page-size=16384 "-Wl,--version-script=${CMAKE_BINARY_DIR}/folium_ps.map")
+  target_link_libraries(rubrium_ps PRIVATE m dl)
+  file(WRITE "${CMAKE_BINARY_DIR}/rubrium_ps.map" "{ global: fp_*; local: *; };\n")
+  target_link_options(rubrium_ps PRIVATE -Wl,--gc-sections -Wl,-z,max-page-size=16384 "-Wl,--version-script=${CMAKE_BINARY_DIR}/rubrium_ps.map")
 elseif(WIN32)
-  target_link_options(folium_ps PRIVATE -static -Wl,--gc-sections)
-  target_link_libraries(folium_ps PRIVATE winspool comdlg32 gdi32 ws2_32)
+  target_link_options(rubrium_ps PRIVATE -static -Wl,--gc-sections)
+  target_link_libraries(rubrium_ps PRIVATE winspool comdlg32 gdi32 ws2_32)
 elseif(APPLE)
-  file(WRITE "${CMAKE_BINARY_DIR}/folium_ps.exports" "_fp_*\n")
-  target_link_options(folium_ps PRIVATE -Wl,-dead_strip "-Wl,-exported_symbols_list,${CMAKE_BINARY_DIR}/folium_ps.exports")
-  set_target_properties(folium_ps PROPERTIES INSTALL_NAME_DIR "@rpath")
+  file(WRITE "${CMAKE_BINARY_DIR}/rubrium_ps.exports" "_fp_*\n")
+  target_link_options(rubrium_ps PRIVATE -Wl,-dead_strip "-Wl,-exported_symbols_list,${CMAKE_BINARY_DIR}/rubrium_ps.exports")
+  set_target_properties(rubrium_ps PROPERTIES INSTALL_NAME_DIR "@rpath")
 endif()
 set_source_files_properties("${GS}/base/gen_ordered.c" PROPERTIES COMPILE_DEFINITIONS GS_LIB_BUILD)

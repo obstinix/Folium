@@ -1,7 +1,7 @@
 // Imports, reads and converts one document of every format on a real device or
 // simulator, with the engine built for that platform.
 //
-//   flutter test integration_test --dart-define=FOLIUM_SAMPLES=<folder>
+//   flutter test integration_test --dart-define=RUBRIUM_SAMPLES=<folder>
 //
 // The folder is one the app can read there: a path on the Mac for the iOS
 // simulator, /data/local/tmp/... for Android.
@@ -19,20 +19,20 @@ import 'package:rubrium/reader/reader_controller.dart';
 import 'package:rubrium/reader/reading_style.dart';
 import 'package:rubrium/storage/database.dart';
 import 'package:rubrium/storage/library_files.dart';
-import 'package:folium_engine/folium_engine.dart';
+import 'package:rubrium_engine/rubrium_engine.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
-const _samples = String.fromEnvironment('FOLIUM_SAMPLES');
+const _samples = String.fromEnvironment('RUBRIUM_SAMPLES');
 
 /// Each file with words that must be on one of its first pages.
 const _documents = {
   'sample.fb2': 'the quick brown fox',
   'sample.rtf': 'Plain, bold, italic',
-  'sample.xps': 'Folium XPS sample page 1',
-  'sample.oxps': 'Folium XPS sample page 1',
-  'sample.ps': 'Folium PostScript sample',
+  'sample.xps': 'Rubrium XPS sample page 1',
+  'sample.oxps': 'Rubrium XPS sample page 1',
+  'sample.ps': 'Rubrium PostScript sample',
   'sample.cbz': '',
   'sample.cbr': '',
   'sample.pdf': '',
@@ -91,8 +91,8 @@ void main() {
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Folium Sampler'), findsWidgets);
-    await tester.tap(find.text('Folium Sampler').first);
+    expect(find.text('Rubrium Sampler'), findsWidgets);
+    await tester.tap(find.text('Rubrium Sampler').first);
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

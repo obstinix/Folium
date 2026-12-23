@@ -1,10 +1,10 @@
-// Folium document engine: C API consumed through dart:ffi.
+// Rubrium document engine: C API consumed through dart:ffi.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // Threading: a fe_doc may be used by one thread at a time. Different documents
 // are fully independent, because each one owns its own MuPDF context.
-#ifndef FOLIUM_ENGINE_H
-#define FOLIUM_ENGINE_H
+#ifndef RUBRIUM_ENGINE_H
+#define RUBRIUM_ENGINE_H
 
 #include <stdint.h>
 

@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/widgets.dart';
-import 'package:folium_engine/folium_engine.dart';
+import 'package:rubrium_engine/rubrium_engine.dart';
 
 import '../core/failure.dart';
 import '../core/format.dart';

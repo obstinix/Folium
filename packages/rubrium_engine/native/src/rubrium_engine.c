@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "folium_engine.h"
+#include "rubrium_engine.h"
 
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "folium_djvu.h"
+#include "rubrium_djvu.h"
 #include "mupdf/fitz.h"
 #include "mupdf/pdf.h"
 
@@ -23,7 +23,7 @@ struct fe_doc {
 
 static char font_dir[1024];
 
-const char *fe_version(void) { return "folium-engine 1.0 / MuPDF " FZ_VERSION; }
+const char *fe_version(void) { return "rubrium-engine 1.0 / MuPDF " FZ_VERSION; }
 
 void fe_set_font_dir(const char *dir) { fz_strlcpy(font_dir, dir ? dir : "", sizeof font_dir); }
 
@@ -106,7 +106,7 @@ fe_doc *fe_open(const char *path, const char *kind, int32_t *status, char *messa
   fz_var(stream);
   fz_try(d->ctx) {
     if (!strcmp(kind, "djvu") || !strcmp(kind, "djv")) {
-      d->doc = folium_djvu_open(d->ctx, path);
+      d->doc = rubrium_djvu_open(d->ctx, path);
       d->is_djvu = 1;
     } else {
       stream = fz_open_file(d->ctx, path);
@@ -626,7 +626,7 @@ int32_t fe_convert_to_pdf(fe_doc *d, const char *out_path, const char *title, co
   fz_var(pdf);
   fz_var(outline);
   fz_var(it);
-  folium_djvu_set_full_resolution(d->doc, 1);
+  rubrium_djvu_set_full_resolution(d->doc, 1);
   fz_try(ctx) {
     int chapters = fz_count_chapters(ctx, d->doc), total = 0, done = 0;
     for (int c = 0; c < chapters; c++) {
@@ -657,7 +657,7 @@ int32_t fe_convert_to_pdf(fe_doc *d, const char *out_path, const char *title, co
     }
     if (title && *title) fz_set_metadata(ctx, &pdf->super, FZ_META_INFO_TITLE, title);
     if (author && *author) fz_set_metadata(ctx, &pdf->super, FZ_META_INFO_AUTHOR, author);
-    fz_set_metadata(ctx, &pdf->super, FZ_META_INFO_PRODUCER, "Folium");
+    fz_set_metadata(ctx, &pdf->super, FZ_META_INFO_PRODUCER, "Rubrium");
     pdf_subset_fonts(ctx, pdf, 0, NULL);
     pdf_write_options options = pdf_default_write_options;
     options.do_compress = 1;
@@ -670,7 +670,7 @@ int32_t fe_convert_to_pdf(fe_doc *d, const char *out_path, const char *title, co
     fz_drop_outline_iterator(ctx, it);
     fz_drop_outline(ctx, outline);
     pdf_drop_document(ctx, pdf);
-    folium_djvu_set_full_resolution(d->doc, 0);
+    rubrium_djvu_set_full_resolution(d->doc, 0);
   }
   fz_catch(ctx) {
     status = fail(d);

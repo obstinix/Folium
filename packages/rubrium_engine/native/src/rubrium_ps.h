@@ -1,8 +1,8 @@
 // PostScript to PDF, built as a library of its own because Ghostscript
 // carries different copies of libraries that MuPDF also contains.
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#ifndef FOLIUM_PS_H
-#define FOLIUM_PS_H
+#ifndef RUBRIUM_PS_H
+#define RUBRIUM_PS_H
 #include <stdint.h>
 
 #if defined(_WIN32)

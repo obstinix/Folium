@@ -1,4 +1,4 @@
-import 'package:folium_engine/folium_engine.dart';
+import 'package:rubrium_engine/rubrium_engine.dart';
 
 import '../library/library_repository.dart' show foldRune;
 import 'engine_worker.dart';

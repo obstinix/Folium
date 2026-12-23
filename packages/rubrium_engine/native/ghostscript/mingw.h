@@ -1,7 +1,7 @@
-/* Ghostscript expects Microsoft's compiler on Windows; Folium uses llvm-mingw
+/* Ghostscript expects Microsoft's compiler on Windows; Rubrium uses llvm-mingw
  * there, and only to run the engine's tests on a development machine. */
-#ifndef FOLIUM_GS_MINGW_H
-#define FOLIUM_GS_MINGW_H
+#ifndef RUBRIUM_GS_MINGW_H
+#define RUBRIUM_GS_MINGW_H
 #include <stdio.h>
 #include <sys/types.h>
 #include <sys/stat.h>

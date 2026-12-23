@@ -5,7 +5,7 @@ import 'dart:isolate';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:folium_engine/folium_engine.dart';
+import 'package:rubrium_engine/rubrium_engine.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/failure.dart';

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:ui';
 
-import 'package:folium_engine/folium_engine.dart';
+import 'package:rubrium_engine/rubrium_engine.dart';
 
 class PageTheme {
   const PageTheme(this.id, this.name, this.paper, this.ink, [this.second]);

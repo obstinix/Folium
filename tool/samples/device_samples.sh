@@ -3,7 +3,7 @@
 # Needs the engine's sources, which its first build downloads.
 set -e
 root=$(cd "$(dirname "$0")/../.." && pwd)
-sources="$root/packages/folium_engine/native/.sources"
+sources="$root/packages/rubrium_engine/native/.sources"
 mkdir -p "$1"
 cp "$root"/test/samples/sample.* "$1/"
 cp "$sources/libmobi-0.12/tests/samples/sample-unicode-huffdic.mobi" "$1/sample.mobi"

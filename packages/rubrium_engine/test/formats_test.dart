@@ -1,12 +1,12 @@
 // Exercises every natively handled format against real documents.
-// Samples are looked up in test/samples or FOLIUM_SAMPLES; missing ones are skipped.
+// Samples are looked up in test/samples or RUBRIUM_SAMPLES; missing ones are skipped.
 import 'dart:io';
 
-import 'package:folium_engine/folium_engine.dart';
+import 'package:rubrium_engine/rubrium_engine.dart';
 import 'package:test/test.dart';
 
 final sources = '${Directory.current.path}/native/.sources';
-final samples = Platform.environment['FOLIUM_SAMPLES'] ?? '../../test/samples';
+final samples = Platform.environment['RUBRIUM_SAMPLES'] ?? '../../test/samples';
 late Directory temp;
 
 EngineDocument open(String path, String kind) {
@@ -72,14 +72,14 @@ void check(String path, String kind, {int minPages = 1, String? contains, bool i
 Matcher contains_(Object? v) => contains(v);
 
 void main() {
-  setUpAll(() => temp = Directory.systemTemp.createTempSync('folium_engine'));
+  setUpAll(() => temp = Directory.systemTemp.createTempSync('rubrium_engine'));
   tearDownAll(() => temp.deleteSync(recursive: true));
 
   test('EPUB', () => check('$samples/alice.epub', 'epub', minPages: 50, contains: 'Rabbit'));
   test('FB2 with Cyrillic', () => check('$samples/sample.fb2', 'fb2', minPages: 5, contains: 'Paragraph 3'));
   test('CBZ', () => check('$samples/sample.cbz', 'cbz', minPages: 12));
-  test('XPS', () => check('$samples/sample.xps', 'xps', minPages: 3, contains: 'Folium XPS sample page 2'));
-  test('OXPS', () => check('$samples/sample.oxps', 'oxps', minPages: 3, contains: 'Folium XPS sample page 2'));
+  test('XPS', () => check('$samples/sample.xps', 'xps', minPages: 3, contains: 'Rubrium XPS sample page 2'));
+  test('OXPS', () => check('$samples/sample.oxps', 'oxps', minPages: 3, contains: 'Rubrium XPS sample page 2'));
   test('DjVu book with text layer', () => check('$sources/djvulibre-3.5.30/doc/djvu3spec.djvu', 'djvu', minPages: 20, contains: 'DjVu'));
 
   for (final name in ['alice.azw3', 'alice.mobi']) {

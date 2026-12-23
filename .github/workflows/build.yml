@@ -32,10 +32,10 @@ jobs:
           sudo apt-get install -y ninja-build
       - uses: actions/cache@v4
         with:
-          path: packages/folium_engine/native/.sources
-          key: engine-sources-${{ hashFiles('packages/folium_engine/native/CMakeLists.txt', 'packages/folium_engine/native/cmake/*') }}
+          path: packages/rubrium_engine/native/.sources
+          key: engine-sources-${{ hashFiles('packages/rubrium_engine/native/CMakeLists.txt', 'packages/rubrium_engine/native/cmake/*') }}
       - run: flutter pub get
-      - run: dart analyze lib test integration_test packages/folium_engine
+      - run: dart analyze lib test integration_test packages/rubrium_engine
       - run: flutter build apk --debug --target-platform android-arm64
 
   ios:
@@ -50,8 +50,8 @@ jobs:
           brew install ninja
       - uses: actions/cache@v4
         with:
-          path: packages/folium_engine/native/.sources
-          key: engine-sources-${{ hashFiles('packages/folium_engine/native/CMakeLists.txt', 'packages/folium_engine/native/cmake/*') }}
+          path: packages/rubrium_engine/native/.sources
+          key: engine-sources-${{ hashFiles('packages/rubrium_engine/native/CMakeLists.txt', 'packages/rubrium_engine/native/cmake/*') }}
       - run: flutter pub get
       - name: Build for devices, unsigned
         run: |
@@ -70,7 +70,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/shots"
           (while true; do sleep 5; xcrun simctl io "$device" screenshot --type=jpeg "$RUNNER_TEMP/shots/$(date +%H%M%S).jpg" || true; done) >/dev/null 2>&1 &
           trap "kill $!" EXIT
-          flutter test integration_test -d "$device" --dart-define=FOLIUM_SAMPLES="$RUNNER_TEMP/samples" --dart-define=HOLD=8
+          flutter test integration_test -d "$device" --dart-define=RUBRIUM_SAMPLES="$RUNNER_TEMP/samples" --dart-define=HOLD=8
       - uses: actions/upload-artifact@v4
         if: always()
         with:

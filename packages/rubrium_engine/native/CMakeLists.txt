@@ -1,16 +1,16 @@
-# Builds one shared library, folium_engine, for Android, iOS and desktop hosts.
+# Builds one shared library, rubrium_engine, for Android, iOS and desktop hosts.
 cmake_minimum_required(VERSION 3.22)
-project(folium_engine LANGUAGES C CXX ASM)
+project(rubrium_engine LANGUAGES C CXX ASM)
 
 include(cmake/sources.cmake)
 
-folium_fetch(mupdf "https://mupdf.com/downloads/archive/mupdf-1.28.7-source.tar.gz"
+rubrium_fetch(mupdf "https://mupdf.com/downloads/archive/mupdf-1.28.7-source.tar.gz"
   4052527c5064dc15033f8c2d842665afd409be520c9f52945ef703e5dec9d3ea mupdf-1.28.7-source MUPDF)
-folium_fetch(djvulibre "https://downloads.sourceforge.net/project/djvu/DjVuLibre/3.5.30/djvulibre-3.5.30.tar.gz"
+rubrium_fetch(djvulibre "https://downloads.sourceforge.net/project/djvu/DjVuLibre/3.5.30/djvulibre-3.5.30.tar.gz"
   ee5e457d4cfebe566f94b99e5e3d3cc7f5c79ddb741c2ac2ba2e456f00329644 djvulibre-3.5.30 DJVU)
-folium_fetch(libmobi "https://github.com/bfabiszewski/libmobi/archive/refs/tags/v0.12.tar.gz"
+rubrium_fetch(libmobi "https://github.com/bfabiszewski/libmobi/archive/refs/tags/v0.12.tar.gz"
   78826d161c02ce93ff1cd62838b4d749df754f52185474b82e4093badf4689c1 libmobi-0.12 MOBI)
-folium_fetch(libarchive "https://github.com/libarchive/libarchive/archive/refs/tags/v3.8.12.tar.gz"
+rubrium_fetch(libarchive "https://github.com/libarchive/libarchive/archive/refs/tags/v3.8.12.tar.gz"
   445790cf82c9faf44e7c812deb95ae2e3ea52eac4ee1f7e3eef54b641422cabd libarchive-3.8.12 LIBARCHIVE)
 
 if(NOT CMAKE_BUILD_TYPE)
@@ -80,7 +80,7 @@ file(GLOB MUPDF_SOURCES CONFIGURE_DEPENDS
   "${MUPDF}/source/fitz/*.c" "${MUPDF}/source/pdf/*.c" "${MUPDF}/source/xps/*.c" "${MUPDF}/source/svg/*.c"
   "${MUPDF}/source/html/*.c" "${MUPDF}/source/reflow/*.c" "${MUPDF}/source/cbz/*.c")
 # MuPDF 1.28.7 reads "page-break-before" but then moves a value that is no
-# longer used, so breaks inside a chapter are lost. Folium builds a copy of the
+# longer used, so breaks inside a chapter are lost. Rubrium builds a copy of the
 # file with that corrected. A page that is still empty is not left behind. The check fails if an update changes these lines.
 set(LAYOUT "${MUPDF}/source/html/html-layout.c")
 file(READ "${LAYOUT}" layout_source)
@@ -93,7 +93,7 @@ function(correct_layout wrong right)
   set(layout_source "${layout_source}" PARENT_SCOPE)
 endfunction()
 correct_layout("static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)\n{" [[
-/* Folium: does the box show words or pictures below `top`? */
+/* Rubrium: does the box show words or pictures below `top`? */
 static int box_has_ink(fz_html_box *box, float top)
 {
 	if (box->type == BOX_FLOW)
@@ -109,7 +109,7 @@ static int box_has_ink(fz_html_box *box, float top)
 	return 0;
 }
 
-/* Folium: is the page on which this box is about to start still empty? */
+/* Rubrium: is the page on which this box is about to start still empty? */
 static int page_is_blank(layout_data *ld, fz_html_box *box)
 {
 	float page_h = ld->page[B] - ld->page[T];
@@ -162,7 +162,7 @@ target_include_directories(djvu PRIVATE "${CMAKE_BINARY_DIR}/djvu" "${DJVU}" "${
 target_compile_definitions(djvu PRIVATE HAVE_CONFIG_H NEED_JPEG_DECODER DJVUAPI_EXPORT= DDJVUAPI= MINILISPAPI= $<$<NOT:$<BOOL:${WIN32}>>:UNIX=1>)
 
 # --- libmobi --------------------------------------------------------------------
-# USE_ENCRYPTION stays undefined: Folium contains no DRM decryption code.
+# USE_ENCRYPTION stays undefined: Rubrium contains no DRM decryption code.
 file(GLOB MOBI_SOURCES "${MOBI}/src/*.c")
 list(FILTER MOBI_SOURCES EXCLUDE REGEX "/(encryption|sha1|randombytes|miniz)\\.c$")
 add_library(mobi OBJECT ${MOBI_SOURCES})
@@ -178,29 +178,29 @@ set(POSIX_REGEX_LIB "NONE" CACHE STRING "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 add_subdirectory("${LIBARCHIVE}" "${CMAKE_BINARY_DIR}/libarchive" EXCLUDE_FROM_ALL)
 
-# --- Folium ------------------------------------------------------------------------
-add_library(folium_engine SHARED src/folium_engine.c src/folium_djvu.c src/folium_reading_copy.c "${CMAKE_BINARY_DIR}/blobs.S"
+# --- Rubrium ------------------------------------------------------------------------
+add_library(rubrium_engine SHARED src/rubrium_engine.c src/rubrium_djvu.c src/rubrium_reading_copy.c "${CMAKE_BINARY_DIR}/blobs.S"
   $<TARGET_OBJECTS:mupdf> $<TARGET_OBJECTS:mu_freetype> $<TARGET_OBJECTS:mu_gumbo> $<TARGET_OBJECTS:mu_harfbuzz>
   $<TARGET_OBJECTS:mu_libjpeg> $<TARGET_OBJECTS:mu_lcms2> $<TARGET_OBJECTS:mu_zlib> $<TARGET_OBJECTS:mu_jbig2dec>
   $<TARGET_OBJECTS:mu_openjpeg> $<TARGET_OBJECTS:mu_brotli> $<TARGET_OBJECTS:mu_cmarkgfm>
   $<TARGET_OBJECTS:djvu> $<TARGET_OBJECTS:mobi>)
-target_include_directories(folium_engine PRIVATE "${MUPDF}/include" "${DJVU}" "${MOBI}/src" "${LIBARCHIVE}/libarchive")
-target_compile_definitions(folium_engine PRIVATE ${MUPDF_DEFINES} DDJVUAPI= MINILISPAPI= LIBARCHIVE_STATIC)
-target_link_libraries(folium_engine PRIVATE archive_static)
-set_target_properties(folium_engine PROPERTIES PREFIX "lib" LINKER_LANGUAGE CXX)
+target_include_directories(rubrium_engine PRIVATE "${MUPDF}/include" "${DJVU}" "${MOBI}/src" "${LIBARCHIVE}/libarchive")
+target_compile_definitions(rubrium_engine PRIVATE ${MUPDF_DEFINES} DDJVUAPI= MINILISPAPI= LIBARCHIVE_STATIC)
+target_link_libraries(rubrium_engine PRIVATE archive_static)
+set_target_properties(rubrium_engine PROPERTIES PREFIX "lib" LINKER_LANGUAGE CXX)
 if(ANDROID)
-  target_link_libraries(folium_engine PRIVATE m log)
-  file(WRITE "${CMAKE_BINARY_DIR}/folium_engine.map" "{ global: fe_*; local: *; };\n")
-  target_link_options(folium_engine PRIVATE -Wl,--gc-sections -Wl,-z,max-page-size=16384 "-Wl,--version-script=${CMAKE_BINARY_DIR}/folium_engine.map")
+  target_link_libraries(rubrium_engine PRIVATE m log)
+  file(WRITE "${CMAKE_BINARY_DIR}/rubrium_engine.map" "{ global: fe_*; local: *; };\n")
+  target_link_options(rubrium_engine PRIVATE -Wl,--gc-sections -Wl,-z,max-page-size=16384 "-Wl,--version-script=${CMAKE_BINARY_DIR}/rubrium_engine.map")
 elseif(WIN32)
-  target_link_options(folium_engine PRIVATE -static -Wl,--gc-sections)
-  target_link_libraries(folium_engine PRIVATE bcrypt)
+  target_link_options(rubrium_engine PRIVATE -static -Wl,--gc-sections)
+  target_link_libraries(rubrium_engine PRIVATE bcrypt)
 elseif(APPLE)
   # DjVuLibre asks CoreFoundation how to spell file names.
-  target_link_libraries(folium_engine PRIVATE "-framework CoreFoundation")
-  file(WRITE "${CMAKE_BINARY_DIR}/folium_engine.exports" "_fe_*\n")
-  target_link_options(folium_engine PRIVATE -Wl,-dead_strip "-Wl,-exported_symbols_list,${CMAKE_BINARY_DIR}/folium_engine.exports")
-  set_target_properties(folium_engine PROPERTIES INSTALL_NAME_DIR "@rpath")
+  target_link_libraries(rubrium_engine PRIVATE "-framework CoreFoundation")
+  file(WRITE "${CMAKE_BINARY_DIR}/rubrium_engine.exports" "_fe_*\n")
+  target_link_options(rubrium_engine PRIVATE -Wl,-dead_strip "-Wl,-exported_symbols_list,${CMAKE_BINARY_DIR}/rubrium_engine.exports")
+  set_target_properties(rubrium_engine PROPERTIES INSTALL_NAME_DIR "@rpath")
 endif()
 
 # --- PostScript, in a library of its own ---------------------------------------------

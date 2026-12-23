@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 workspace:
-  - packages/folium_engine
+  - packages/rubrium_engine
 
 environment:
   sdk: ^3.14.4
@@ -12,8 +12,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  folium_engine:
-    path: packages/folium_engine
+  rubrium_engine:
+    path: packages/rubrium_engine
   material_ui: ^1.14.0
   flutter_riverpod: ^3.5.0
   drift: ^2.36.0

@@ -7,7 +7,7 @@ import 'package:rubrium/core/format.dart';
 import 'package:rubrium/files/platform.dart';
 import 'package:rubrium/library/library_repository.dart';
 import 'package:rubrium/storage/database.dart';
-import 'package:folium_engine/folium_engine.dart';
+import 'package:rubrium_engine/rubrium_engine.dart';
 
 import 'support/harness.dart';
 

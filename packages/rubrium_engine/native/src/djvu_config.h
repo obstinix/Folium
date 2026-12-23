@@ -1,4 +1,4 @@
-/* Hand-written DjVuLibre configuration for Folium's targets. */
+/* Hand-written DjVuLibre configuration for Rubrium's targets. */
 #define DJVULIBRE_VERSION "3.5.30"
 #define PACKAGE "djvulibre"
 #define PACKAGE_STRING "DjVuLibre 3.5.30"

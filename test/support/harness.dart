@@ -10,7 +10,7 @@ import 'package:rubrium/storage/database.dart';
 import 'package:rubrium/storage/library_files.dart';
 
 /// Real documents used by the tests; see CONTRIBUTING.md for how to get them.
-final samples = Platform.environment['FOLIUM_SAMPLES'] ?? 'test/samples';
+final samples = Platform.environment['RUBRIUM_SAMPLES'] ?? 'test/samples';
 
 /// A library in a temporary folder with a real database on disk.
 class TestLibrary {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "folium_ps.h"
+#include "rubrium_ps.h"
 
 #include <stdatomic.h>
 #include <stdio.h>
@@ -12,15 +12,15 @@
 
 // Fonts and start-up files, packed by hook/ghostscript_resources.dart: a count,
 // that many offsets, then nodes in the layout described in gsiorom.h.
-extern const uint32_t folium_gs_resources[];
+extern const uint32_t rubrium_gs_resources[];
 const uint32_t *gs_romfs[1024];
 time_t gs_romfs_buildtime = 1;
 
 static void index_resources(void) {
   if (gs_romfs[0]) return;
-  uint32_t count = folium_gs_resources[0];
+  uint32_t count = rubrium_gs_resources[0];
   if (count > 1023) count = 1023;
-  for (uint32_t i = 0; i < count; i++) gs_romfs[i] = folium_gs_resources + folium_gs_resources[i + 1] / 4;
+  for (uint32_t i = 0; i < count; i++) gs_romfs[i] = rubrium_gs_resources + rubrium_gs_resources[i + 1] / 4;
 }
 
 typedef struct {

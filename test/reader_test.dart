@@ -261,7 +261,7 @@ void main() {
           final reader = ReaderController(book: book, library: repo, path: repo.readable(book).path, fontDirectory: library.files.fonts.path);
           await expectLater(reader.open(), throwsA(isA<Failure>().having((f) => f.needsPassword, 'needsPassword', isTrue)));
           reader.dispose();
-          final right = await open(book, password: 'folium');
+          final right = await open(book, password: 'rubrium');
           expect(right.totalPages, 3);
           await right.close();
           expect((await repo.book(book.id))!.pageCount, 3);

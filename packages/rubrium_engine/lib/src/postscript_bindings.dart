@@ -1,4 +1,4 @@
-// Hand-written bindings for native/src/folium_ps.h.
+// Hand-written bindings for native/src/rubrium_ps.h.
 import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';

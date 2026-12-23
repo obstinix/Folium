@@ -4,7 +4,7 @@ $doc = New-Object System.Windows.Documents.FixedDocument
 foreach ($n in 1..3) {
   $page = New-Object System.Windows.Documents.FixedPage; $page.Width = 816; $page.Height = 1056
   $t = New-Object System.Windows.Controls.TextBlock
-  $t.Text = "Folium XPS sample page $n"; $t.FontSize = 32; $t.FontFamily = 'Georgia'
+  $t.Text = "Rubrium XPS sample page $n"; $t.FontSize = 32; $t.FontFamily = 'Georgia'
   [System.Windows.Documents.FixedPage]::SetLeft($t, 96); [System.Windows.Documents.FixedPage]::SetTop($t, 96)
   [void]$page.Children.Add($t)
   $r = New-Object System.Windows.Shapes.Rectangle; $r.Width = 300; $r.Height = 200; $r.Fill = [System.Windows.Media.Brushes]::SteelBlue

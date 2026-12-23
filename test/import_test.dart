@@ -11,8 +11,8 @@ import 'package:rubrium/reader/engine_worker.dart';
 import 'package:rubrium/storage/database.dart';
 import 'package:rubrium/storage/library_files.dart';
 
-final samples = Platform.environment['FOLIUM_SAMPLES'] ?? 'test/samples';
-final sources = '${Directory.current.path}/packages/folium_engine/native/.sources';
+final samples = Platform.environment['RUBRIUM_SAMPLES'] ?? 'test/samples';
+final sources = '${Directory.current.path}/packages/rubrium_engine/native/.sources';
 
 void main() {
   late Directory temp;
@@ -77,7 +77,7 @@ void main() {
 
   test('FB2 metadata is complete', () async {
     final book = await bring('$samples/sample.fb2');
-    expect((book.publisher, book.published, book.language, book.isbn), ('Folium Press', '2021', 'ru', '9780306406157'));
+    expect((book.publisher, book.published, book.language, book.isbn), ('Rubrium Press', '2021', 'ru', '9780306406157'));
   });
 
   test('contents win over a wrong extension', () async {

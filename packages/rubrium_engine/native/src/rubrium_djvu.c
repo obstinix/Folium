@@ -1,7 +1,7 @@
 // Presents a DjVu file as a MuPDF document, so that rendering, text selection,
 // search and PDF export share one code path with every other format.
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "folium_djvu.h"
+#include "rubrium_djvu.h"
 
 #include <math.h>
 #include <string.h>
@@ -270,7 +270,7 @@ static fz_page *djvu_load_page(fz_context *ctx, fz_document *doc_, int chapter, 
   return &page->super;
 }
 
-fz_document *folium_djvu_open(fz_context *ctx, const char *path) {
+fz_document *rubrium_djvu_open(fz_context *ctx, const char *path) {
   djvu_doc *doc = fz_new_derived_document(ctx, djvu_doc);
   doc->super.drop_document = djvu_drop_document;
   doc->super.count_pages = djvu_count_pages;
@@ -279,7 +279,7 @@ fz_document *folium_djvu_open(fz_context *ctx, const char *path) {
   doc->super.lookup_metadata = djvu_lookup_metadata;
   doc->super.resolve_link_dest = djvu_resolve_link_dest;
   fz_try(ctx) {
-    doc->dctx = ddjvu_context_create("folium");
+    doc->dctx = ddjvu_context_create("rubrium");
     if (!doc->dctx) fz_throw(ctx, FZ_ERROR_LIBRARY, "cannot start the DjVu decoder");
     ddjvu_cache_set_size(doc->dctx, 32 << 20);
     doc->ddoc = ddjvu_document_create_by_filename_utf8(doc->dctx, path, 1);
@@ -295,6 +295,6 @@ fz_document *folium_djvu_open(fz_context *ctx, const char *path) {
   return &doc->super;
 }
 
-void folium_djvu_set_full_resolution(fz_document *doc, int enabled) {
+void rubrium_djvu_set_full_resolution(fz_document *doc, int enabled) {
   if (doc->drop_document == djvu_drop_document) ((djvu_doc *)doc)->full_resolution = enabled;
 }

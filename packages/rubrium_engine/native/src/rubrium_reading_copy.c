@@ -7,7 +7,7 @@
 
 #include "archive.h"
 #include "archive_entry.h"
-#include "folium_engine.h"
+#include "rubrium_engine.h"
 #include "mobi.h"
 #include "mupdf/fitz.h"
 
