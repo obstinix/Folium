@@ -28,7 +28,15 @@ MuPDF does most of the work. DjVuLibre is added to it as another document type. 
 | RTF | HTML | `lib/files/rtf.dart` |
 | PostScript, EPS | PDF | Ghostscript (`rubrium_ps`, a library of its own) |
 
-MuPDF is not modified by hand, with two exceptions that the build makes in copies of its files. Page breaks inside chapters are honoured without leaving empty pages (`html-layout.c`), and SVG drawings sized in percent, as many ebooks use for their cover, keep their shape (`svg-run.c`, `html-parse.c`). The build stops if a new MuPDF release changes those lines.
+MuPDF is not modified by hand, with these exceptions that the build makes in copies of its files:
+
+- Page breaks inside chapters are honoured without leaving empty pages (`html-layout.c`).
+- SVG drawings sized in percent, as many ebooks use for their cover, keep their shape (`svg-run.c`, `html-parse.c`). One that holds only a picture is replaced by the picture.
+- Font sizes in `px`, `pt` and `rem` are shares of the size the reader chose (`css-apply.c`, `html-layout.c`).
+- `!important` outranks a style on the element itself, as in CSS, so the reader's colours, font and spacing hold (`css-apply.c`).
+- Words are split at line ends by the language in `xml:lang` too, never beside an apostrophe, never with fewer than three letters after the hyphen, and not in centred lines (`html-parse.c`, `hyphen.c`).
+
+A font that is not on the device but may be replaced by any serif becomes Literata. The build stops if a new MuPDF release changes the corrected lines.
 
 Each open document lives on its own isolate (`EngineWorker`), so drawing never blocks the interface. The page on screen comes first, then its neighbours, then counting and searching; pages that have scrolled away are skipped.
 

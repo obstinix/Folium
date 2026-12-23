@@ -26,16 +26,38 @@ struct fe_doc {
 };
 
 static char font_dir[1024];
+static volatile int font_dir_changes;
 
 const char *fe_version(void) { return "rubrium-engine 1.0 / MuPDF " FZ_VERSION; }
 
-void fe_set_font_dir(const char *dir) { fz_strlcpy(font_dir, dir ? dir : "", sizeof font_dir); }
+void fe_set_font_dir(const char *dir) {
+  if (!dir) dir = "";
+  if (!strcmp(font_dir, dir)) return;
+  fz_strlcpy(font_dir, dir, sizeof font_dir);
+  font_dir_changes++;
+}
+
+// Books often name a font that is not there, with "serif" as the alternative.
+// They then get the app's own reading font, not MuPDF's, which looks different and
+// takes many times longer to lay out.
+#define SERIF "Literata"
 
 static fz_font *load_font(fz_context *ctx, const char *name, int bold, int italic, int exact) {
   static const char *extensions[] = {"ttf", "otf"};
   char file[1400];
   const char *style = bold ? (italic ? "BoldItalic" : "Bold") : (italic ? "Italic" : "Regular");
   if (exact || !font_dir[0] || strpbrk(name, "/\\:")) return NULL;
+  if (!strcmp(name, "serif")) name = SERIF;
+  // MuPDF asks again for every paragraph. The last names not found are remembered.
+  static _Thread_local char missing[4][64];
+  static _Thread_local unsigned next;
+  static _Thread_local int seen;
+  if (seen != font_dir_changes) {
+    memset(missing, 0, sizeof missing);
+    seen = font_dir_changes;
+  }
+  for (int i = 0; i < 4; i++)
+    if (missing[i][0] && !strcmp(name, missing[i])) return NULL;
   for (int pass = 0; pass < 2; pass++) {
     for (int i = 0; i < 2; i++) {
       fz_snprintf(file, sizeof file, "%s/%s-%s.%s", font_dir, name, pass ? "Regular" : style, extensions[i]);
@@ -49,6 +71,7 @@ static fz_font *load_font(fz_context *ctx, const char *name, int bold, int itali
       return font;
     }
   }
+  if (strlen(name) < sizeof missing[0]) fz_strlcpy(missing[next++ % 4], name, sizeof missing[0]);
   return NULL;
 }
 
@@ -682,6 +705,7 @@ int32_t fe_convert_to_pdf(fe_doc *d, const char *out_path, const char *title, co
     done = 0;
     for (int c = 0; c < chapters; c++) {
       int pages = fz_count_chapter_pages(ctx, d->doc, c);
+      if (progress && progress->cancel) fz_throw(ctx, FZ_ERROR_ABORT, "cancelled");
       for (int p = 0; p < pages; p++) copy_links(d, pdf, c, p, done++);
     }
     outline = fz_load_outline(ctx, d->doc);

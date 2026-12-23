@@ -88,7 +88,7 @@ third_party(CMARKGFM INCLUDES "${T}/cmark-gfm/src")
 file(GLOB MUPDF_SOURCES CONFIGURE_DEPENDS
   "${MUPDF}/source/fitz/*.c" "${MUPDF}/source/pdf/*.c" "${MUPDF}/source/xps/*.c" "${MUPDF}/source/svg/*.c"
   "${MUPDF}/source/html/*.c" "${MUPDF}/source/reflow/*.c" "${MUPDF}/source/cbz/*.c")
-# Three of MuPDF's files are built from corrected copies.
+# Some of MuPDF's files are built from corrected copies.
 include(cmake/correct.cmake)
 
 # MuPDF 1.28.7 reads "page-break-before" but then moves a value that is no
@@ -128,7 +128,60 @@ static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)
 {]])
 correct("eop = layout_block_page_break(ctx, ld, &ld->used[B], style->page_break_before);"
   "eop = page_is_blank(ld, box) ? 0 : layout_block_page_break(ctx, ld, &ld->bounds[T], style->page_break_before);")
+correct("float em = box->s.layout.em = fz_from_css_number(style->font_size, top_em, top_em, top_em);"
+  "float em = box->s.layout.em = font_size_in(top, style->font_size);")
+correct("// Compute new em, padding, border, margin.\n" [[
+#define N_BASE 'b'
+#define N_ROOT 'r'
+
+/* Rubrium: see css-apply.c for these two units. */
+static float font_size_in(fz_html_box *top, fz_css_number size)
+{
+	fz_html_box *root = top;
+	float em = top->s.layout.em;
+	if (size.unit != N_BASE && size.unit != N_ROOT)
+		return fz_from_css_number(size, em, em, em);
+	while (root->up)
+		root = root->up;
+	if (size.unit == N_ROOT && root != top && root->down && root->down->tag && !strcmp(root->down->tag, "html"))
+		root = root->down;
+	return size.value * root->s.layout.em;
+}
+
+// Compute new em, padding, border, margin.
+]])
 use_corrected(MUPDF_SOURCES "${MUPDF}/source/html/html-layout.c")
+
+# MuPDF takes "18px", "12pt" and "1rem" as they stand, so such text would not
+# follow the size the reader chose. It becomes a share of that size: 16 px and
+# 12 pt are what browsers and books call normal.
+correct_file("${MUPDF}/source/html/css-apply.c")
+correct("else if (value->type == CSS_LENGTH) style->font_size = number_from_value(value, 12, N_LENGTH);"
+  "else if (value->type == CSS_LENGTH) style->font_size = share_of_chosen_size(value);")
+correct("void\nfz_apply_css_style(" [[
+#define N_BASE 'b' /* times the size the reader chose */
+#define N_ROOT 'r' /* times the size of the html element */
+
+static fz_css_number
+share_of_chosen_size(fz_css_value *value)
+{
+	fz_css_number size = number_from_value(value, 12, N_LENGTH);
+	size_t n = strlen(value->data);
+	if (size.unit != N_LENGTH)
+		return size;
+	if (n > 3 && !strcmp(value->data + n - 3, "rem"))
+		return make_number(size.value / 16, N_ROOT);
+	if (n > 2 && !strcmp(value->data + n - 2, "px"))
+		return make_number(size.value / 16, N_BASE);
+	return make_number(size.value / 12, N_BASE);
+}
+
+void
+fz_apply_css_style(]])
+# "!important" outranks a style written on the element itself, as CSS has it.
+correct("return important * 1000 + b * 100" "return important * 15000 + b * 100")
+correct("prop->value, INLINE_SPECIFICITY)" "prop->value, INLINE_SPECIFICITY + prop->important * 15000)")
+use_corrected(MUPDF_SOURCES "${MUPDF}/source/html/css-apply.c")
 
 # Many ebooks wrap their cover in an SVG drawing of 100 % by 100 %. MuPDF takes
 # a percentage as a share of US Letter paper, and then stretches the result over
@@ -142,9 +195,8 @@ svg_sized_by_viewbox(fz_xml *root, float *w, float *h)
 	const char *w_att = fz_xml_att(root, "width");
 	const char *h_att = fz_xml_att(root, "height");
 	const char *viewbox_att = fz_xml_att(root, "viewBox");
-	const char *preserve_att = fz_xml_att(root, "preserveAspectRatio");
 	float x, y;
-	if (!viewbox_att || (preserve_att && strstr(preserve_att, "none")))
+	if (!viewbox_att)
 		return 0;
 	if ((w_att && (!strchr(w_att, '%') || fz_atof(w_att) <= 0)) || (h_att && (!strchr(h_att, '%') || fz_atof(h_att) <= 0)))
 		return 0;
@@ -178,28 +230,99 @@ correct("	if (display == DIS_INLINE || display == DIS_INLINE_BLOCK)\n	{\n		root_
 	if (fz_xml_is_tag(node, "svg") && fz_xml_att(node, "viewBox") &&
 		local_style.width.unit == N_PERCENT && local_style.height.unit == N_PERCENT)
 	{
-		const char *preserve = fz_xml_att(node, "preserveAspectRatio");
-		if (!preserve || !strstr(preserve, "none"))
-		{
-			fz_css_style row_style = local_style;
-			row_style.width.unit = N_AUTO;
-			row_style.height.unit = N_AUTO;
-			row_style.text_align = TA_CENTER;
-			local_style.height.unit = N_AUTO;
-			img_block_box = new_box(ctx, g, node, BOX_BLOCK, &row_style);
-			append_box(ctx, find_block_context(ctx, root_box), img_block_box);
-			img_inline_box = new_box(ctx, g, NULL, BOX_INLINE, &local_style);
-			append_box(ctx, find_inline_context(ctx, g, img_block_box), img_inline_box);
-			generate_image(ctx, img_inline_box, img, g);
-			return;
-		}
+		fz_css_style row_style = local_style;
+		row_style.width.unit = N_AUTO;
+		row_style.height.unit = N_AUTO;
+		row_style.text_align = TA_CENTER;
+		local_style.height.unit = N_AUTO;
+		img_block_box = new_box(ctx, g, node, BOX_BLOCK, &row_style);
+		append_box(ctx, find_block_context(ctx, root_box), img_block_box);
+		img_inline_box = new_box(ctx, g, NULL, BOX_INLINE, &local_style);
+		append_box(ctx, find_inline_context(ctx, g, img_block_box), img_inline_box);
+		generate_image(ctx, img_inline_box, img, g);
+		return;
 	}
 
 	if (display == DIS_INLINE || display == DIS_INLINE_BLOCK)
 	{
 		root_box = find_inline_context(ctx, g, root_box);
 		img_inline_box = new_box(ctx, g, node, BOX_INLINE, &local_style);]])
+# Where such a drawing holds nothing but one picture, the picture itself is
+# sharper than a copy of the drawing, and fifty times smaller in a PDF.
+correct("	fz_image *img = load_svg_image(ctx, g->zip, g->base_uri, g->xml, node);\n" "	fz_image *img = load_wrapped_picture(ctx, g, node, style);\n	if (!img)\n		img = load_svg_image(ctx, g->zip, g->base_uri, g->xml, node);\n")
+correct("static void gen2_image_svg(" [[
+static int in_percent(fz_xml *node, const char *name, const fz_css_number *styled)
+{
+	const char *att = fz_xml_att(node, name);
+	return styled->unit == N_PERCENT || (styled->unit == N_AUTO && att && strchr(att, '%'));
+}
+
+static int spans(const char *att, float size)
+{
+	return att && (!strcmp(att, "100%") || (!strchr(att, '%') && fabsf(fz_atof(att) - size) < 1));
+}
+
+/* Rubrium: the only picture of a drawing sized in percent, if it fills the drawing. */
+static fz_image *load_wrapped_picture(fz_context *ctx, struct genstate *g, fz_xml *node, fz_css_style *style)
+{
+	const char *viewbox = fz_xml_att(node, "viewBox"), *src, *x_att, *y_att;
+	fz_xml *item, *picture = NULL;
+	float box[4] = { 0 };
+
+	if (!viewbox || !in_percent(node, "width", &style->width) || !in_percent(node, "height", &style->height))
+		return NULL;
+	for (item = fz_xml_down(node); item; item = fz_xml_next(item))
+	{
+		if (!fz_xml_tag(item) || fz_xml_is_tag(item, "title") || fz_xml_is_tag(item, "desc"))
+			continue;
+		if (picture || !fz_xml_is_tag(item, "image"))
+			return NULL;
+		picture = item;
+	}
+	if (!picture || fz_xml_att(picture, "transform") || fz_xml_att(picture, "style"))
+		return NULL;
+	for (int i = 0; i < 4; i++)
+	{
+		char *end;
+		viewbox += strspn(viewbox, " ,\t\r\n");
+		box[i] = fz_strtof(viewbox, &end);
+		viewbox = end;
+	}
+	x_att = fz_xml_att(picture, "x");
+	y_att = fz_xml_att(picture, "y");
+	if ((x_att ? fz_atof(x_att) : 0) != box[0] || (y_att ? fz_atof(y_att) : 0) != box[1])
+		return NULL;
+	if (!spans(fz_xml_att(picture, "width"), box[2]) || !spans(fz_xml_att(picture, "height"), box[3]))
+		return NULL;
+	src = fz_xml_att_alt(picture, "xlink:href", "href");
+	return src ? load_html_image(ctx, g->zip, g->base_uri, src) : NULL;
+}
+
+static void gen2_image_svg(]])
+
+# EPUB files in XHTML name their language with "xml:lang", which decides how words
+# are split at the end of a line.
+correct("	lang_att = fz_xml_att(node, \"lang\");\n" "	lang_att = fz_xml_att(node, \"lang\");\n	if (!lang_att)\n		lang_att = fz_xml_att(node, \"xml:lang\");\n")
+# Lines that are centred or set to the right have no holes to fill.
+correct("box->style->hyphens == HYP_AUTO && lang" "box->style->hyphens == HYP_AUTO && box->style->text_align != TA_CENTER && box->style->text_align != TA_RIGHT && lang")
 use_corrected(MUPDF_SOURCES "${MUPDF}/source/html/html-parse.c")
+
+# A split word leaves at least three letters for the next line, not two, and is
+# never split beside an apostrophe, as in "o'clock" or "didn't".
+correct_file("${MUPDF}/source/fitz/hyphen.c")
+correct("(i > 2) && (i < n - 2)" "(i > 2) && (i < n - 3) && !beside_apostrophe(orig, i)")
+correct("void\nfz_hyphenate_word(" [[
+static int beside_apostrophe(const int *word, int i)
+{
+	for (int k = i - 1; k <= i + 1; k++)
+		if (word[k] == '\'' || word[k] == 0x2019)
+			return 1;
+	return 0;
+}
+
+void
+fz_hyphenate_word(]])
+use_corrected(MUPDF_SOURCES "${MUPDF}/source/fitz/hyphen.c")
 
 add_library(mupdf OBJECT ${MUPDF_SOURCES})
 target_include_directories(mupdf PRIVATE ${MUPDF_INCLUDES} "${MUPDF}/source/html" "${MUPDF}/source/svg")

@@ -112,11 +112,12 @@ void main() {
       ('smaller than the page', 'width="50%" height="50%"', (360.0, 640.0), 'half'),
       ('without a size', '', (360.0, 640.0), ''),
       ('with a size in pixels', 'width="120" height="180"', (360.0, 640.0), ''),
+      ('told to stretch', 'width="100%" height="100%" preserveAspectRatio="none"', (360.0, 640.0), 'width'),
     ]) {
       test(name, () {
         final file = File('${temp.path}/drawing.xhtml')
           ..writeAsStringSync(
-            '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title></head><body><div><svg xmlns="http://www.w3.org/2000/svg" $size viewBox="0 0 200 300" preserveAspectRatio="xMidYMid meet">'
+            '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title></head><body><div><svg xmlns="http://www.w3.org/2000/svg" $size viewBox="0 0 200 300"${size.contains('preserve') ? '' : ' preserveAspectRatio="xMidYMid meet"'}>'
             '<rect width="200" height="300" fill="#dd0000"/><circle cx="100" cy="150" r="80" fill="#0000dd"/></svg></div></body></html>',
           );
         final doc = EngineDocument.open(file.path, 'html')
@@ -442,6 +443,113 @@ void main() {
       for (var i = 0; i < 6; i++) Isolate.run(() => layOutRepeatedly(books[i % 2].$1, books[i % 2].$2, 6)),
     ]);
     expect(found, [for (var i = 0; i < 6; i++) expected[i % 2]]);
+  });
+
+  test('a cover wrapped in a drawing goes into a PDF as the picture it is', () {
+    // Eight by twelve dots of dark grey.
+    const picture =
+        'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAFA3PEY8MlBGQUZaVVBfeMiCeG5uePWvuZHI////////////////////////////////////////////////////wAALCAAMAAgBAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJh//9k=';
+    String convert(String drawing) {
+      final file = File('${temp.path}/cover.xhtml')
+        ..writeAsStringSync(
+          '<html xmlns="http://www.w3.org/1999/xhtml"><body><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="100%" viewBox="0 0 800 1200">$drawing</svg></body></html>',
+        );
+      final doc = EngineDocument.open(file.path, 'xhtml')
+        ..layout(const PageLayout(width: 300, height: 600, fontSize: 16, css: '@page{margin:0}body{margin:0}'));
+      final page = doc.render(0, 0, scale: 1, x: 0, y: 0, width: 300, height: 600);
+      int grey(int x, int y) => page.rgba[(y * 300 + x) * 4];
+      expect([grey(5, 5), grey(294, 444)], everyElement(lessThan(80)), reason: 'it fills the width');
+      expect(grey(150, 456), greaterThan(240), reason: 'it keeps its shape');
+      doc
+        ..convertToPdf('${temp.path}/cover.pdf')
+        ..close();
+      return latin1.decode(File('${temp.path}/cover.pdf').readAsBytesSync());
+    }
+
+    expect(convert('<image width="800" height="1200" xlink:href="$picture"/>'), contains('/DCTDecode'));
+    expect(convert('<rect width="800" height="1200" fill="#282828"/><image width="400" height="600" xlink:href="$picture"/>'), isNot(contains('/DCTDecode')));
+  });
+
+  test('a book asking for a font that is not there gets the reading font', () {
+    setEngineFontDirectory('../../assets/fonts');
+    addTearDown(() => setEngineFontDirectory(''));
+    List<double> boxes(String family) {
+      final file = File('${temp.path}/font.xhtml')
+        ..writeAsStringSync(
+          '<html xmlns="http://www.w3.org/1999/xhtml"><body><p style="font-family:$family">Waltz, bad nymph, for quick jigs vex</p></body></html>',
+        );
+      final doc = open(file.path, 'xhtml');
+      final boxes = doc.text(0, 0).boxes.toList();
+      doc.close();
+      return boxes;
+    }
+
+    expect(boxes('Minion, serif'), boxes('Literata'));
+    expect(boxes('Vollkorn, serif'), isNot(boxes('Literata')));
+  });
+
+  test('text in fixed sizes follows the chosen size', () {
+    double width(String style, double size, {String html = '100%'}) {
+      final file = File('${temp.path}/size.xhtml')
+        ..writeAsStringSync(
+          '<html xmlns="http://www.w3.org/1999/xhtml" style="font-size:$html"><body><div style="font-size:$style"><p>Measure</p></div></body></html>',
+        );
+      final doc = EngineDocument.open(file.path, 'xhtml')..layout(PageLayout(width: 800, height: 600, fontSize: size, css: '@page{margin:0}'));
+      final text = doc.text(0, 0);
+      doc.close();
+      return text.boxes[4 * 6 + 2] - text.boxes[0];
+    }
+
+    for (final size in [12.0, 30.0]) {
+      final normal = width('1em', size);
+      for (final style in ['16px', '12pt', '1rem', '1pc']) {
+        expect(width(style, size), closeTo(normal, 0.5), reason: '$style at $size');
+      }
+      expect(width('24px', size), closeTo(normal * 1.5, 0.5));
+      expect(width('1.6rem', size, html: '62.5%'), closeTo(normal, 0.5));
+    }
+  });
+
+  test('what the reader chose outranks a style on the element itself', () {
+    bool dark(String declaration) {
+      final file = File('${temp.path}/rank.xhtml')
+        ..writeAsStringSync('<html xmlns="http://www.w3.org/1999/xhtml"><body><p style="color:#000">Measure</p></body></html>');
+      final doc = EngineDocument.open(file.path, 'xhtml')
+        ..layout(PageLayout(width: 200, height: 60, fontSize: 30, css: '@page{margin:0}html,body{background-color:#fff}p{$declaration}'));
+      final page = doc.render(0, 0, scale: 1, x: 0, y: 0, width: 200, height: 60).rgba;
+      doc.close();
+      return page.any((v) => v < 60);
+    }
+
+    expect(dark('color:#ddd !important'), isFalse);
+    expect(dark('color:#ddd'), isTrue);
+  });
+
+  test('words are split at the end of a line, but not beside an apostrophe', () {
+    String lineEnds(String language, {String align = 'justify'}) {
+      final file = File('${temp.path}/split.xhtml')
+        ..writeAsStringSync(
+          '<html xmlns="http://www.w3.org/1999/xhtml" $language><body><p style="text-align:$align">${'At eight o\u2019clock the sweetheart\u2019s benefactor couldn\u2019t remember everything about yesterday\'s conversation. ' * 6}</p></body></html>',
+        );
+      final doc = EngineDocument.open(file.path, 'xhtml');
+      final found = StringBuffer();
+      for (var width = 150.0; width < 300; width += 7) {
+        doc.layout(PageLayout(width: width, height: 2000, fontSize: 16, css: '@page{margin:0}p{hyphens:auto}'));
+        final text = String.fromCharCodes(doc.text(0, 0).codepoints);
+        for (var at = text.indexOf('\u00AD'); at >= 0; at = text.indexOf('\u00AD', at + 1)) {
+          found.write('${text.substring(at - 2, at)}-${text.substring(at + 1, at + 4)} ');
+        }
+      }
+      doc.close();
+      return found.toString();
+    }
+
+    final split = lineEnds('xml:lang="en"');
+    expect(split, isNotEmpty);
+    expect(split, isNot(matches(RegExp("['\u2019]-|-.?['\u2019]"))));
+    expect(lineEnds('lang="en"'), split);
+    expect(lineEnds(''), isEmpty);
+    expect(lineEnds('lang="en"', align: 'center'), isEmpty);
   });
 
   test('links keep their place, and a broken one does not cost the others', () {
