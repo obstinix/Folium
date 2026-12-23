@@ -33,13 +33,13 @@ Metadata can be corrected by hand for every format.
 
 **RTF.** Read by Rubrium's own converter: styles, colours, tables, lists as text, PNG and JPEG pictures, page breaks and Unicode. WMF and EMF pictures, headers, footers and footnotes are left out.
 
-**DjVu.** Bilevel, colour and layered pages and the text layer. In converted PDFs the pictures are exact copies of the pages, so colour scans become large, and searchable text outside the Latin alphabet can be lost.
+**DjVu.** Bilevel, colour and layered pages and the text layer. In converted PDFs the pictures are exact copies of the pages, so colour scans become large, and searchable text outside the Latin alphabet can be lost. Documents spread over several files cannot be added, only those in one file.
 
 **XPS, OXPS.** Tested with a file written by Windows and the same content in the standardised namespace. JPEG XR pictures are not drawn.
 
-**PostScript, EPS.** Run through Ghostscript once, at import, into a PDF. Programs have no access to files or other programs and are stopped after five minutes.
+**PostScript, EPS.** Run through Ghostscript once, at import, into a PDF. Programs have no access to files or other programs, may use 512 MB of memory, and are stopped after five minutes.
 
-**CBZ, CBR.** Pages in natural order (2 before 10). CBR is tested with RAR4 (compressed) and RAR5 (stored); compressed RAR5 relies on libarchive's own tests. Archives with a password are refused.
+**CBZ, CBR.** Pages in natural order (2 before 10). CBR is tested with RAR4 (compressed) and RAR5 (stored); compressed RAR5 relies on libarchive's own tests. Archives with a password are refused, and so are CBR files that unpack to more than 2 GB or 20,000 pages.
 
 ## Converting to PDF
 
