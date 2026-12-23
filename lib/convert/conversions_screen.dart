@@ -84,6 +84,8 @@ class _ConversionRow extends ConsumerWidget {
       ConversionStatus.running =>
         active == null || active.total == 0
             ? '$format, preparing'
+            : active.done == active.total
+            ? 'Saving the PDF'
             : 'Page ${NumberFormat.decimalPattern().format(active.done)} of ${NumberFormat.decimalPattern().format(active.total)}',
       ConversionStatus.done => [
         'From $format',

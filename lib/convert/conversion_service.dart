@@ -53,7 +53,10 @@ class ConversionOptions {
       width: paper.width,
       height: paper.height,
       fontSize: print.points,
-      css: '@page{margin:${margin}px} body{font-family:"Literata",serif;line-height:1.45;margin:0} html,body{color:#000;background-color:#fff}',
+      css:
+          '@page{margin:${margin}px} body{font-family:"Literata",serif;line-height:1.45;margin:0} html,body{color:#000;background-color:#fff} '
+          // As in the reader: an empty line between two paragraphs is space enough.
+          'p+br+p{margin-top:0 !important}',
     );
   }
 
