@@ -6,7 +6,7 @@ For whoever continues this work. State of 23 December 2026, version 1.0.0+1, not
 
 - **Android:** complete. All thirteen formats are imported, read and converted by an automatic test on emulators with Android 7, 15 (tablet), 16 and 17, the last one with 16 KB memory pages. The main screens were checked by hand there. It has not been used on a physical phone.
 - **iOS:** builds without signing, and the same automatic test passes on an iPhone simulator. Nobody has used it by hand, on a simulator or a device. See [ios.md](ios.md).
-- **Tests:** 91 for the app, 39 for the engine, one device test covering every format.
+- **Tests:** 97 for the app, 50 for the engine, a [fuzz target](../packages/rubrium_engine/native/fuzz/README.md) for the native code, one device test covering every format.
 
 ## Checklist
 
@@ -44,11 +44,12 @@ For whoever continues this work. State of 23 December 2026, version 1.0.0+1, not
 ## Things worth knowing
 
 - Positions in Kindle, comic, RTF and PostScript books refer to the reading copy, not to the original. A change in how copies are made moves the marks in books already in a library.
+- Every MuPDF context comes from `rubrium_new_context`. It sets the lock that MuPDF's text shaper needs as soon as two books are open on different threads, and the limit on memory.
 - `fz_try` in the engine uses `setjmp`. A local variable changed inside and read afterwards needs `fz_var`, or the value can be lost in release builds.
 - `flutter test` rewrites `GeneratedPluginRegistrant.java` with the test plugins. A release build running at the same moment then fails; run it alone.
 - Functions passed to an isolate must be top-level, or they drag the whole screen along with them.
 - Widget tests that touch the database run inside `tester.runAsync`; under the fake clock they hang.
-- When MuPDF is updated, the build stops if the lines corrected in `html-layout.c`, `svg-run.c` or `html-parse.c` have changed. Check the corrections again, then raise `_layoutRevision`.
+- When MuPDF or DjVuLibre is updated, the build stops if the lines corrected in one of their files have changed. Check the corrections again, and for MuPDF raise `_layoutRevision`. Most of those for DjVuLibre are upstream fixes from after 3.5.30 and can go once a release has them.
 - Several plugins still apply the old Kotlin Gradle plugin, and `flutter_tts` has no Swift Package Manager support. Both only cause warnings with Flutter 3.50.
 
 ## Next steps

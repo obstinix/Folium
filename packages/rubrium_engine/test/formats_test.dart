@@ -263,6 +263,34 @@ void main() {
       }
     });
 
+    List<int> chunk(String id, List<int> data) => [...ascii.encode(id), for (var i = 24; i >= 0; i -= 8) data.length >> i & 255, ...data, if (data.length.isOdd) 0];
+    List<int> djvu(List<List<int>> chunks) => [...ascii.encode('AT&T'), ...chunk('FORM', [...ascii.encode('DJVU'), ...chunk('INFO', [0, 100, 0, 100, 24, 0, 44, 1, 22, 1]), for (final c in chunks) ...c])];
+    for (final (name, chunks) in [
+      ('claims a huge background', [chunk('BG44', [0, 100, 1, 2, 255, 255, 255, 255, 10, 0, 0, 0, 0])]),
+      ('includes a part whose name never ends', [chunk('INCL', ascii.encode('%0!'))]),
+      ('includes a part from another folder', [chunk('INCL', ascii.encode('../../secret'))]),
+      ('includes a part with a strange path', [chunk('INCL', ascii.encode('/../'))]),
+      ('includes itself', [chunk('INCL', ascii.encode('itself.djvu'))]),
+      ('holds text without end', [chunk('TXTa', [0, 0, 1, 65, 1, 1, ...List.filled(60, 255)])]),
+    ]) {
+      test('a DjVu file that $name ends in a result', () {
+        final file = write('itself.djvu', djvu(chunks));
+        final clock = Stopwatch()..start();
+        try {
+          final doc = EngineDocument.open(file.path, 'djvu');
+          try {
+            doc.text(0, 0);
+            doc.render(0, 0, scale: 1, x: 0, y: 0, width: 24, height: 24);
+          } finally {
+            doc.close();
+          }
+        } on EngineException {
+          // Refusing it is fine.
+        }
+        expect(clock.elapsed, lessThan(const Duration(seconds: 5)));
+      });
+    }
+
     test('PostScript cannot take all the memory', () {
       final ps = write('greedy.ps', ascii.encode('%!\n/keep 100000 array def 0 1 99999 { keep exch 65000 string put } for showpage\n'));
       final clock = Stopwatch()..start();

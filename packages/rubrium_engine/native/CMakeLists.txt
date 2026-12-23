@@ -88,30 +88,13 @@ third_party(CMARKGFM INCLUDES "${T}/cmark-gfm/src")
 file(GLOB MUPDF_SOURCES CONFIGURE_DEPENDS
   "${MUPDF}/source/fitz/*.c" "${MUPDF}/source/pdf/*.c" "${MUPDF}/source/xps/*.c" "${MUPDF}/source/svg/*.c"
   "${MUPDF}/source/html/*.c" "${MUPDF}/source/reflow/*.c" "${MUPDF}/source/cbz/*.c")
-# Three of MuPDF's files are built from corrected copies. The build stops if an
-# update of MuPDF changes the lines in question.
-macro(correct_file file)
-  file(READ "${MUPDF}/source/${file}" corrected_source)
-endmacro()
-function(correct wrong right)
-  string(FIND "${corrected_source}" "${wrong}" at)
-  if(at EQUAL -1)
-    message(FATAL_ERROR "A correction no longer applies to MuPDF's source: ${wrong}")
-  endif()
-  string(REPLACE "${wrong}" "${right}" corrected_source "${corrected_source}")
-  set(corrected_source "${corrected_source}" PARENT_SCOPE)
-endfunction()
-macro(use_corrected file)
-  get_filename_component(corrected_name "${file}" NAME)
-  file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/${corrected_name}" CONTENT "${corrected_source}")
-  list(REMOVE_ITEM MUPDF_SOURCES "${MUPDF}/source/${file}")
-  list(APPEND MUPDF_SOURCES "${CMAKE_BINARY_DIR}/${corrected_name}")
-endmacro()
+# Three of MuPDF's files are built from corrected copies.
+include(cmake/correct.cmake)
 
 # MuPDF 1.28.7 reads "page-break-before" but then moves a value that is no
 # longer used, so breaks inside a chapter are lost. A page that is still empty
 # is not left behind.
-correct_file(html/html-layout.c)
+correct_file("${MUPDF}/source/html/html-layout.c")
 correct("static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)\n{" [[
 /* Rubrium: does the box show words or pictures below `top`? */
 static int box_has_ink(fz_html_box *box, float top)
@@ -145,12 +128,12 @@ static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)
 {]])
 correct("eop = layout_block_page_break(ctx, ld, &ld->used[B], style->page_break_before);"
   "eop = page_is_blank(ld, box) ? 0 : layout_block_page_break(ctx, ld, &ld->bounds[T], style->page_break_before);")
-use_corrected(html/html-layout.c)
+use_corrected(MUPDF_SOURCES "${MUPDF}/source/html/html-layout.c")
 
 # Many ebooks wrap their cover in an SVG drawing of 100 % by 100 %. MuPDF takes
 # a percentage as a share of US Letter paper, and then stretches the result over
 # the page. Such a drawing has the shape of its viewBox, and keeps it.
-correct_file(svg/svg-run.c)
+correct_file("${MUPDF}/source/svg/svg-run.c")
 correct("void\nsvg_parse_document_bounds(fz_context *ctx, svg_document *doc, fz_xml *root)\n{" [[
 /* Rubrium: the size of the viewBox, if nothing else gives the drawing a size. */
 static int
@@ -186,9 +169,9 @@ correct("	state.fontsize = DEF_FONTSIZE;\n\n	state.opacity = 1;" [[
 	state.fontsize = DEF_FONTSIZE;
 
 	state.opacity = 1;]])
-use_corrected(svg/svg-run.c)
+use_corrected(MUPDF_SOURCES "${MUPDF}/source/svg/svg-run.c")
 
-correct_file(html/html-parse.c)
+correct_file("${MUPDF}/source/html/html-parse.c")
 correct("	if (display == DIS_INLINE || display == DIS_INLINE_BLOCK)\n	{\n		root_box = find_inline_context(ctx, g, root_box);\n		img_inline_box = new_box(ctx, g, node, BOX_INLINE, &local_style);" [[
 	/* Rubrium: a drawing sized in percent both ways gets the width, the height
 	 * that belongs to it, and the middle of the page. */
@@ -216,7 +199,7 @@ correct("	if (display == DIS_INLINE || display == DIS_INLINE_BLOCK)\n	{\n		root_
 	{
 		root_box = find_inline_context(ctx, g, root_box);
 		img_inline_box = new_box(ctx, g, node, BOX_INLINE, &local_style);]])
-use_corrected(html/html-parse.c)
+use_corrected(MUPDF_SOURCES "${MUPDF}/source/html/html-parse.c")
 
 add_library(mupdf OBJECT ${MUPDF_SOURCES})
 target_include_directories(mupdf PRIVATE ${MUPDF_INCLUDES} "${MUPDF}/source/html" "${MUPDF}/source/svg")
@@ -247,6 +230,7 @@ set_source_files_properties("${CMAKE_BINARY_DIR}/blobs.S" PROPERTIES GENERATED O
 
 # --- DjVuLibre -----------------------------------------------------------------
 file(GLOB DJVU_SOURCES "${DJVU}/libdjvu/*.cpp")
+include(cmake/djvulibre_corrections.cmake)
 configure_file(src/djvu_config.h "${CMAKE_BINARY_DIR}/djvu/config.h" COPYONLY)
 add_library(djvu OBJECT ${DJVU_SOURCES})
 target_include_directories(djvu PRIVATE "${CMAKE_BINARY_DIR}/djvu" "${DJVU}" "${DJVU}/libdjvu" "${MUPDF}/scripts/libjpeg" "${T}/libjpeg")

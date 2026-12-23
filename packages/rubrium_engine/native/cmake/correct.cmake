@@ -1,0 +1,23 @@
+# Corrects single files of a downloaded library: the build uses a corrected copy
+# and stops if an update of the library has changed the lines in question.
+#
+#   correct_file("${LIBRARY}/file.c")
+#   correct("wrong lines" "right lines")
+#   use_corrected(LIBRARY_SOURCES "${LIBRARY}/file.c")
+macro(correct_file file)
+  file(READ "${file}" corrected_source)
+endmacro()
+function(correct wrong right)
+  string(FIND "${corrected_source}" "${wrong}" at)
+  if(at EQUAL -1)
+    message(FATAL_ERROR "A correction no longer applies: ${wrong}")
+  endif()
+  string(REPLACE "${wrong}" "${right}" corrected_source "${corrected_source}")
+  set(corrected_source "${corrected_source}" PARENT_SCOPE)
+endfunction()
+macro(use_corrected sources file)
+  get_filename_component(corrected_name "${file}" NAME)
+  file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/${corrected_name}" CONTENT "${corrected_source}")
+  list(REMOVE_ITEM ${sources} "${file}")
+  list(APPEND ${sources} "${CMAKE_BINARY_DIR}/${corrected_name}")
+endmacro()

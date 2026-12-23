@@ -301,6 +301,9 @@ fz_document *rubrium_djvu_open(fz_context *ctx, const char *path) {
     if (!doc->ddoc) fz_throw(ctx, FZ_ERROR_FORMAT, "not a DjVu document");
     while (!ddjvu_document_decoding_done(doc->ddoc)) pump(doc->dctx, 1);
     if (ddjvu_document_decoding_error(doc->ddoc)) fz_throw(ctx, FZ_ERROR_FORMAT, "not a readable DjVu document");
+    // Only an index: the pages are in other files, which are not here.
+    ddjvu_document_type_t type = ddjvu_document_get_type(doc->ddoc);
+    if (type == DDJVU_DOCTYPE_INDIRECT || type == DDJVU_DOCTYPE_OLD_INDEXED) fz_throw(ctx, FZ_ERROR_UNSUPPORTED, "a DjVu document in several files");
     doc->page_count = ddjvu_document_get_pagenum(doc->ddoc);
   }
   fz_catch(ctx) {

@@ -14,7 +14,7 @@ Rubrium's own code is under the **GNU Affero General Public License, version 3**
 
 MuPDF and Ghostscript bring their own copies of FreeType (FTL or GPL-2), HarfBuzz (MIT), libjpeg (IJG), Little CMS (MIT), zlib (zlib), jbig2dec (AGPL-3.0), OpenJPEG (BSD), Brotli (MIT), gumbo (Apache-2.0) and cmark-gfm (BSD and MIT). Their notices are in `assets/licences`.
 
-**Changes.** The build corrects three MuPDF files, `source/html/html-layout.c`, `source/html/html-parse.c` and `source/svg/svg-run.c`; the changes are written out in `packages/rubrium_engine/native/CMakeLists.txt`. The other libraries are unchanged, but built with parts switched off: libmobi without decryption, Ghostscript with PostScript input and PDF output only and without `%pipe%`.
+**Changes.** The build corrects three MuPDF files, `source/html/html-layout.c`, `source/html/html-parse.c` and `source/svg/svg-run.c`; the changes are written out in `packages/rubrium_engine/native/CMakeLists.txt`. The other libraries are unchanged, but built with parts switched off: libmobi without decryption, Ghostscript with PostScript input and PDF output only and without `%pipe%`. It also corrects nine files of DjVuLibre: `DjVuText.cpp`, `MMRDecoder.cpp`, `DjVuDocument.cpp`, `DjVuFile.cpp`, `IW44Image.cpp`, `JPEGDecoder.cpp`, `JB2Image.cpp`, `DjVuMessageLite.cpp` and `GURL.cpp`. These changes are in [`djvulibre_corrections.cmake`](../packages/rubrium_engine/native/cmake/djvulibre_corrections.cmake): security fixes that the project has made but not released yet, and limits on the size of pictures.
 
 ## Fonts and character maps
 
