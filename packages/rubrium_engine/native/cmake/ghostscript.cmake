@@ -108,7 +108,7 @@ add_library(rubrium_ps SHARED src/rubrium_ps.c "${CMAKE_BINARY_DIR}/gs_resources
   $<TARGET_OBJECTS:gs_png> $<TARGET_OBJECTS:gs_zlib>)
 target_include_directories(rubrium_ps PRIVATE "${GEN}" "${GS}/psi" "${GS}/base")
 set_target_properties(rubrium_ps PROPERTIES PREFIX "lib" LINKER_LANGUAGE C)
-if(ANDROID)
+if(ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_link_libraries(rubrium_ps PRIVATE m dl)
   file(WRITE "${CMAKE_BINARY_DIR}/rubrium_ps.map" "{ global: fp_*; local: *; };\n")
   target_link_options(rubrium_ps PRIVATE -Wl,--gc-sections -Wl,-z,max-page-size=16384 "-Wl,--version-script=${CMAKE_BINARY_DIR}/rubrium_ps.map")
