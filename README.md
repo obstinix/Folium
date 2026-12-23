@@ -65,7 +65,7 @@ flutter build apk --release --split-per-abi                      # for others; n
 flutter build ipa                                                # needs your own Apple signing
 ```
 
-Signing, versions and store requirements are covered in [docs/android-release.md](docs/android-release.md).
+Signing and versions are covered in [docs/android-release.md](docs/android-release.md), the rules of Google Play in [docs/google-play-readiness.md](docs/google-play-readiness.md).
 
 ## Test it
 
