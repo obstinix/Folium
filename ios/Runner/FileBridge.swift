@@ -8,14 +8,14 @@ final class FileBridge: NSObject, UIDocumentPickerDelegate {
 
   private enum Request { case pick, save, folder }
 
-  private let queue = DispatchQueue(label: "folium.files", qos: .userInitiated)
+  private let queue = DispatchQueue(label: "rubrium.files", qos: .userInitiated)
   private var channel: FlutterMethodChannel?
   private var pending: (request: Request, result: FlutterResult)?
   private var launchURLs: [URL] = []
   private var ready = false
 
   func attach(to messenger: FlutterBinaryMessenger) {
-    let channel = FlutterMethodChannel(name: "folium/files", binaryMessenger: messenger)
+    let channel = FlutterMethodChannel(name: "rubrium/files", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in self?.handle(call, result) }
     self.channel = channel
   }

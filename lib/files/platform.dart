@@ -24,7 +24,7 @@ class PlatformFiles {
     });
   }
 
-  static const _channel = MethodChannel('folium/files');
+  static const _channel = MethodChannel('rubrium/files');
   final _opened = StreamController<List<PickedFile>>.broadcast();
 
   /// Files sent to Rubrium by other apps while it is running.

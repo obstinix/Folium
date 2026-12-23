@@ -67,7 +67,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.obstinix.folium.mobi</string>
+				<string>io.github.obstinix.rubrium.mobi</string>
 			</array>
 		</dict>
 		<dict>
@@ -79,7 +79,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.obstinix.folium.azw</string>
+				<string>io.github.obstinix.rubrium.azw</string>
 			</array>
 		</dict>
 		<dict>
@@ -91,7 +91,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.obstinix.folium.djvu</string>
+				<string>io.github.obstinix.rubrium.djvu</string>
 			</array>
 		</dict>
 		<dict>
@@ -103,7 +103,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.obstinix.folium.fb2</string>
+				<string>io.github.obstinix.rubrium.fb2</string>
 			</array>
 		</dict>
 		<dict>
@@ -115,7 +115,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.obstinix.folium.cbz</string>
+				<string>io.github.obstinix.rubrium.cbz</string>
 			</array>
 		</dict>
 		<dict>
@@ -127,7 +127,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.obstinix.folium.cbr</string>
+				<string>io.github.obstinix.rubrium.cbr</string>
 			</array>
 		</dict>
 		<dict>
@@ -139,7 +139,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.obstinix.folium.xps</string>
+				<string>io.github.obstinix.rubrium.xps</string>
 			</array>
 		</dict>
 	</array>
@@ -147,7 +147,7 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.obstinix.folium.mobi</string>
+			<string>io.github.obstinix.rubrium.mobi</string>
 			<key>UTTypeDescription</key>
 			<string>Mobipocket book</string>
 			<key>UTTypeConformsTo</key>
@@ -168,7 +168,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.obstinix.folium.azw</string>
+			<string>io.github.obstinix.rubrium.azw</string>
 			<key>UTTypeDescription</key>
 			<string>Kindle book</string>
 			<key>UTTypeConformsTo</key>
@@ -189,7 +189,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.obstinix.folium.djvu</string>
+			<string>io.github.obstinix.rubrium.djvu</string>
 			<key>UTTypeDescription</key>
 			<string>DjVu document</string>
 			<key>UTTypeConformsTo</key>
@@ -210,7 +210,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.obstinix.folium.fb2</string>
+			<string>io.github.obstinix.rubrium.fb2</string>
 			<key>UTTypeDescription</key>
 			<string>FictionBook</string>
 			<key>UTTypeConformsTo</key>
@@ -230,7 +230,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.obstinix.folium.cbz</string>
+			<string>io.github.obstinix.rubrium.cbz</string>
 			<key>UTTypeDescription</key>
 			<string>Comic book archive</string>
 			<key>UTTypeConformsTo</key>
@@ -250,7 +250,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.obstinix.folium.cbr</string>
+			<string>io.github.obstinix.rubrium.cbr</string>
 			<key>UTTypeDescription</key>
 			<string>Comic book RAR archive</string>
 			<key>UTTypeConformsTo</key>
@@ -270,7 +270,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.obstinix.folium.xps</string>
+			<string>io.github.obstinix.rubrium.xps</string>
 			<key>UTTypeDescription</key>
 			<string>XPS document</string>
 			<key>UTTypeConformsTo</key>

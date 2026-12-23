@@ -1,4 +1,4 @@
-package io.github.obstinix.folium
+package io.github.obstinix.rubrium
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -20,7 +20,7 @@ import java.util.concurrent.Executors
  * Framework, so the app declares no storage permission at all.
  */
 class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : MethodChannel.MethodCallHandler {
-    private val channel = MethodChannel(messenger, "folium/files").also { it.setMethodCallHandler(this) }
+    private val channel = MethodChannel(messenger, "rubrium/files").also { it.setMethodCallHandler(this) }
     private val worker = Executors.newSingleThreadExecutor()
     private var pending: MethodChannel.Result? = null
     private var pendingSource: File? = null

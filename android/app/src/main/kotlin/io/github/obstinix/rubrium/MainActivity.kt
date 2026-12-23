@@ -1,4 +1,4 @@
-package io.github.obstinix.folium
+package io.github.obstinix.rubrium
 
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
