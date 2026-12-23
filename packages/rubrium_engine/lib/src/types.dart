@@ -105,7 +105,7 @@ class PageLink {
 
 /// Characters of one page with their boxes, in reading order.
 class PageText {
-  PageText(this.codepoints, this.flags, this.boxes);
+  PageText(this.codepoints, this.flags, this.boxes, {this.marksSplits = false});
 
   static const lineEnd = 1;
   static const blockEnd = 2;
@@ -116,6 +116,10 @@ class PageText {
 
   /// Four values per character: left, top, right, bottom.
   final Float32List boxes;
+
+  /// Whether words split by the layout have a soft hyphen, as in reflowable
+  /// books. A plain hyphen at the end of a line then belongs to the word.
+  final bool marksSplits;
 
   int get length => codepoints.length;
   bool endsLine(int i) => flags[i] & lineEnd != 0;
@@ -136,7 +140,7 @@ class PageText {
       final last = i + 1 >= end;
       if (endsLine(i) && !last) {
         if (c == 0xAD || (c == 0x2D && !endsBlock(i) && i > start && _isLetter(codepoints[i - 1]))) {
-          if (c == 0x2D && !_isLower(codepoints[i + 1])) out.writeCharCode(c);
+          if (c == 0x2D && (marksSplits || !_isLower(codepoints[i + 1]))) out.writeCharCode(c);
           continue;
         }
         if (c != 0) out.writeCharCode(c);

@@ -79,7 +79,7 @@ class EngineDocument {
           boxes[i * 4 + k] = floats[i * 6 + 2 + k];
         }
       }
-      return PageText(codepoints, flags, boxes);
+      return PageText(codepoints, flags, boxes, marksSplits: isReflowable);
     } finally {
       feFree(out.value.cast());
     }

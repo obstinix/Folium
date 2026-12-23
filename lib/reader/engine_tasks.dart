@@ -167,7 +167,8 @@ EngineTask<List<SearchHit>> searchPages(int chapter, int from, int to, String qu
         gap = false;
       } else if (c == 0x2D || (c >= 0x2010 && c <= 0x2011)) {
         // Drop the hyphen of a word split across lines, keep "Croquet-Ground".
-        if (ends && !chars.endsBlock(i) && i + 1 < chars.length && lowerCase(chars.codepoints[i + 1]) == chars.codepoints[i + 1]) continue;
+        if (ends && !chars.marksSplits && !chars.endsBlock(i) && i + 1 < chars.length && lowerCase(chars.codepoints[i + 1]) == chars.codepoints[i + 1])
+          continue;
         add(0x2D, 0x2D, page);
         gap = false;
         continue;

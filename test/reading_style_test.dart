@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rubrium/reader/engine_tasks.dart';
 import 'package:rubrium/reader/reading_style.dart';
 import 'package:rubrium_engine/rubrium_engine.dart';
 
@@ -54,6 +55,23 @@ void main() {
     expect(split('<p>$words</p>', const ReadingStyle()), greaterThan(0));
     expect(split('<p>$words</p>', const ReadingStyle().copyWith(justify: false)), 0);
     expect(split('<ul><li>$words</li></ul>', const ReadingStyle()), 0);
+  });
+
+  test('a hyphen at the end of a line stays part of its word', () {
+    final body = '<p>${'A well-read man remembers extraordinary conversations. ' * 10}</p>';
+    read(body, const ReadingStyle(), (doc) {
+      final text = doc.text(0, 0);
+      final ends = [
+        for (var i = 0; i < text.length; i++)
+          if (text.endsLine(i)) text.codepoints[i],
+      ];
+      expect(ends, containsAll([0x2D, 0xAD]), reason: 'the example needs both kinds');
+      final copied = text.substring(0, text.length);
+      expect('well-read man'.allMatches(copied), hasLength(10));
+      expect('extraordinary conversations'.allMatches(copied), hasLength(10));
+      expect(searchPages(0, 0, 1, 'well-read', sectionIsPage: false)(doc), hasLength(10));
+      expect(searchPages(0, 0, 1, 'extraordinary conversations', sectionIsPage: false)(doc), hasLength(10));
+    });
   });
 
   test('a link keeps its colour in italics', () {
