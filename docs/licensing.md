@@ -38,7 +38,7 @@ The app shows every notice under *Settings › Licences*. `test/ui_test.dart` fa
 
 ## What the licence asks of you
 
-- **Passing the app on**, changed or not: give recipients the complete source of that exact version under the AGPL, including build scripts, and keep the notices. A link to a public repository with a tag for the release does this. Rubrium's settings link to the source; a fork must point that link at its own.
+- **Passing the app on**, changed or not: give recipients the complete source of that exact version under the AGPL, including build scripts, and keep the notices. A link to a public repository with a tag for the release does this, as long as the source archives that the build downloads are attached to that release as well. Rubrium's settings link to the source; a fork must point that link at its own.
 - **Offering it over a network**: the AGPL also gives users of a modified network service the right to its source. Rubrium has no service, but a fork might.
 - **Closed-source use** is not possible under these terms. It would need commercial licences from Artifex for MuPDF *and* Ghostscript, a replacement for DjVuLibre (GPL only), libmobi as a replaceable library, and permission from Rubrium's own contributors.
 

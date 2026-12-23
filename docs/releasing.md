@@ -4,6 +4,7 @@
 2. Run `flutter analyze`, `flutter test`, `dart test` in `packages/rubrium_engine`, and `integration_test` on a device.
 3. Build, install the release build over the previous version, and open a book that was being read before.
 4. Tag the commit (`v1.0.1`) and push the tag. The tag is also the source offer the AGPL requires.
+5. Attach the five archives in `packages/rubrium_engine/native/.sources/*.tar.gz` to the GitHub release. The build downloads them from other people's sites and checks their hashes; if one disappears, the tag alone would no longer be the complete source.
 
 ## Android
 
