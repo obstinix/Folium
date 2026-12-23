@@ -23,4 +23,7 @@ The first version of Rubrium. Until December 2026 the project was called Folium.
 - Unfinished files are never kept, and interrupted conversions can be started again.
 
 ### Known limits
-- See [docs/formats.md](docs/formats.md).
+- What each format can and cannot do is in [docs/formats.md](docs/formats.md).
+- Reading aloud pauses when Android puts the app to sleep under other apps.
+- Text cannot be selected across pages.
+- There is no backup or transfer of the library yet. Android's cloud backup is switched off, because the files are large and private.

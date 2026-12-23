@@ -49,6 +49,8 @@ library/fonts/             typefaces, unpacked for the engine
 
 A file is copied to a scratch folder, checked and read there, and only then moved into place together with its database row. A failed import leaves nothing behind, and leftovers from a crash are removed at the next start. Duplicates are found by SHA-256.
 
+The database is checked at every start (`lib/start.dart`). If it is damaged or missing, whatever can still be read moves to a new one, and books without a record are imported again from their original files. If the library cannot be opened at all, for example because the device is full, a screen says so and offers to try again.
+
 ## Conversion
 
 `ConversionQueue` runs one job at a time and records each in the database. The engine writes to a `.part` file that is reopened and checked, then renamed. Jobs that were running when the app closed are marked as interrupted at the next start.
@@ -56,3 +58,15 @@ A file is copied to a scratch folder, checked and read there, and only then move
 ## Platform code
 
 `FileBridge` (Kotlin and Swift, about 200 lines each) wraps the system's pickers. Files arrive as private copies and leave through the save dialog, which is why no storage permission is needed.
+
+## Things worth knowing
+
+- Positions in Kindle, comic, RTF and PostScript books refer to the reading copy, not to the original. A change in how copies are made moves the marks in books already in a library.
+- Every MuPDF context comes from `rubrium_new_context`. It sets the lock that MuPDF's text shaper needs as soon as two books are open on different threads, and the limit on memory.
+- Waiting for DjVuLibre always has a limit (`pump` in `rubrium_djvu.c`): for some damaged files the answer never comes.
+- `fz_try` in the engine uses `setjmp`. A local variable changed inside and read afterwards needs `fz_var`, or the value can be lost in release builds.
+- `flutter test` rewrites `GeneratedPluginRegistrant.java` with the test plugins. A release build running at the same moment then fails; run it alone.
+- Functions passed to an isolate must be top-level, or they drag the whole screen along with them.
+- Widget tests that touch the database run inside `tester.runAsync`; under the fake clock they hang.
+- When MuPDF or DjVuLibre is updated, the build stops if the lines corrected in one of their files have changed. Check the corrections again, and for MuPDF raise `_layoutRevision`. Most of those for DjVuLibre are upstream fixes from after 3.5.30 and can go once a release has them.
+- Several plugins still apply the old Kotlin Gradle plugin, and `flutter_tts` has no Swift Package Manager support. Both only cause warnings with Flutter 3.50.

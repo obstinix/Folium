@@ -12,7 +12,7 @@ import re
 import sys
 import urllib.request
 
-# Component: version, and what was found on 23 December 2026 in the sources named in docs/releasing.md.
+# Component: version, and what was found on 23 December 2026 in the sources named in docs/android-release.md.
 REVIEWED = {
     'mupdf': '1.28.7',  # published ones are fixed; its JavaScript engine is not built
     'djvulibre': '3.5.30',  # corrected in native/cmake/djvulibre_corrections.cmake

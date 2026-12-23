@@ -2,7 +2,7 @@ name: Release
 
 # Started by hand. Runs every check, builds the signed packages and prepares a
 # draft release, which nobody else can see until it is published on GitHub.
-# Nothing is sent to a store. docs/releasing.md explains the secrets.
+# Nothing is sent to a store. docs/android-release.md explains the secrets.
 on:
   workflow_dispatch:
 
@@ -38,7 +38,7 @@ jobs:
           [ "$GITHUB_REF" = refs/heads/main ] || fail "Releases are made from main."
           [ -n "$version" ] || fail "pubspec.yaml has no version such as 1.0.0+1."
           for name in KEYSTORE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            [ -n "$(printenv $name)" ] || fail "The secret ANDROID_${name/KEYSTORE/KEYSTORE_BASE64} is missing; see docs/releasing.md."
+            [ -n "$(printenv $name)" ] || fail "The secret ANDROID_${name/KEYSTORE/KEYSTORE_BASE64} is missing; see docs/android-release.md."
           done
           grep -qE "^## $version [^ ]+ [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md || fail "CHANGELOG.md has no heading '## $version – <date>'."
           ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" > /dev/null 2>&1 || fail "The tag v$version exists already."

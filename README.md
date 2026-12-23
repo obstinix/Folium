@@ -21,7 +21,7 @@ Rubrium is an offline ebook reader and library for Android and iOS. It opens thi
 - **Page.** Thirteen page colours and one you mix yourself, four typefaces, text size, line and paragraph spacing, margins and brightness.
 - **Convert.** One book or many at once, with progress, cancelling and a history. An interrupted conversion never leaves half a file.
 - **Journal.** Time spent reading, and every note in one place.
-- **Private.** No account, ads or tracking. The Android app asks for no permissions, not even internet access.
+- **Private.** No account, ads or tracking. The Android app asks for no permissions, not even internet access. How documents from strangers are kept from doing harm is described in [docs/security-audit.md](docs/security-audit.md).
 
 ## Formats
 
@@ -37,9 +37,9 @@ Rubrium is an offline ebook reader and library for Android and iOS. It opens thi
 
 Books with DRM cannot be opened, and Rubrium does not try to remove it. Limits and test coverage for each format are in [docs/formats.md](docs/formats.md).
 
-## Status
+## Install
 
-Version 1.0.0 is complete on Android and tested on an emulator. The iOS app builds, and reads and converts every format on a simulator, but has not been used by hand yet; [docs/ios.md](docs/ios.md) has the details. There are no store releases, so for now you build it yourself.
+There is no release to download yet. Until there is, you can build the app yourself; it needs Android 7.0 or iOS 15. The iOS app passes the same tests as the Android app, on a simulator, but nobody has used it by hand so far: [docs/ios.md](docs/ios.md).
 
 ## Build it
 
@@ -65,7 +65,7 @@ flutter build apk --release --split-per-abi                      # for others; n
 flutter build ipa                                                # needs your own Apple signing
 ```
 
-Signing, versions and store requirements are covered in [docs/releasing.md](docs/releasing.md).
+Signing, versions and store requirements are covered in [docs/android-release.md](docs/android-release.md).
 
 ## Test it
 

@@ -7,7 +7,7 @@ plugins {
 }
 
 // Release signing is read from android/key.properties, which is never committed.
-// docs/releasing.md explains how to make the key.
+// docs/android-release.md explains how to make the key.
 val keyFile = rootProject.file("key.properties")
 val keyProperties = Properties().apply {
     if (keyFile.exists()) keyFile.inputStream().use { load(it) }
@@ -30,7 +30,7 @@ gradle.taskGraph.whenReady {
     }
     throw GradleException(
         "This release build cannot be signed. $problem\n" +
-            "See docs/releasing.md for setting up the key. To try a release build on your own device,\n" +
+            "See docs/android-release.md for setting up the key. To try a release build on your own device,\n" +
             "signed with the debug key and not fit for publishing, add: -P local-test=true",
     )
 }

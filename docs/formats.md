@@ -25,7 +25,7 @@ Metadata can be corrected by hand for every format.
 
 **EPUB.** Version 2 and 3, with embedded fonts and styles. Scripts, audio and video do not run. Tested with several Project Gutenberg books and a generated one.
 
-**MOBI, AZW, AZW3.** Turned into EPUB at import by libmobi, which is built without its decryption code. Tested with Project Gutenberg's files and libmobi's own samples (old and new layouts, Huffman compression, several encodings). Print Replica (`.azw4`) and KFX books are not supported. Books with DRM are refused with an explanation.
+**MOBI, AZW, AZW3.** Turned into EPUB at import by libmobi, which is built without its decryption code. Tested with Project Gutenberg's files and libmobi's own samples (old and new layouts, Huffman compression, several encodings). Print Replica (`.azw4`) and KFX books are not supported. Books with DRM are refused with an explanation. Print Replica (`.azw4`) and KFX books cannot be opened.
 
 **PDF.** Password-protected files ask for the password each time they are opened. Forms can be read but not filled in. Tested with 2,000 pages, with large pictures, with a password, and with damaged files.
 
