@@ -47,7 +47,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 - `fz_try` in the engine uses `setjmp`. A local variable changed inside and read afterwards needs `fz_var`, or the value can be lost in release builds.
 - Functions passed to an isolate must be top-level, or they drag the whole screen along with them.
 - Widget tests that touch the database run inside `tester.runAsync`; under the fake clock they hang.
-- When MuPDF is updated, the build stops if the lines corrected in `html-layout.c` have changed. Check the correction again, then raise `_layoutRevision`.
+- When MuPDF is updated, the build stops if the lines corrected in `html-layout.c`, `svg-run.c` or `html-parse.c` have changed. Check the corrections again, then raise `_layoutRevision`.
 - Several plugins still apply the old Kotlin Gradle plugin, and `flutter_tts` has no Swift Package Manager support. Both only cause warnings with Flutter 3.50.
 
 ## Next steps

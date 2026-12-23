@@ -78,6 +78,52 @@ void main() {
   test('EPUB', () => check('$samples/alice.epub', 'epub', minPages: 50, contains: 'Rabbit'));
   test('FB2 with Cyrillic', () => check('$samples/sample.fb2', 'fb2', minPages: 5, contains: 'Paragraph 3'));
   test('CBZ', () => check('$samples/sample.cbz', 'cbz', minPages: 12));
+  group('a drawing keeps its shape', () {
+    // Many ebooks wrap their cover in a drawing like the first one.
+    const red = [221, 0, 0], blue = [0, 0, 221];
+    for (final (name, size, (w, h), fills) in [
+      ('sized in percent', 'width="100%" height="100%"', (360.0, 640.0), 'width'),
+      ('sized in percent, on its side', 'width="100%" height="100%"', (800.0, 360.0), 'height'),
+      ('sized by styles', 'style="width:100%;height:100%"', (360.0, 640.0), 'width'),
+      ('with only a width', 'width="100%"', (360.0, 640.0), 'width'),
+      ('smaller than the page', 'width="50%" height="50%"', (360.0, 640.0), 'half'),
+      ('without a size', '', (360.0, 640.0), ''),
+      ('with a size in pixels', 'width="120" height="180"', (360.0, 640.0), ''),
+    ]) {
+      test(name, () {
+        final file = File('${temp.path}/drawing.xhtml')
+          ..writeAsStringSync('<html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title></head><body><div><svg xmlns="http://www.w3.org/2000/svg" $size viewBox="0 0 200 300" preserveAspectRatio="xMidYMid meet">'
+              '<rect width="200" height="300" fill="#dd0000"/><circle cx="100" cy="150" r="80" fill="#0000dd"/></svg></div></body></html>');
+        final doc = EngineDocument.open(file.path, 'html')..layout(PageLayout(width: w, height: h, fontSize: 16, css: '@page{margin:0}body{margin:0;text-align:justify}'));
+        addTearDown(doc.close);
+        expect(pages(doc), 1);
+        final image = doc.render(0, 0, scale: 1, x: 0, y: 0, width: w.toInt(), height: h.toInt());
+        (int, int, int, int) box(List<int> color) {
+          var (left, top, right, bottom) = (9999, 9999, -1, -1);
+          for (var y = 0; y < image.height; y++) {
+            for (var x = 0; x < image.width; x++) {
+              final at = (y * image.width + x) * 4;
+              if ([0, 1, 2].any((k) => (image.rgba[at + k] - color[k]).abs() > 40)) continue;
+              (left, top, right, bottom) = (x < left ? x : left, y < top ? y : top, x > right ? x : right, y > bottom ? y : bottom);
+            }
+          }
+          return (left, top, right + 1, bottom + 1);
+        }
+
+        final (left, top, right, bottom) = box(red);
+        expect((right - left) / (bottom - top), closeTo(2 / 3, 0.02), reason: 'the drawing is ${right - left} by ${bottom - top}');
+        final (l, t, r, b) = box(blue);
+        expect((r - l) / (b - t), closeTo(1, 0.03), reason: 'the circle is ${r - l} by ${b - t}');
+        if (fills == 'width') expect(right - left, closeTo(w, 2));
+        if (fills == 'half') expect(right - left, closeTo(w / 2, 2));
+        if (fills == 'height') {
+          expect(bottom - top, closeTo(h, 2));
+          expect(left, closeTo(w - right, 2), reason: 'it stands in the middle');
+        }
+      });
+    }
+  });
+
   test('XPS', () => check('$samples/sample.xps', 'xps', minPages: 3, contains: 'Rubrium XPS sample page 2'));
   test('OXPS', () => check('$samples/sample.oxps', 'oxps', minPages: 3, contains: 'Rubrium XPS sample page 2'));
   test('DjVu book with text layer', () => check('$sources/djvulibre-3.5.30/doc/djvu3spec.djvu', 'djvu', minPages: 20, contains: 'DjVu'));

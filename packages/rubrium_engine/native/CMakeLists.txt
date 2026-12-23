@@ -83,20 +83,31 @@ third_party(CMARKGFM INCLUDES "${T}/cmark-gfm/src")
 file(GLOB MUPDF_SOURCES CONFIGURE_DEPENDS
   "${MUPDF}/source/fitz/*.c" "${MUPDF}/source/pdf/*.c" "${MUPDF}/source/xps/*.c" "${MUPDF}/source/svg/*.c"
   "${MUPDF}/source/html/*.c" "${MUPDF}/source/reflow/*.c" "${MUPDF}/source/cbz/*.c")
-# MuPDF 1.28.7 reads "page-break-before" but then moves a value that is no
-# longer used, so breaks inside a chapter are lost. Rubrium builds a copy of the
-# file with that corrected. A page that is still empty is not left behind. The check fails if an update changes these lines.
-set(LAYOUT "${MUPDF}/source/html/html-layout.c")
-file(READ "${LAYOUT}" layout_source)
-function(correct_layout wrong right)
-  string(FIND "${layout_source}" "${wrong}" at)
+# Three of MuPDF's files are built from corrected copies. The build stops if an
+# update of MuPDF changes the lines in question.
+macro(correct_file file)
+  file(READ "${MUPDF}/source/${file}" corrected_source)
+endmacro()
+function(correct wrong right)
+  string(FIND "${corrected_source}" "${wrong}" at)
   if(at EQUAL -1)
-    message(FATAL_ERROR "The page break correction no longer applies to MuPDF's html-layout.c")
+    message(FATAL_ERROR "A correction no longer applies to MuPDF's source: ${wrong}")
   endif()
-  string(REPLACE "${wrong}" "${right}" layout_source "${layout_source}")
-  set(layout_source "${layout_source}" PARENT_SCOPE)
+  string(REPLACE "${wrong}" "${right}" corrected_source "${corrected_source}")
+  set(corrected_source "${corrected_source}" PARENT_SCOPE)
 endfunction()
-correct_layout("static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)\n{" [[
+macro(use_corrected file)
+  get_filename_component(corrected_name "${file}" NAME)
+  file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/${corrected_name}" CONTENT "${corrected_source}")
+  list(REMOVE_ITEM MUPDF_SOURCES "${MUPDF}/source/${file}")
+  list(APPEND MUPDF_SOURCES "${CMAKE_BINARY_DIR}/${corrected_name}")
+endmacro()
+
+# MuPDF 1.28.7 reads "page-break-before" but then moves a value that is no
+# longer used, so breaks inside a chapter are lost. A page that is still empty
+# is not left behind.
+correct_file(html/html-layout.c)
+correct("static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)\n{" [[
 /* Rubrium: does the box show words or pictures below `top`? */
 static int box_has_ink(fz_html_box *box, float top)
 {
@@ -127,12 +138,83 @@ static int page_is_blank(layout_data *ld, fz_html_box *box)
 
 static int layout_block(fz_context *ctx, layout_data *ld, fz_html_box *box)
 {]])
-correct_layout("eop = layout_block_page_break(ctx, ld, &ld->used[B], style->page_break_before);"
+correct("eop = layout_block_page_break(ctx, ld, &ld->used[B], style->page_break_before);"
   "eop = page_is_blank(ld, box) ? 0 : layout_block_page_break(ctx, ld, &ld->bounds[T], style->page_break_before);")
-file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/html-layout.c" CONTENT "${layout_source}")
-list(REMOVE_ITEM MUPDF_SOURCES "${LAYOUT}")
-add_library(mupdf OBJECT ${MUPDF_SOURCES} "${CMAKE_BINARY_DIR}/html-layout.c")
-target_include_directories(mupdf PRIVATE ${MUPDF_INCLUDES} "${MUPDF}/source/html")
+use_corrected(html/html-layout.c)
+
+# Many ebooks wrap their cover in an SVG drawing of 100 % by 100 %. MuPDF takes
+# a percentage as a share of US Letter paper, and then stretches the result over
+# the page. Such a drawing has the shape of its viewBox, and keeps it.
+correct_file(svg/svg-run.c)
+correct("void\nsvg_parse_document_bounds(fz_context *ctx, svg_document *doc, fz_xml *root)\n{" [[
+/* Rubrium: the size of the viewBox, if nothing else gives the drawing a size. */
+static int
+svg_sized_by_viewbox(fz_xml *root, float *w, float *h)
+{
+	const char *w_att = fz_xml_att(root, "width");
+	const char *h_att = fz_xml_att(root, "height");
+	const char *viewbox_att = fz_xml_att(root, "viewBox");
+	const char *preserve_att = fz_xml_att(root, "preserveAspectRatio");
+	float x, y;
+	if (!viewbox_att || (preserve_att && strstr(preserve_att, "none")))
+		return 0;
+	if ((w_att && (!strchr(w_att, '%') || fz_atof(w_att) <= 0)) || (h_att && (!strchr(h_att, '%') || fz_atof(h_att) <= 0)))
+		return 0;
+	svg_lex_viewbox(viewbox_att, &x, &y, w, h);
+	return *w > 0 && *h > 0;
+}
+
+void
+svg_parse_document_bounds(fz_context *ctx, svg_document *doc, fz_xml *root)
+{]])
+correct("	if (w_att == NULL && h_att == NULL && viewbox_att != NULL)\n" "	if (svg_sized_by_viewbox(root, &doc->width, &doc->height))\n		;\n	else if (w_att == NULL && h_att == NULL && viewbox_att != NULL)\n")
+correct("	state.fontsize = DEF_FONTSIZE;\n\n	state.opacity = 1;" [[
+	/* Rubrium: percentages are shares of this, and have to come to the size above. */
+	if (svg_sized_by_viewbox(root, &state.viewport_w, &state.viewport_h))
+	{
+		const char *w_att = fz_xml_att(root, "width");
+		const char *h_att = fz_xml_att(root, "height");
+		state.viewbox_w = w_att ? state.viewport_w * 100 / fz_atof(w_att) : state.viewport_w;
+		state.viewbox_h = h_att ? state.viewport_h * 100 / fz_atof(h_att) : state.viewport_h;
+	}
+
+	state.fontsize = DEF_FONTSIZE;
+
+	state.opacity = 1;]])
+use_corrected(svg/svg-run.c)
+
+correct_file(html/html-parse.c)
+correct("	if (display == DIS_INLINE || display == DIS_INLINE_BLOCK)\n	{\n		root_box = find_inline_context(ctx, g, root_box);\n		img_inline_box = new_box(ctx, g, node, BOX_INLINE, &local_style);" [[
+	/* Rubrium: a drawing sized in percent both ways gets the width, the height
+	 * that belongs to it, and the middle of the page. */
+	if (fz_xml_is_tag(node, "svg") && fz_xml_att(node, "viewBox") &&
+		local_style.width.unit == N_PERCENT && local_style.height.unit == N_PERCENT)
+	{
+		const char *preserve = fz_xml_att(node, "preserveAspectRatio");
+		if (!preserve || !strstr(preserve, "none"))
+		{
+			fz_css_style row_style = local_style;
+			row_style.width.unit = N_AUTO;
+			row_style.height.unit = N_AUTO;
+			row_style.text_align = TA_CENTER;
+			local_style.height.unit = N_AUTO;
+			img_block_box = new_box(ctx, g, node, BOX_BLOCK, &row_style);
+			append_box(ctx, find_block_context(ctx, root_box), img_block_box);
+			img_inline_box = new_box(ctx, g, NULL, BOX_INLINE, &local_style);
+			append_box(ctx, find_inline_context(ctx, g, img_block_box), img_inline_box);
+			generate_image(ctx, img_inline_box, img, g);
+			return;
+		}
+	}
+
+	if (display == DIS_INLINE || display == DIS_INLINE_BLOCK)
+	{
+		root_box = find_inline_context(ctx, g, root_box);
+		img_inline_box = new_box(ctx, g, node, BOX_INLINE, &local_style);]])
+use_corrected(html/html-parse.c)
+
+add_library(mupdf OBJECT ${MUPDF_SOURCES})
+target_include_directories(mupdf PRIVATE ${MUPDF_INCLUDES} "${MUPDF}/source/html" "${MUPDF}/source/svg")
 if(IOS)
   target_include_directories(mupdf PRIVATE src/ios)
 endif()

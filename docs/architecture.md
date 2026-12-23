@@ -28,7 +28,7 @@ MuPDF does most of the work. DjVuLibre is added to it as another document type. 
 | RTF | HTML | `lib/files/rtf.dart` |
 | PostScript, EPS | PDF | Ghostscript (`rubrium_ps`, a library of its own) |
 
-MuPDF is not modified by hand, with one exception: the build corrects `html-layout.c` so that page breaks inside chapters are honoured without leaving empty pages. The build stops if a new MuPDF release changes those lines.
+MuPDF is not modified by hand, with two exceptions that the build makes in copies of its files. Page breaks inside chapters are honoured without leaving empty pages (`html-layout.c`), and SVG drawings sized in percent, as many ebooks use for their cover, keep their shape (`svg-run.c`, `html-parse.c`). The build stops if a new MuPDF release changes those lines.
 
 Each open document lives on its own isolate (`EngineWorker`), so drawing never blocks the interface. The page on screen comes first, then its neighbours, then counting and searching; pages that have scrolled away are skipped.
 
