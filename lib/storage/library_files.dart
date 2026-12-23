@@ -14,7 +14,7 @@ class LibraryFiles {
   /// Space the system may clear at any time.
   final Directory scratch;
 
-  File get database => File(p.join(root.path, 'folium.sqlite'));
+  File get database => File(p.join(root.path, 'rubrium.sqlite'));
   Directory get fonts => Directory(p.join(root.path, 'fonts'));
   Directory get converted => Directory(p.join(root.path, 'converted'));
   Directory bookFolder(String id) => Directory(p.join(root.path, 'books', id));

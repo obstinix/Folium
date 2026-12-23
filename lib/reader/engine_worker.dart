@@ -33,7 +33,7 @@ class EngineWorker {
     });
     final Isolate isolate;
     try {
-      isolate = await Isolate.spawn(_main, (replies.sendPort, path, kind, password, fontDirectory), onExit: replies.sendPort, debugName: 'folium-engine');
+      isolate = await Isolate.spawn(_main, (replies.sendPort, path, kind, password, fontDirectory), onExit: replies.sendPort, debugName: 'rubrium-engine');
     } catch (_) {
       replies.close();
       rethrow;

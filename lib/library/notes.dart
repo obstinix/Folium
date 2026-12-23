@@ -53,7 +53,7 @@ class MarkTile extends ConsumerWidget {
           ),
           PopupMenuButton<String>(
             tooltip: 'More',
-            icon: Glyph(FoliumIcon.more, size: 20, color: c.muted),
+            icon: Glyph(RubriumIcon.more, size: 20, color: c.muted),
             onSelected: (action) async {
               if (action == 'delete') return library.removeMark(mark.id);
               final note = await askText(context, title: 'Note', initial: mark.note, lines: 4);
@@ -80,9 +80,9 @@ class BookNotesScreen extends ConsumerWidget {
     final marks = ref.watch(marksProvider(book.id)).value ?? const <Mark>[];
     return Scaffold(
       appBar: AppBar(
-        leading: GlyphButton(FoliumIcon.back, label: 'Back', onPressed: () => Navigator.pop(context)),
+        leading: GlyphButton(RubriumIcon.back, label: 'Back', onPressed: () => Navigator.pop(context)),
         title: const Text('Notes and bookmarks'),
-        actions: [if (marks.isNotEmpty) GlyphButton(FoliumIcon.share, label: 'Share notes', onPressed: () => shareNotes(ref, '${book.title} notes', notesAsMarkdown({book: marks}))), const SizedBox(width: Space.xs)],
+        actions: [if (marks.isNotEmpty) GlyphButton(RubriumIcon.share, label: 'Share notes', onPressed: () => shareNotes(ref, '${book.title} notes', notesAsMarkdown({book: marks}))), const SizedBox(width: Space.xs)],
       ),
       body: marks.isEmpty
           ? const EmptyMessage(title: 'No notes here', body: 'Press and hold a word while reading to highlight it or write a note.')

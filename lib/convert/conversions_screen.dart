@@ -96,12 +96,12 @@ class _ConversionRow extends ConsumerWidget {
             ]),
           ),
           if (working)
-            GlyphButton(FoliumIcon.close, label: 'Cancel conversion', onPressed: () => queue.cancel(job))
+            GlyphButton(RubriumIcon.close, label: 'Cancel conversion', onPressed: () => queue.cancel(job))
           else ...[
             if (job.status != ConversionStatus.done) TextButton(onPressed: () => queue.retry(job), child: const Text('Try again')),
             PopupMenuButton<_Action>(
               tooltip: 'More',
-              icon: Glyph(FoliumIcon.more, color: c.muted),
+              icon: Glyph(RubriumIcon.more, color: c.muted),
               onSelected: (a) => _run(context, ref, a),
               itemBuilder: (_) => [
                 if (job.status == ConversionStatus.done) ...const [PopupMenuItem(value: _Action.save, child: Text('Save a copy')), PopupMenuItem(value: _Action.share, child: Text('Share')), PopupMenuItem(value: _Action.retry, child: Text('Convert again'))],
@@ -169,7 +169,7 @@ class _ChooseBooksScreenState extends ConsumerState<ChooseBooksScreen> {
     final all = _chosen.length == books.length;
     return Scaffold(
       appBar: AppBar(
-        leading: GlyphButton(FoliumIcon.close, label: 'Close', onPressed: () => Navigator.pop(context)),
+        leading: GlyphButton(RubriumIcon.close, label: 'Close', onPressed: () => Navigator.pop(context)),
         title: const Text('Choose books'),
         actions: [TextButton(onPressed: () => setState(() => all ? _chosen.clear() : _chosen.addAll(books.map((b) => b.id))), child: Text(all ? 'Clear' : 'Select all')), const SizedBox(width: Space.s)],
       ),

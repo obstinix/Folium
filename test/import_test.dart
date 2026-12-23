@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:folium/core/format.dart';
-import 'package:folium/files/importer.dart';
-import 'package:folium/files/rtf.dart';
-import 'package:folium/metadata/book_metadata.dart';
-import 'package:folium/reader/engine_worker.dart';
-import 'package:folium/storage/database.dart';
-import 'package:folium/storage/library_files.dart';
+import 'package:rubrium/core/format.dart';
+import 'package:rubrium/files/importer.dart';
+import 'package:rubrium/files/rtf.dart';
+import 'package:rubrium/metadata/book_metadata.dart';
+import 'package:rubrium/reader/engine_worker.dart';
+import 'package:rubrium/storage/database.dart';
+import 'package:rubrium/storage/library_files.dart';
 
 final samples = Platform.environment['FOLIUM_SAMPLES'] ?? 'test/samples';
 final sources = '${Directory.current.path}/packages/folium_engine/native/.sources';
@@ -21,7 +21,7 @@ void main() {
   late Importer importer;
 
   setUp(() async {
-    temp = Directory.systemTemp.createTempSync('folium_import');
+    temp = Directory.systemTemp.createTempSync('rubrium_import');
     files = LibraryFiles(root: Directory('${temp.path}/root'), scratch: Directory('${temp.path}/scratch'));
     await files.prepare();
     db = AppDatabase(NativeDatabase(files.database));

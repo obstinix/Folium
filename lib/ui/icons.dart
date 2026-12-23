@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Rubrium's own icons: 24-unit grid, square joins, one stroke weight. Drawn
 /// from path data so that they stay sharp and share the ribbon and page motifs.
-enum FoliumIcon {
+enum RubriumIcon {
   library('M4 20V5h4v15 M8 20V8h4v12 M13.2 7.2l3.8-1 3.6 13.4-3.8 1z M3 20h12'),
   pages('M6 3h8l4 4v14H6z M14 3v4h4 M12 11v6 M9.5 14.5 12 17l2.5-2.5'),
   journal('M12 6.5C10 5 7 4.500 3.500 4.500V18c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500z M12 6.500V20'),
@@ -42,18 +42,18 @@ enum FoliumIcon {
   info('M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17z M12 11v5.500 M12 7v1.700'),
   shelf('M3.500 19.500h17 M6 19.500v-9h3.500v9 M9.500 19.500v-13H13v13 M16.500 19.500v-7H13');
 
-  const FoliumIcon(this.data, {this.dots = false});
+  const RubriumIcon(this.data, {this.dots = false});
   final String data;
   final bool dots;
 
-  static final _cache = <FoliumIcon, Path>{};
+  static final _cache = <RubriumIcon, Path>{};
   Path get path => _cache[this] ??= parseSvgPath(data);
 }
 
 class Glyph extends StatelessWidget {
   const Glyph(this.icon, {super.key, this.size, this.color, this.filled = false});
 
-  final FoliumIcon icon;
+  final RubriumIcon icon;
   final double? size;
   final Color? color;
   final bool filled;
@@ -71,7 +71,7 @@ class Glyph extends StatelessWidget {
 
 class _GlyphPainter extends CustomPainter {
   const _GlyphPainter(this.icon, this.color, this.filled);
-  final FoliumIcon icon;
+  final RubriumIcon icon;
   final Color color;
   final bool filled;
 
@@ -96,7 +96,7 @@ class _GlyphPainter extends CustomPainter {
 class GlyphButton extends StatelessWidget {
   const GlyphButton(this.icon, {super.key, required this.label, required this.onPressed, this.color, this.filled = false});
 
-  final FoliumIcon icon;
+  final RubriumIcon icon;
   final String label;
   final VoidCallback? onPressed;
   final Color? color;

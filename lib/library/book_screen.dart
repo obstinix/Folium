@@ -55,12 +55,12 @@ class BookScreen extends ConsumerWidget {
     final coverWidth = math.min(132.0, 190 * book.coverAspect);
     return Scaffold(
       appBar: AppBar(
-        leading: GlyphButton(FoliumIcon.back, label: 'Back', onPressed: () => Navigator.pop(context)),
+        leading: GlyphButton(RubriumIcon.back, label: 'Back', onPressed: () => Navigator.pop(context)),
         actions: [
-          GlyphButton(FoliumIcon.star, filled: book.favourite, label: book.favourite ? 'Remove from favourites' : 'Add to favourites', color: book.favourite ? c.accent : null, onPressed: () => library.setFavourite([id], !book.favourite)),
+          GlyphButton(RubriumIcon.star, filled: book.favourite, label: book.favourite ? 'Remove from favourites' : 'Add to favourites', color: book.favourite ? c.accent : null, onPressed: () => library.setFavourite([id], !book.favourite)),
           PopupMenuButton<_Action>(
             tooltip: 'More',
-            icon: const Glyph(FoliumIcon.more),
+            icon: const Glyph(RubriumIcon.more),
             onSelected: (action) => _run(context, ref, book, action),
             itemBuilder: (_) => [
               const PopupMenuItem(value: _Action.edit, child: Text('Edit details')),
@@ -175,7 +175,7 @@ class _LinkRow extends StatelessWidget {
                   ]),
                 ),
               ),
-              if (onTap != null) Padding(padding: const EdgeInsets.only(left: Space.s), child: Glyph(FoliumIcon.forward, size: 18, color: context.colors.muted)),
+              if (onTap != null) Padding(padding: const EdgeInsets.only(left: Space.s), child: Glyph(RubriumIcon.forward, size: 18, color: context.colors.muted)),
             ]),
           ),
         ),

@@ -42,7 +42,7 @@ class SettingsScreen extends ConsumerWidget {
     final count = (ref.watch(booksProvider).value ?? const <Book>[]).length;
     void open(Widget screen) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
     return Scaffold(
-      appBar: AppBar(leading: GlyphButton(FoliumIcon.back, label: 'Back', onPressed: () => Navigator.pop(context)), title: const Text('Settings')),
+      appBar: AppBar(leading: GlyphButton(RubriumIcon.back, label: 'Back', onPressed: () => Navigator.pop(context)), title: const Text('Settings')),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -54,7 +54,7 @@ class SettingsScreen extends ConsumerWidget {
               child: ChoiceRow(options: const {ThemeMode.system: 'Automatic', ThemeMode.light: 'Light', ThemeMode.dark: 'Dark'}, value: ref.watch(themeModeProvider), onChanged: ref.read(themeModeProvider.notifier).set),
             ),
             const SectionLabel('Reading'),
-            ListTile(title: const Text('Page appearance'), subtitle: const Text('Font, size, spacing and page colours for every book'), trailing: const Glyph(FoliumIcon.forward, size: 18), onTap: () => showAppearanceSheet(context, reflowable: true)),
+            ListTile(title: const Text('Page appearance'), subtitle: const Text('Font, size, spacing and page colours for every book'), trailing: const Glyph(RubriumIcon.forward, size: 18), onTap: () => showAppearanceSheet(context, reflowable: true)),
             const SectionLabel('Storage'),
             ListTile(
               title: Text(count == 1 ? '1 book' : '$count books'),
@@ -63,8 +63,8 @@ class SettingsScreen extends ConsumerWidget {
             Padding(padding: const EdgeInsets.symmetric(horizontal: Space.gutter), child: Text('Everything stays on this device. Rubrium has no account, no ads and no tracking, and never connects to the internet on its own.', style: context.type.bodyMedium?.copyWith(color: context.colors.muted))),
             const SectionLabel('About'),
             ListTile(title: const Text('Rubrium $appVersion'), subtitle: Text('Reads ${supportedFormatNames()}. Copy-protected books cannot be opened.')),
-            ListTile(title: const Text('Source code'), subtitle: const Text('Free software under the GNU AGPL, version 3'), trailing: const Glyph(FoliumIcon.forward, size: 18), onTap: () => launchUrl(Uri.parse(_source), mode: LaunchMode.externalApplication)),
-            ListTile(title: const Text('Licences'), subtitle: const Text('The libraries and fonts Rubrium is built with'), trailing: const Glyph(FoliumIcon.forward, size: 18), onTap: () => open(const LicensePage(applicationName: 'Rubrium', applicationVersion: appVersion))),
+            ListTile(title: const Text('Source code'), subtitle: const Text('Free software under the GNU AGPL, version 3'), trailing: const Glyph(RubriumIcon.forward, size: 18), onTap: () => launchUrl(Uri.parse(_source), mode: LaunchMode.externalApplication)),
+            ListTile(title: const Text('Licences'), subtitle: const Text('The libraries and fonts Rubrium is built with'), trailing: const Glyph(RubriumIcon.forward, size: 18), onTap: () => open(const LicensePage(applicationName: 'Rubrium', applicationVersion: appVersion))),
           ]),
         ),
       ),

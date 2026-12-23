@@ -86,10 +86,10 @@ class _ReaderControlsState extends State<ReaderControls> {
             height: 56,
             child: Row(children: [
               const SizedBox(width: Space.xs),
-              GlyphButton(FoliumIcon.back, label: 'Back to library', onPressed: widget.onClose),
+              GlyphButton(RubriumIcon.back, label: 'Back to library', onPressed: widget.onClose),
               Expanded(child: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.titleMedium)),
-              GlyphButton(FoliumIcon.search, label: 'Search this book', onPressed: widget.onSearch),
-              GlyphButton(FoliumIcon.ribbon, filled: widget.bookmarked, color: widget.bookmarked ? c.ribbon : null, label: widget.bookmarked ? 'Remove bookmark' : 'Bookmark this page', onPressed: widget.onBookmark),
+              GlyphButton(RubriumIcon.search, label: 'Search this book', onPressed: widget.onSearch),
+              GlyphButton(RubriumIcon.ribbon, filled: widget.bookmarked, color: widget.bookmarked ? c.ribbon : null, label: widget.bookmarked ? 'Remove bookmark' : 'Bookmark this page', onPressed: widget.onBookmark),
               const SizedBox(width: Space.xs),
             ]),
           ),
@@ -122,8 +122,8 @@ class _ReaderControlsState extends State<ReaderControls> {
             else
               const SizedBox(height: 48),
             Row(children: [
-              _action(FoliumIcon.contents, 'Contents', widget.onContents),
-              if (widget.onListen != null) _action(FoliumIcon.speaker, 'Listen', widget.onListen!),
+              _action(RubriumIcon.contents, 'Contents', widget.onContents),
+              if (widget.onListen != null) _action(RubriumIcon.speaker, 'Listen', widget.onListen!),
               _action(null, 'Appearance', widget.onAppearance),
             ]),
             const SizedBox(height: Space.xs),
@@ -133,7 +133,7 @@ class _ReaderControlsState extends State<ReaderControls> {
     ]);
   }
 
-  Widget _action(FoliumIcon? icon, String label, VoidCallback onTap) => Expanded(
+  Widget _action(RubriumIcon? icon, String label, VoidCallback onTap) => Expanded(
         child: Semantics(
           button: true,
           label: label,
@@ -243,12 +243,12 @@ class SpeechBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.xs),
             // A slider takes all the height it is offered.
             child: SizedBox(height: 52, child: Row(children: [
-              GlyphButton(FoliumIcon.previous, label: 'Previous sentence', onPressed: () => speech.skip(-1)),
-              GlyphButton(speech.playing ? FoliumIcon.pause : FoliumIcon.play, label: speech.playing ? 'Pause' : 'Play', onPressed: speech.playing ? speech.pause : speech.resume),
-              GlyphButton(FoliumIcon.next, label: 'Next sentence', onPressed: () => speech.skip(1)),
+              GlyphButton(RubriumIcon.previous, label: 'Previous sentence', onPressed: () => speech.skip(-1)),
+              GlyphButton(speech.playing ? RubriumIcon.pause : RubriumIcon.play, label: speech.playing ? 'Pause' : 'Play', onPressed: speech.playing ? speech.pause : speech.resume),
+              GlyphButton(RubriumIcon.next, label: 'Next sentence', onPressed: () => speech.skip(1)),
               Expanded(child: Slider(value: speech.rate, min: 0.2, divisions: 16, semanticFormatterCallback: (v) => 'Speed ${(v * 2).toStringAsFixed(1)} times', onChanged: onRate)),
               SizedBox(width: 38, child: Text('${(speech.rate * 2).toStringAsFixed(1)}×', style: context.type.labelMedium)),
-              GlyphButton(FoliumIcon.close, label: 'Stop listening', onPressed: speech.stop),
+              GlyphButton(RubriumIcon.close, label: 'Stop listening', onPressed: speech.stop),
             ])),
           ),
         ),
@@ -270,7 +270,7 @@ class BackPill extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         InkWell(onTap: onBack, child: Padding(padding: const EdgeInsets.fromLTRB(Space.l, 9, Space.s, 9), child: Text('Back to where you were', style: context.type.labelLarge?.copyWith(color: c.ground)))),
-        Tooltip(message: 'Stay here', child: InkWell(onTap: onDismiss, child: SizedBox(width: 44, height: 38, child: Center(child: Glyph(FoliumIcon.close, size: 16, color: c.ground))))),
+        Tooltip(message: 'Stay here', child: InkWell(onTap: onDismiss, child: SizedBox(width: 44, height: 38, child: Center(child: Glyph(RubriumIcon.close, size: 16, color: c.ground))))),
       ]),
     );
   }

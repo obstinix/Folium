@@ -27,5 +27,5 @@ Future<void> main() async {
   ]);
   await container.read(conversionQueueProvider.notifier).recover();
   await files.removeLeftovers(database);
-  runApp(UncontrolledProviderScope(container: container, child: const FoliumApp()));
+  runApp(UncontrolledProviderScope(container: container, child: const RubriumApp()));
 }

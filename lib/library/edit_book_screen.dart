@@ -56,7 +56,7 @@ class _EditBookScreenState extends ConsumerState<EditBookScreen> {
         },
         child: Scaffold(
           appBar: AppBar(
-            leading: GlyphButton(FoliumIcon.close, label: 'Cancel', onPressed: () => Navigator.maybePop(context)),
+            leading: GlyphButton(RubriumIcon.close, label: 'Cancel', onPressed: () => Navigator.maybePop(context)),
             title: const Text('Edit details'),
             actions: [TextButton(onPressed: _save, child: const Text('Save')), const SizedBox(width: Space.s)],
           ),

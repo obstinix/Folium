@@ -10,8 +10,8 @@ import 'journal/journal_screen.dart';
 import 'library/library_screen.dart';
 import 'ui/icons.dart';
 
-class FoliumApp extends ConsumerWidget {
-  const FoliumApp({super.key});
+class RubriumApp extends ConsumerWidget {
+  const RubriumApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
@@ -35,7 +35,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _tab = 0;
 
-  static const _tabs = [(FoliumIcon.library, 'Library'), (FoliumIcon.pages, 'Convert'), (FoliumIcon.journal, 'Journal')];
+  static const _tabs = [(RubriumIcon.library, 'Library'), (RubriumIcon.pages, 'Convert'), (RubriumIcon.journal, 'Journal')];
 
   @override
   Widget build(BuildContext context) {

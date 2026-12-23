@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:folium/core/failure.dart';
-import 'package:folium/core/theme.dart';
-import 'package:folium/library/library_repository.dart';
-import 'package:folium/reader/engine_tasks.dart';
-import 'package:folium/reader/highlight.dart';
-import 'package:folium/reader/reader_controller.dart';
-import 'package:folium/reader/reading_clock.dart';
-import 'package:folium/reader/reading_style.dart';
-import 'package:folium/reader/sentences.dart';
-import 'package:folium/journal/reading_stats.dart';
-import 'package:folium/storage/database.dart';
+import 'package:rubrium/core/failure.dart';
+import 'package:rubrium/core/theme.dart';
+import 'package:rubrium/library/library_repository.dart';
+import 'package:rubrium/reader/engine_tasks.dart';
+import 'package:rubrium/reader/highlight.dart';
+import 'package:rubrium/reader/reader_controller.dart';
+import 'package:rubrium/reader/reading_clock.dart';
+import 'package:rubrium/reader/reading_style.dart';
+import 'package:rubrium/reader/sentences.dart';
+import 'package:rubrium/journal/reading_stats.dart';
+import 'package:rubrium/storage/database.dart';
 
 import 'support/harness.dart';
 

@@ -156,18 +156,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         child: Row(children: [
           Expanded(child: Semantics(header: true, child: Text('Library', style: context.type.headlineLarge))),
           if (hasBooks) ...[
-            GlyphButton(FoliumIcon.search, label: 'Search library', onPressed: () => setState(() => _searching = true)),
-            GlyphButton(FoliumIcon.view, label: 'Sort and filter', onPressed: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => const _ViewSheet())),
+            GlyphButton(RubriumIcon.search, label: 'Search library', onPressed: () => setState(() => _searching = true)),
+            GlyphButton(RubriumIcon.view, label: 'Sort and filter', onPressed: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => const _ViewSheet())),
           ],
-          GlyphButton(FoliumIcon.settings, label: 'Settings', onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SettingsScreen()))),
-          GlyphButton(FoliumIcon.add, label: 'Add files', onPressed: ref.watch(importControllerProvider) == null ? ref.read(importControllerProvider.notifier).pick : null),
+          GlyphButton(RubriumIcon.settings, label: 'Settings', onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SettingsScreen()))),
+          GlyphButton(RubriumIcon.add, label: 'Add files', onPressed: ref.watch(importControllerProvider) == null ? ref.read(importControllerProvider.notifier).pick : null),
         ]),
       );
 
   Widget _searchBar() => Padding(
         padding: const EdgeInsets.fromLTRB(Space.xs, Space.s, Space.gutter, Space.s),
         child: Row(children: [
-          GlyphButton(FoliumIcon.back, label: 'Close search', onPressed: () => setState(() {
+          GlyphButton(RubriumIcon.back, label: 'Close search', onPressed: () => setState(() {
                 _searching = false;
                 _query.clear();
               })),
@@ -191,20 +191,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.xs, Space.s, Space.s, Space.xs),
       child: Row(children: [
-        GlyphButton(FoliumIcon.close, label: 'Clear selection', onPressed: done),
+        GlyphButton(RubriumIcon.close, label: 'Clear selection', onPressed: done),
         Expanded(child: Text('${books.length} selected', style: context.type.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis)),
-        GlyphButton(FoliumIcon.star, filled: allFavourite, label: allFavourite ? 'Remove from favourites' : 'Add to favourites', onPressed: () {
+        GlyphButton(RubriumIcon.star, filled: allFavourite, label: allFavourite ? 'Remove from favourites' : 'Add to favourites', onPressed: () {
           library.setFavourite(books.map((b) => b.id), !allFavourite);
           done();
         }),
-        GlyphButton(FoliumIcon.shelf, label: 'Put on shelf', onPressed: () async {
+        GlyphButton(RubriumIcon.shelf, label: 'Put on shelf', onPressed: () async {
           await showShelfPicker(context, books.map((b) => b.id).toSet());
           if (mounted) done();
         }),
-        GlyphButton(FoliumIcon.pages, label: 'Convert to PDF', onPressed: () async {
+        GlyphButton(RubriumIcon.pages, label: 'Convert to PDF', onPressed: () async {
           if (await showConvertSheet(context, books) && mounted) done();
         }),
-        GlyphButton(FoliumIcon.trash, label: 'Remove', onPressed: () async {
+        GlyphButton(RubriumIcon.trash, label: 'Remove', onPressed: () async {
           if (await confirmRemoval(context, books)) {
             await library.remove(books.map((b) => b.id).toList());
             if (mounted) done();
@@ -430,7 +430,7 @@ class _BookRow extends ConsumerWidget {
                 Text('${BookFormat.byName(book.format)!.label}, ${positionLabel(book).toLowerCase()}', style: context.type.bodySmall),
               ]),
             ),
-            GlyphButton(FoliumIcon.info, label: 'About ${book.title}', color: context.colors.muted, onPressed: onDetails),
+            GlyphButton(RubriumIcon.info, label: 'About ${book.title}', color: context.colors.muted, onPressed: onDetails),
           ]),
         ),
       );
@@ -514,7 +514,7 @@ class _ViewSheet extends ConsumerWidget {
               title: Text(sort.label),
               selected: view.sort == sort,
               visualDensity: VisualDensity.compact,
-              trailing: view.sort == sort ? Glyph(FoliumIcon.check, color: c.accent) : null,
+              trailing: view.sort == sort ? Glyph(RubriumIcon.check, color: c.accent) : null,
               onTap: () => change.sortBy(sort),
             ),
           if (owned.length > 1) ...[

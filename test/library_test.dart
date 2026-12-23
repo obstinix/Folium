@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:folium/library/library_repository.dart';
-import 'package:folium/library/notes.dart';
-import 'package:folium/metadata/book_metadata.dart';
-import 'package:folium/storage/database.dart';
+import 'package:rubrium/library/library_repository.dart';
+import 'package:rubrium/library/notes.dart';
+import 'package:rubrium/metadata/book_metadata.dart';
+import 'package:rubrium/storage/database.dart';
 
 import 'support/harness.dart';
 

@@ -62,7 +62,7 @@ class _AppearanceSheet extends ConsumerWidget {
                               height: 48,
                               child: Row(children: [
                                 Expanded(child: Text(font.label, style: TextStyle(fontFamily: font.family, fontSize: 18, color: c.ink))),
-                                if (style.font == font) Glyph(FoliumIcon.check, color: c.accent),
+                                if (style.font == font) Glyph(RubriumIcon.check, color: c.accent),
                               ]),
                             ),
                           ),
@@ -71,7 +71,7 @@ class _AppearanceSheet extends ConsumerWidget {
                       ChoiceRow(options: const {PageFlow.paged: 'Pages', PageFlow.scroll: 'Scrolling'}, value: style.flow, onChanged: (v) => change((s) => s.copyWith(flow: v))),
                       const SectionLabel('Brightness', padding: EdgeInsets.only(top: Space.l)),
                       Row(children: [
-                        Glyph(FoliumIcon.sun, size: 20, color: c.muted),
+                        Glyph(RubriumIcon.sun, size: 20, color: c.muted),
                         Expanded(child: Slider(value: style.brightness ?? 0.5, min: 0.02, label: 'Brightness', onChanged: (v) => change((s) => s.copyWith(brightness: () => v)))),
                         TextButton(onPressed: style.brightness == null ? null : () => change((s) => s.copyWith(brightness: () => null)), child: Text(style.brightness == null ? 'Automatic' : 'Reset')),
                       ]),
@@ -170,7 +170,7 @@ class _ThemeRowState extends State<_ThemeRow> {
                   height: 48,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: theme.paper, borderRadius: BorderRadius.circular(4), border: Border.all(color: style.themeId == theme.id ? c.accent : c.hairline, width: style.themeId == theme.id ? 2.5 : 1)),
-                  child: theme.id == 'custom' && style.themeId == 'custom' ? Glyph(FoliumIcon.edit, size: 18, color: theme.ink) : Text('Aa', style: TextStyle(fontFamily: 'Literata', fontSize: 17, color: theme.second ?? theme.ink)),
+                  child: theme.id == 'custom' && style.themeId == 'custom' ? Glyph(RubriumIcon.edit, size: 18, color: theme.ink) : Text('Aa', style: TextStyle(fontFamily: 'Literata', fontSize: 17, color: theme.second ?? theme.ink)),
                 ),
                 const SizedBox(height: 4),
                 FittedBox(fit: BoxFit.scaleDown, child: Text(theme.name, style: context.type.labelSmall?.copyWith(color: style.themeId == theme.id ? c.ink : c.muted))),

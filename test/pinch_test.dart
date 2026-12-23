@@ -1,11 +1,11 @@
 // Two fingers on a page with a fixed layout: the page grows and no page turns.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:folium/library/library_repository.dart';
-import 'package:folium/reader/page_views.dart';
-import 'package:folium/reader/page_widget.dart';
-import 'package:folium/reader/reader_controller.dart';
-import 'package:folium/reader/reading_style.dart';
+import 'package:rubrium/library/library_repository.dart';
+import 'package:rubrium/reader/page_views.dart';
+import 'package:rubrium/reader/page_widget.dart';
+import 'package:rubrium/reader/reader_controller.dart';
+import 'package:rubrium/reader/reading_style.dart';
 
 import 'support/harness.dart';
 

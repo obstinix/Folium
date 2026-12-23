@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:folium/convert/conversion_service.dart';
-import 'package:folium/core/format.dart';
-import 'package:folium/files/platform.dart';
-import 'package:folium/library/library_repository.dart';
-import 'package:folium/storage/database.dart';
+import 'package:rubrium/convert/conversion_service.dart';
+import 'package:rubrium/core/format.dart';
+import 'package:rubrium/files/platform.dart';
+import 'package:rubrium/library/library_repository.dart';
+import 'package:rubrium/storage/database.dart';
 import 'package:folium_engine/folium_engine.dart';
 
 import 'support/harness.dart';

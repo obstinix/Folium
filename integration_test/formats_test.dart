@@ -10,15 +10,15 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:folium/app.dart';
-import 'package:folium/convert/conversion_service.dart';
-import 'package:folium/core/state.dart';
-import 'package:folium/files/importer.dart';
-import 'package:folium/library/library_repository.dart';
-import 'package:folium/reader/reader_controller.dart';
-import 'package:folium/reader/reading_style.dart';
-import 'package:folium/storage/database.dart';
-import 'package:folium/storage/library_files.dart';
+import 'package:rubrium/app.dart';
+import 'package:rubrium/convert/conversion_service.dart';
+import 'package:rubrium/core/state.dart';
+import 'package:rubrium/files/importer.dart';
+import 'package:rubrium/library/library_repository.dart';
+import 'package:rubrium/reader/reader_controller.dart';
+import 'package:rubrium/reader/reading_style.dart';
+import 'package:rubrium/storage/database.dart';
+import 'package:rubrium/storage/library_files.dart';
 import 'package:folium_engine/folium_engine.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +87,7 @@ void main() {
       pdf.close();
     }
 
-    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const FoliumApp()));
+    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const RubriumApp()));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

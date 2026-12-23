@@ -39,7 +39,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 height: 48,
                 child: Row(children: [
                   Expanded(child: Semantics(header: true, child: Text('Journal', style: context.type.headlineLarge))),
-                  if (_notes && marks.isNotEmpty) GlyphButton(FoliumIcon.share, label: 'Share all notes', onPressed: () => shareNotes(ref, 'Rubrium notes', _allNotes(books, marks))),
+                  if (_notes && marks.isNotEmpty) GlyphButton(RubriumIcon.share, label: 'Share all notes', onPressed: () => shareNotes(ref, 'Rubrium notes', _allNotes(books, marks))),
                 ]),
               ),
             ),

@@ -3,18 +3,18 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:folium/core/state.dart';
-import 'package:folium/files/importer.dart';
-import 'package:folium/files/platform.dart';
-import 'package:folium/storage/database.dart';
-import 'package:folium/storage/library_files.dart';
+import 'package:rubrium/core/state.dart';
+import 'package:rubrium/files/importer.dart';
+import 'package:rubrium/files/platform.dart';
+import 'package:rubrium/storage/database.dart';
+import 'package:rubrium/storage/library_files.dart';
 
 /// Real documents used by the tests; see CONTRIBUTING.md for how to get them.
 final samples = Platform.environment['FOLIUM_SAMPLES'] ?? 'test/samples';
 
 /// A library in a temporary folder with a real database on disk.
 class TestLibrary {
-  TestLibrary() : temp = Directory.systemTemp.createTempSync('folium_test') {
+  TestLibrary() : temp = Directory.systemTemp.createTempSync('rubrium_test') {
     files = LibraryFiles(root: Directory('${temp.path}/root'), scratch: Directory('${temp.path}/scratch'));
   }
 

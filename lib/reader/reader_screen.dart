@@ -465,7 +465,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                 if (_failure case final failure?) {
                   return SafeArea(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      GlyphButton(FoliumIcon.back, label: 'Back to library', onPressed: () => Navigator.pop(context)),
+                      GlyphButton(RubriumIcon.back, label: 'Back to library', onPressed: () => Navigator.pop(context)),
                       EmptyMessage(title: widget.book.title, body: failure.message),
                     ]),
                   );

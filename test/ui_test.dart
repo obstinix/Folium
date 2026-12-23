@@ -5,17 +5,17 @@ import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:folium/app.dart';
-import 'package:folium/convert/convert_sheet.dart';
-import 'package:folium/core/state.dart';
-import 'package:folium/library/book_screen.dart';
-import 'package:folium/library/edit_book_screen.dart';
-import 'package:folium/reader/appearance_sheet.dart';
-import 'package:folium/reader/reading_style.dart';
-import 'package:folium/settings/settings_screen.dart';
-import 'package:folium/storage/database.dart';
-import 'package:folium/ui/icons.dart';
-import 'package:folium/ui/widgets.dart';
+import 'package:rubrium/app.dart';
+import 'package:rubrium/convert/convert_sheet.dart';
+import 'package:rubrium/core/state.dart';
+import 'package:rubrium/library/book_screen.dart';
+import 'package:rubrium/library/edit_book_screen.dart';
+import 'package:rubrium/reader/appearance_sheet.dart';
+import 'package:rubrium/reader/reading_style.dart';
+import 'package:rubrium/settings/settings_screen.dart';
+import 'package:rubrium/storage/database.dart';
+import 'package:rubrium/ui/icons.dart';
+import 'package:rubrium/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/harness.dart';
@@ -41,7 +41,7 @@ void main() {
   });
 
   test('every icon draws inside its grid', () {
-    for (final icon in FoliumIcon.values) {
+    for (final icon in RubriumIcon.values) {
       final bounds = icon.path.getBounds();
       expect(bounds.isEmpty && !icon.dots, isFalse, reason: icon.name);
       expect(const Rect.fromLTRB(-0.5, -0.5, 24.5, 24.5).expandToInclude(bounds), const Rect.fromLTRB(-0.5, -0.5, 24.5, 24.5), reason: icon.name);
@@ -113,7 +113,7 @@ void main() {
           await settle();
         }
 
-        await tester.pumpWidget(UncontrolledProviderScope(container: library.container, child: const FoliumApp()));
+        await tester.pumpWidget(UncontrolledProviderScope(container: library.container, child: const RubriumApp()));
         await settle();
         expect(find.text('Your library is empty'), findsOneWidget);
 

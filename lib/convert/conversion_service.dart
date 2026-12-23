@@ -193,7 +193,7 @@ class ConversionQueue extends Notifier<ActiveConversion?> {
 }
 
 /// Kept out of the class so that the closure carries only the request.
-Future<int> _onOwnIsolate(ConversionRequest request) => Isolate.run(() => convertFile(request), debugName: 'folium-convert');
+Future<int> _onOwnIsolate(ConversionRequest request) => Isolate.run(() => convertFile(request), debugName: 'rubrium-convert');
 
 typedef ConversionRequest = ({String input, String kind, String output, String title, String author, PageLayout layout, String fonts, int progress});
 

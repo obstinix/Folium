@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:folium/library/library_repository.dart';
-import 'package:folium/storage/database.dart';
+import 'package:rubrium/library/library_repository.dart';
+import 'package:rubrium/storage/database.dart';
 
 import 'support/harness.dart';
 

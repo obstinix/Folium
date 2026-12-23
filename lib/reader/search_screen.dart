@@ -93,7 +93,7 @@ class _SearchScreenState extends State<SearchScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.xs, Space.s, Space.gutter, Space.s),
             child: Row(children: [
-              GlyphButton(FoliumIcon.back, label: 'Back to the page', onPressed: () => Navigator.pop(context)),
+              GlyphButton(RubriumIcon.back, label: 'Back to the page', onPressed: () => Navigator.pop(context)),
               Expanded(
                 child: TextField(
                   controller: _text,

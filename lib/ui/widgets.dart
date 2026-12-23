@@ -60,9 +60,9 @@ class BookCover extends StatelessWidget {
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(2)),
       child: Stack(fit: StackFit.expand, children: [
         if (file == null)
-          Center(child: Glyph(FoliumIcon.lock, color: c.muted))
+          Center(child: Glyph(RubriumIcon.lock, color: c.muted))
         else
-          Image.file(file!, fit: BoxFit.cover, cacheWidth: pixels, gaplessPlayback: true, excludeFromSemantics: true, errorBuilder: (_, _, _) => Center(child: Glyph(FoliumIcon.pages, color: c.muted))),
+          Image.file(file!, fit: BoxFit.cover, cacheWidth: pixels, gaplessPlayback: true, excludeFromSemantics: true, errorBuilder: (_, _, _) => Center(child: Glyph(RubriumIcon.pages, color: c.muted))),
         if (reading)
           Positioned(
             top: 0,
@@ -74,7 +74,7 @@ class BookCover extends StatelessWidget {
         if (selected)
           Align(
             alignment: Alignment.bottomRight,
-            child: Container(color: c.accent, padding: const EdgeInsets.all(5), child: Glyph(FoliumIcon.check, size: 16, color: c.onAccent)),
+            child: Container(color: c.accent, padding: const EdgeInsets.all(5), child: Glyph(RubriumIcon.check, size: 16, color: c.onAccent)),
           ),
       ]),
     );

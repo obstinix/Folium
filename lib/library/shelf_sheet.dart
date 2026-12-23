@@ -47,7 +47,7 @@ class _ShelfPicker extends ConsumerWidget {
           );
         }),
       ListTile(
-        leading: Glyph(FoliumIcon.add, color: context.colors.accent),
+        leading: Glyph(RubriumIcon.add, color: context.colors.accent),
         title: Text('New shelf', style: context.type.labelLarge?.copyWith(color: context.colors.accent)),
         onTap: () async {
           final shelf = await createShelf(context, ref);
@@ -76,19 +76,19 @@ class _ShelfEditor extends ConsumerWidget {
           title: Text(shelf.name),
           subtitle: Text(switch (entries.where((e) => e.shelf == shelf.id).length) { 0 => 'Empty', 1 => '1 book', final n => '$n books' }),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            GlyphButton(FoliumIcon.edit, label: 'Rename ${shelf.name}', onPressed: () async {
+            GlyphButton(RubriumIcon.edit, label: 'Rename ${shelf.name}', onPressed: () async {
               final name = await askText(context, title: 'Rename shelf', initial: shelf.name, action: 'Rename');
               if (name == null || name.trim().isEmpty) return;
               if (!await library.renameShelf(shelf.id, name) && context.mounted) showMessage(context, 'You already have a shelf called “${name.trim()}”');
             }),
-            GlyphButton(FoliumIcon.trash, label: 'Delete ${shelf.name}', onPressed: () async {
+            GlyphButton(RubriumIcon.trash, label: 'Delete ${shelf.name}', onPressed: () async {
               if (!await confirm(context, title: 'Delete “${shelf.name}”?', body: 'The books on it stay in your library.', action: 'Delete', destructive: true)) return;
               if (ref.read(libraryViewProvider).group == OnShelf(shelf.id)) ref.read(libraryViewProvider.notifier).show(const BuiltIn(BuiltInGroup.all));
               await library.deleteShelf(shelf.id);
             }),
           ]),
         ),
-      ListTile(leading: Glyph(FoliumIcon.add, color: context.colors.accent), title: Text('New shelf', style: context.type.labelLarge?.copyWith(color: context.colors.accent)), onTap: () => createShelf(context, ref)),
+      ListTile(leading: Glyph(RubriumIcon.add, color: context.colors.accent), title: Text('New shelf', style: context.type.labelLarge?.copyWith(color: context.colors.accent)), onTap: () => createShelf(context, ref)),
     ]);
   }
 }
