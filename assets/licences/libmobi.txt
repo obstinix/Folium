@@ -1,6 +1,6 @@
 libmobi is Copyright (c) 2014-2022 Bartek Fabiszewski.
 
-Distributed under the GNU Lesser General Public License, version 3 or later. Folium is built without its decryption code.
+Distributed under the GNU Lesser General Public License, version 3 or later. Rubrium is built without its decryption code.
 
 GNU LESSER GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

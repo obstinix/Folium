@@ -16,7 +16,7 @@ import '../ui/icons.dart';
 import '../ui/widgets.dart';
 
 const appVersion = '1.0.0';
-const _source = 'https://github.com/obstinix/Folium';
+const _source = 'https://github.com/obstinix/Rubrium';
 
 final storageProvider = FutureProvider.autoDispose<(int books, int pdfs)>((ref) async {
   ref.watch(booksProvider);
@@ -60,11 +60,11 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(count == 1 ? '1 book' : '$count books'),
               subtitle: Text(storage == null ? 'Measuring' : '${fileSize(storage.$1)} in the library${storage.$2 > 0 ? ', ${fileSize(storage.$2)} in converted PDFs' : ''}'),
             ),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: Space.gutter), child: Text('Everything stays on this device. Folium has no account, no ads and no tracking, and never connects to the internet on its own.', style: context.type.bodyMedium?.copyWith(color: context.colors.muted))),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: Space.gutter), child: Text('Everything stays on this device. Rubrium has no account, no ads and no tracking, and never connects to the internet on its own.', style: context.type.bodyMedium?.copyWith(color: context.colors.muted))),
             const SectionLabel('About'),
-            ListTile(title: const Text('Folium $appVersion'), subtitle: Text('Reads ${supportedFormatNames()}. Copy-protected books cannot be opened.')),
+            ListTile(title: const Text('Rubrium $appVersion'), subtitle: Text('Reads ${supportedFormatNames()}. Copy-protected books cannot be opened.')),
             ListTile(title: const Text('Source code'), subtitle: const Text('Free software under the GNU AGPL, version 3'), trailing: const Glyph(FoliumIcon.forward, size: 18), onTap: () => launchUrl(Uri.parse(_source), mode: LaunchMode.externalApplication)),
-            ListTile(title: const Text('Licences'), subtitle: const Text('The libraries and fonts Folium is built with'), trailing: const Glyph(FoliumIcon.forward, size: 18), onTap: () => open(const LicensePage(applicationName: 'Folium', applicationVersion: appVersion))),
+            ListTile(title: const Text('Licences'), subtitle: const Text('The libraries and fonts Rubrium is built with'), trailing: const Glyph(FoliumIcon.forward, size: 18), onTap: () => open(const LicensePage(applicationName: 'Rubrium', applicationVersion: appVersion))),
           ]),
         ),
       ),
@@ -76,7 +76,7 @@ class SettingsScreen extends ConsumerWidget {
 /// are listed by Flutter itself.
 void registerLicences() => LicenseRegistry.addLicense(() async* {
       const entries = {
-        'Folium': 'agpl-3.0',
+        'Rubrium': 'agpl-3.0',
         'MuPDF': 'mupdf',
         'DjVuLibre': 'djvulibre',
         'libmobi': 'libmobi',

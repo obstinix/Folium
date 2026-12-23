@@ -630,7 +630,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 extract
 
-Copyright (c) Artifex Software, Inc. Distributed under the GNU Affero General Public License, version 3 or later. The full text appears under Folium.
+Copyright (c) Artifex Software, Inc. Distributed under the GNU Affero General Public License, version 3 or later. The full text appears under Rubrium.
 
 ----------------------------------------
 

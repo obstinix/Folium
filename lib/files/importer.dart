@@ -116,7 +116,7 @@ class Importer {
   Future<BookFormat> detectOrThrow(File file, String name) async {
     if (await file.length() == 0) throw const Failure('This file is empty.');
     final format = await detectFormat(file, name);
-    if (format == null) throw const Failure('Folium does not support this type of file.');
+    if (format == null) throw const Failure('Rubrium does not support this type of file.');
     return format;
   }
 

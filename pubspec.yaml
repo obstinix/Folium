@@ -1,5 +1,5 @@
 name: folium
-description: "Folium - Every Format. One Library."
+description: "An offline ebook reader, personal library and document converter."
 publish_to: 'none'
 version: 1.0.0+1
 

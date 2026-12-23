@@ -1,6 +1,6 @@
 Ghostscript is Copyright (c) 1988-2026 Artifex Software, Inc.
 
-Distributed under the GNU Affero General Public License, version 3 or later. The full text appears under Folium. Folium contains the PostScript interpreter, the pdfwrite device, fonts, colour profiles and character maps.
+Distributed under the GNU Affero General Public License, version 3 or later. The full text appears under Rubrium. Rubrium contains the PostScript interpreter, the pdfwrite device, fonts, colour profiles and character maps.
 
 As a special exception, permission is granted to include the font programs in a PostScript or PDF file that consists of a document that contains text to be displayed or printed using this font, regardless of the conditions or license applying to the document itself.
 

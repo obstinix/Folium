@@ -4,7 +4,7 @@ import 'package:path/path.dart' as p;
 
 import 'database.dart';
 
-/// Where Folium keeps its files. Everything is private to the app.
+/// Where Rubrium keeps its files. Everything is private to the app.
 class LibraryFiles {
   LibraryFiles({required this.root, required this.scratch});
 

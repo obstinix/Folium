@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Folium's palette: bookcloth green on cool paper, with ribbon red reserved
+/// Rubrium's palette: bookcloth green on cool paper, with ribbon red reserved
 /// for reading position and nothing else.
 class FoliumColors extends ThemeExtension<FoliumColors> {
   const FoliumColors({required this.ground, required this.surface, required this.ink, required this.muted, required this.hairline, required this.accent, required this.onAccent, required this.ribbon});

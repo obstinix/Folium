@@ -61,14 +61,14 @@ void main() {
         names.addAll(entry.packages);
       }
     });
-    expect(names, containsAll(['Folium', 'MuPDF', 'DjVuLibre', 'libmobi', 'libarchive', 'Ghostscript', 'Atkinson Hyperlegible Next', 'Literata', 'Vollkorn', 'OpenDyslexic']));
+    expect(names, containsAll(['Rubrium', 'MuPDF', 'DjVuLibre', 'libmobi', 'libarchive', 'Ghostscript', 'Atkinson Hyperlegible Next', 'Literata', 'Vollkorn', 'OpenDyslexic']));
   });
 
   testWidgets('a message with a button leaves by itself, unless a screen reader is on', (tester) async {
     for (final reader in [false, true]) {
       await tester.pumpWidget(MediaQuery(
         data: MediaQueryData(accessibleNavigation: reader),
-        child: MaterialApp(useInheritedMediaQuery: true, home: Scaffold(key: ValueKey(reader), body: const SizedBox())),
+        child: MaterialApp(home: Scaffold(key: ValueKey(reader), body: const SizedBox())),
       ));
       showMessage(tester.element(find.byType(SizedBox).first), 'Added', action: SnackBarAction(label: 'Read', onPressed: () {}));
       await tester.pump();

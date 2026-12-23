@@ -54,7 +54,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final owned = results.whereType<AlreadyOwned>().toList();
     if (results.length == 1 && failed.isEmpty) {
       final book = added.firstOrNull?.book ?? owned.first.book;
-      // Someone who opens one file with Folium wants to read it.
+      // Someone who opens one file with Rubrium wants to read it.
       if (batch.sent) {
         openBook(context, book);
         return;
@@ -116,7 +116,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           SliverToBoxAdapter(
                             child: EmptyMessage(
                               title: 'Your library is empty',
-                              body: 'Add books, comics and documents from this device. Folium keeps its own copy, so nothing is lost if the original moves.',
+                              body: 'Add books, comics and documents from this device. Rubrium keeps its own copy, so nothing is lost if the original moves.',
                               action: Wrap(spacing: Space.m, runSpacing: Space.m, crossAxisAlignment: WrapCrossAlignment.center, children: [
                                 FilledButton(onPressed: importing == null ? ref.read(importControllerProvider.notifier).pick : null, child: const Text('Add files')),
                                 Text(supportedFormatNames(), style: context.type.bodySmall),
@@ -233,7 +233,7 @@ String supportedFormatNames() => [for (final f in BookFormat.values) f.label].jo
 Future<bool> confirmRemoval(BuildContext context, List<Book> books) => confirm(
       context,
       title: books.length == 1 ? 'Remove this book?' : 'Remove ${books.length} books?',
-      body: '${books.length == 1 ? '“${books.first.title}”' : 'They'} will be deleted from Folium along with any notes and reading history. Files elsewhere on your device stay where they are.',
+      body: '${books.length == 1 ? '“${books.first.title}”' : 'They'} will be deleted from Rubrium along with any notes and reading history. Files elsewhere on your device stay where they are.',
       action: 'Remove',
       destructive: true,
     );

@@ -78,7 +78,7 @@ class _ConversionRow extends ConsumerWidget {
         ].join(', '),
       ConversionStatus.failed => 'Not converted',
       ConversionStatus.cancelled => 'Cancelled',
-      ConversionStatus.interrupted => 'Stopped when Folium closed',
+      ConversionStatus.interrupted => 'Stopped when Rubrium closed',
     };
     return InkWell(
       onTap: job.status == ConversionStatus.done ? () => _open(context, ref) : null,

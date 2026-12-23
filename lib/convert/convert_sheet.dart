@@ -76,7 +76,7 @@ class _ConvertSheetState extends ConsumerState<_ConvertSheet> {
           Row(children: [
             Glyph(FoliumIcon.folder, color: c.muted),
             const SizedBox(width: Space.m),
-            Expanded(child: Text(folder?.name ?? 'Folium only', style: context.type.bodyLarge, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            Expanded(child: Text(folder?.name ?? 'Rubrium only', style: context.type.bodyLarge, maxLines: 1, overflow: TextOverflow.ellipsis)),
             if (folder != null) TextButton(onPressed: () => setState(() => _options = _options.copyWith(folder: () => null)), child: const Text('Clear')),
             TextButton(onPressed: _chooseFolder, child: Text(folder == null ? 'Choose folder' : 'Change')),
           ]),

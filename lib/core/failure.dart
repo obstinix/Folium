@@ -9,14 +9,14 @@ class Failure implements Exception {
     if (error is Failure) return error;
     if (error is EngineException) {
       return switch (error.failure) {
-        EngineFailure.drm => const Failure('This book is protected by DRM. Folium can only open DRM-free files.'),
+        EngineFailure.drm => const Failure('This book is protected by DRM. Rubrium can only open DRM-free files.'),
         EngineFailure.password => const Failure('This file is locked with a password.', needsPassword: true),
         EngineFailure.corrupt => const Failure('This file is damaged or incomplete, so it could not be opened.'),
-        EngineFailure.unsupported => const Failure('This file uses a feature Folium does not support yet.'),
+        EngineFailure.unsupported => const Failure('This file uses a feature Rubrium does not support yet.'),
         EngineFailure.empty => const Failure('There are no pages in this file.'),
         EngineFailure.cancelled => const Failure('Cancelled.'),
-        EngineFailure.io => const Failure('Folium could not read or save the file. Check that there is free storage.'),
-        EngineFailure.generic => const Failure('Folium could not open this file.'),
+        EngineFailure.io => const Failure('Rubrium could not read or save the file. Check that there is free storage.'),
+        EngineFailure.generic => const Failure('Rubrium could not open this file.'),
       };
     }
     debugPrint('Unexpected failure: $error');

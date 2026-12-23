@@ -41,7 +41,7 @@ class ConversionOptions {
   final PaperSize paper;
   final PrintSize print;
 
-  /// Where to save a copy as well. Null keeps the PDF in Folium only.
+  /// Where to save a copy as well. Null keeps the PDF in Rubrium only.
   final OutputFolder? folder;
 
   ConversionOptions copyWith({PaperSize? paper, PrintSize? print, OutputFolder? Function()? folder}) => ConversionOptions(paper: paper ?? this.paper, print: print ?? this.print, folder: folder == null ? this.folder : folder());
@@ -173,7 +173,7 @@ class ConversionQueue extends Notifier<ActiveConversion?> {
           await ref.read(platformFilesProvider).saveToFolder(output, pdfName(book.title), folder);
           savedTo = folder.name;
         } catch (_) {
-          problem = 'Kept in Folium, but it could not be saved to ${folder.name}. Use “Save a copy” instead.';
+          problem = 'Kept in Rubrium, but it could not be saved to ${folder.name}. Use “Save a copy” instead.';
         }
       }
       await _write(

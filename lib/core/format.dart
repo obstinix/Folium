@@ -1,4 +1,4 @@
-/// Every document type Folium recognises, and how the engine should open it.
+/// Every document type Rubrium recognises, and how the engine should open it.
 enum BookFormat {
   pdf('PDF', ['pdf'], engineKind: 'pdf'),
   epub('EPUB', ['epub'], engineKind: 'epub'),

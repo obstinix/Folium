@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Folium's own icons: 24-unit grid, square joins, one stroke weight. Drawn
+/// Rubrium's own icons: 24-unit grid, square joins, one stroke weight. Drawn
 /// from path data so that they stay sharp and share the ribbon and page motifs.
 enum FoliumIcon {
   library('M4 20V5h4v15 M8 20V8h4v12 M13.2 7.2l3.8-1 3.6 13.4-3.8 1z M3 20h12'),

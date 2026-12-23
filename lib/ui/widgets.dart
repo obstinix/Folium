@@ -7,7 +7,7 @@ import '../core/theme.dart';
 import '../storage/database.dart';
 import 'icons.dart';
 
-/// Folium's mark for "you are here": a ribbon that hangs further down a cover
+/// Rubrium's mark for "you are here": a ribbon that hangs further down a cover
 /// the further you have read, and marks saved pages in the reader.
 class RibbonPainter extends CustomPainter {
   const RibbonPainter(this.color, {this.extent = 1});

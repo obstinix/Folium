@@ -16,7 +16,7 @@ class OutputFolder {
 }
 
 /// System pickers and hand-offs. Files arrive as private copies in the cache,
-/// so Folium never needs permission to browse the device's storage.
+/// so Rubrium never needs permission to browse the device's storage.
 class PlatformFiles {
   PlatformFiles() {
     _channel.setMethodCallHandler((call) async {
@@ -27,7 +27,7 @@ class PlatformFiles {
   static const _channel = MethodChannel('folium/files');
   final _opened = StreamController<List<PickedFile>>.broadcast();
 
-  /// Files sent to Folium by other apps while it is running.
+  /// Files sent to Rubrium by other apps while it is running.
   Stream<List<PickedFile>> get opened => _opened.stream;
 
   /// Files that launched the app, handed over once.

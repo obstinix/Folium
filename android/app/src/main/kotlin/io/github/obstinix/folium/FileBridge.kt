@@ -173,7 +173,7 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : M
         return start(Intent.createChooser(process, null))
     }
 
-    /** Started as its own task, or it would wait underneath when Folium is left. */
+    /** Started as its own task, or it would wait underneath when Rubrium is left. */
     private fun start(intent: Intent): Boolean = try {
         activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true

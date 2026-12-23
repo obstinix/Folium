@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="Folium"
+        android:label="Rubrium"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
@@ -20,7 +20,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Open with Folium -->
+            <!-- Open with Rubrium -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -45,7 +45,7 @@
                 <data android:mimeType="text/rtf" />
                 <data android:mimeType="application/postscript" />
             </intent-filter>
-            <!-- Share to Folium. Ebooks are often sent as plain binary data. -->
+            <!-- Share to Rubrium. Ebooks are often sent as plain binary data. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
