@@ -164,7 +164,7 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : M
         }
     }
 
-    /** Copies shared documents into the cache; unreadable ones are reported with an empty path. */
+    /** Copies shared documents into the cache; unreadable ones are reported with an empty path, and whether the device is full. */
     private fun copyIn(uris: List<Uri>, done: (List<Map<String, String>>) -> Unit) {
         worker.execute {
             val copies = uris.map { uri ->
@@ -177,7 +177,7 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : M
                     mapOf("path" to file.path, "name" to name)
                 } catch (_: Exception) {
                     file.delete()
-                    mapOf("path" to "", "name" to name)
+                    mapOf("path" to "", "name" to name, "full" to "${incoming.usableSpace < RESERVE}")
                 }
             }
             activity.runOnUiThread { done(copies) }

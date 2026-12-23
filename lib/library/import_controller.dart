@@ -74,7 +74,12 @@ class ImportController extends Notifier<ImportProgress?> {
         state = ImportProgress(results.length, files.length, picked.name);
         results.add(
           picked.file.path.isEmpty
-              ? ImportFailed(picked.name, const Failure('The app that owns this file would not share it.'))
+              ? ImportFailed(
+                  picked.name,
+                  Failure(
+                    picked.deviceFull ? 'There is too little free storage on this device for this file.' : 'The app that owns this file would not share it.',
+                  ),
+                )
               : await ref.read(importerProvider).import(picked.file, name: picked.name, consume: true),
         );
       }

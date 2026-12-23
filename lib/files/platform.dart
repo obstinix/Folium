@@ -4,9 +4,14 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 class PickedFile {
-  const PickedFile(this.file, this.name);
+  const PickedFile(this.file, this.name, {this.deviceFull = false});
+
+  /// Has an empty path if the file could not be fetched.
   final File file;
   final String name;
+
+  /// Whether it could not be fetched for lack of storage.
+  final bool deviceFull;
 }
 
 class OutputFolder {
@@ -50,6 +55,7 @@ class PlatformFiles {
   Future<bool> define(String text) async => await _channel.invokeMethod<bool>('define', {'text': text}) ?? false;
 
   static List<PickedFile> _files(Object? raw) => [
-    for (final item in (raw as List?) ?? const []) PickedFile(File((item as Map)['path'] as String), item['name'] as String),
+    for (final item in (raw as List?) ?? const [])
+      PickedFile(File((item as Map)['path'] as String), item['name'] as String, deviceFull: item['full'] == 'true'),
   ];
 }

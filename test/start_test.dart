@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rubrium/core/state.dart';
 import 'package:rubrium/files/importer.dart';
+import 'package:rubrium/files/platform.dart';
 import 'package:rubrium/library/import_controller.dart';
 import 'package:rubrium/library/library_repository.dart';
 import 'package:rubrium/start.dart';
@@ -98,6 +99,14 @@ void main() {
     final sent = File('${library.temp.path}/sent')..writeAsStringSync('not a book');
     expect(await library.container.read(importerProvider).import(sent, name: 'a.xyz', consume: true), isA<ImportFailed>());
     expect(sent.existsSync(), isFalse);
+    await library.close();
+  });
+
+  test('a file that could not be fetched says why', () async {
+    await library.open();
+    final imports = library.container.read(importControllerProvider.notifier);
+    final results = await imports.add([PickedFile(File(''), 'a.epub'), PickedFile(File(''), 'b.epub', deviceFull: true)]);
+    expect([for (final r in results) (r as ImportFailed).failure.message], [contains('would not share'), contains('storage')]);
     await library.close();
   });
 

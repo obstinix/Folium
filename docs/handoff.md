@@ -6,7 +6,7 @@ For whoever continues this work. State of 23 December 2026, version 1.0.0+1, not
 
 - **Android:** complete. All thirteen formats are imported, read and converted by an automatic test on emulators with Android 7, 15 (tablet), 16 and 17, the last one with 16 KB memory pages. The main screens were checked by hand there. It has not been used on a physical phone.
 - **iOS:** builds without signing, and the same automatic test passes on an iPhone simulator. Nobody has used it by hand, on a simulator or a device. See [ios.md](ios.md).
-- **Tests:** 97 for the app, 50 for the engine, a [fuzz target](../packages/rubrium_engine/native/fuzz/README.md) for the native code, one device test covering every format.
+- **Tests:** 98 for the app, 50 for the engine, a [fuzz target](../packages/rubrium_engine/native/fuzz/README.md) for the native code, one device test covering every format.
 
 ## Checklist
 
