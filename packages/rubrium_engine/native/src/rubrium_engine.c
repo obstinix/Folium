@@ -11,6 +11,8 @@
 #include "mupdf/pdf.h"
 
 #define STORE_LIMIT (96u << 20)
+// More pages than any book has, even in huge type. A few words of CSS can claim billions.
+#define MAX_PAGES 1000000
 
 struct fe_doc {
   rubrium_memory memory;
@@ -93,10 +95,17 @@ static void drop_starts(fe_doc *d) {
   d->chapters = 0;
 }
 
+static int chapter_pages(fe_doc *d, int chapter) {
+  int n = fz_count_chapter_pages(d->ctx, d->doc, chapter);
+  if (n < 0 || n > MAX_PAGES) fz_throw(d->ctx, FZ_ERROR_LIMIT, "too many pages");
+  return n;
+}
+
 fe_doc *fe_open(const char *path, const char *kind, int32_t *status, char *message, int32_t message_size) {
   fe_doc *d = calloc(1, sizeof *d);
   fz_stream *stream = NULL;
   *status = FE_ERR_GENERIC;
+  if (message && message_size > 0) message[0] = 0;
   if (!d) return NULL;
   d->ctx = new_context(&d->memory);
   if (!d->ctx) {
@@ -175,7 +184,7 @@ int32_t fe_chapter_count(fe_doc *d) {
 
 int32_t fe_page_count(fe_doc *d, int32_t chapter) {
   int n = -1;
-  fz_try(d->ctx) n = fz_count_chapter_pages(d->ctx, d->doc, chapter);
+  fz_try(d->ctx) n = chapter_pages(d, chapter);
   fz_catch(d->ctx) fail(d);
   return n;
 }
@@ -309,8 +318,8 @@ static int ensure_starts(fe_doc *d, int chapter) {
     }
     if (chapter < 0 || chapter >= d->chapters) fz_throw(ctx, FZ_ERROR_ARGUMENT, "chapter out of range");
     if (!d->starts[chapter]) {
-      int pages = fz_count_chapter_pages(ctx, d->doc, chapter), total = 0;
-      table = malloc(sizeof(int) * (pages + 1));
+      int pages = chapter_pages(d, chapter), total = 0;
+      table = calloc((size_t)pages + 1, sizeof *table);
       if (!table) fz_throw(ctx, FZ_ERROR_SYSTEM, "out of memory");
       for (int i = 0; i < pages; i++) {
         table[i] = total;
@@ -383,7 +392,7 @@ int32_t fe_page_with_content(fe_doc *d, int32_t chapter, int32_t page, float y) 
   int i = page;
   fz_var(i);
   fz_try(ctx) {
-    int pages = fz_count_chapter_pages(ctx, d->doc, chapter);
+    int pages = chapter_pages(d, chapter);
     for (; i < pages; i++, y = -1e6f)
       if (has_content_below(d, chapter, i, y)) break;
   }
@@ -409,6 +418,7 @@ static void json_string(fz_context *ctx, fz_buffer *b, const char *s) {
 }
 
 // JSON has no way to write an infinite number, and a damaged file may hold one.
+// Printed with %f: MuPDF's %g writes .5, which is not JSON either.
 static float sane(float v) { return v > -1e6f && v < 1e6f ? v : 0; }
 
 static char *take_string(fz_context *ctx, fz_buffer *b) {
@@ -420,11 +430,24 @@ static char *take_string(fz_context *ctx, fz_buffer *b) {
   return s;
 }
 
+// A link into the document that leads nowhere must not cost the others.
+static fz_location resolve(fe_doc *d, const char *uri, float *x, float *y) {
+  fz_context *ctx = d->ctx;
+  fz_location loc = fz_make_location(-1, -1);
+  fz_var(loc);
+  fz_try(ctx) loc = fz_resolve_link(ctx, d->doc, uri, x, y);
+  fz_catch(ctx) {
+    fz_rethrow_if(ctx, FZ_ERROR_SYSTEM);
+    fz_report_error(ctx);
+  }
+  return loc;
+}
+
 static void outline_items(fe_doc *d, fz_buffer *b, fz_outline *node, int level, int *first) {
   fz_context *ctx = d->ctx;
   for (; node; node = node->next) {
     fz_location loc = node->page;
-    if (loc.page < 0 && node->uri && !fz_is_external_link(ctx, node->uri)) loc = fz_resolve_link(ctx, d->doc, node->uri, NULL, NULL);
+    if (loc.page < 0 && node->uri && !fz_is_external_link(ctx, node->uri)) loc = resolve(d, node->uri, NULL, NULL);
     if (node->title) {
       fz_append_printf(ctx, b, "%s{\"level\":%d,\"chapter\":%d,\"page\":%d,\"title\":", *first ? "" : ",", level, loc.chapter, loc.page);
       json_string(ctx, b, node->title);
@@ -476,9 +499,9 @@ char *fe_links_json(fe_doc *d, int32_t chapter, int32_t number) {
     for (fz_link *l = links; l; l = l->next) {
       int external = fz_is_external_link(ctx, l->uri);
       float y = 0;
-      fz_location loc = external ? fz_make_location(-1, -1) : fz_resolve_link(ctx, d->doc, l->uri, NULL, &y);
+      fz_location loc = external ? fz_make_location(-1, -1) : resolve(d, l->uri, NULL, &y);
       if (!(y > 0)) y = 0;
-      fz_append_printf(ctx, b, "%s{\"rect\":[%g,%g,%g,%g],\"chapter\":%d,\"page\":%d,\"y\":%g,\"uri\":", l == links ? "" : ",", sane(l->rect.x0), sane(l->rect.y0), sane(l->rect.x1), sane(l->rect.y1), loc.chapter, loc.page, sane(y));
+      fz_append_printf(ctx, b, "%s{\"rect\":[%.3f,%.3f,%.3f,%.3f],\"chapter\":%d,\"page\":%d,\"y\":%.3f,\"uri\":", l == links ? "" : ",", sane(l->rect.x0), sane(l->rect.y0), sane(l->rect.x1), sane(l->rect.y1), loc.chapter, loc.page, sane(y));
       json_string(ctx, b, external ? l->uri : "");
       fz_append_byte(ctx, b, '}');
     }
@@ -524,8 +547,10 @@ void fe_free(void *ptr) { free(ptr); }
 
 // --- PDF conversion -----------------------------------------------------------
 
-static int flat_page(fe_doc *d, fz_location loc) {
-  return loc.page < 0 ? -1 : fz_page_number_from_location(d->ctx, d->doc, loc);
+// The page of the finished PDF, or -1 if the target does not exist.
+static int flat_page(fe_doc *d, pdf_document *pdf, fz_location loc) {
+  int page = loc.page < 0 ? -1 : fz_page_number_from_location(d->ctx, d->doc, loc);
+  return page < pdf_count_pages(d->ctx, pdf) ? page : -1;
 }
 
 static void copy_outline(fe_doc *d, pdf_document *pdf, fz_outline_iterator *it, fz_outline *node, int depth) {
@@ -534,8 +559,8 @@ static void copy_outline(fe_doc *d, pdf_document *pdf, fz_outline_iterator *it, 
   fz_var(uri);
   for (; node; node = node->next) {
     fz_location loc = node->page;
-    if (loc.page < 0 && node->uri && !fz_is_external_link(ctx, node->uri)) loc = fz_resolve_link(ctx, d->doc, node->uri, NULL, NULL);
-    int page = flat_page(d, loc);
+    if (loc.page < 0 && node->uri && !fz_is_external_link(ctx, node->uri)) loc = resolve(d, node->uri, NULL, NULL);
+    int page = flat_page(d, pdf, loc);
     fz_outline_item item = {0};
     item.title = node->title ? node->title : "";
     uri = page >= 0 ? fz_format_link_uri(ctx, &pdf->super, fz_make_link_dest_xyz(0, page, node->x, node->y, 0)) : NULL;
@@ -606,7 +631,7 @@ static void copy_links(fe_doc *d, pdf_document *pdf, int chapter, int number, in
         uri = fz_strdup(ctx, l->uri);
       } else {
         float x = 0, y = 0;
-        int dest = flat_page(d, fz_resolve_link(ctx, d->doc, l->uri, &x, &y));
+        int dest = flat_page(d, pdf, resolve(d, l->uri, &x, &y));
         if (dest < 0) continue;
         uri = fz_format_link_uri(ctx, &pdf->super, fz_make_link_dest_xyz(0, dest, x, y, 0));
       }
@@ -639,7 +664,8 @@ int32_t fe_convert_to_pdf(fe_doc *d, const char *out_path, const char *title, co
     int chapters = fz_count_chapters(ctx, d->doc), total = 0, done = 0;
     for (int c = 0; c < chapters; c++) {
       if (progress && progress->cancel) fz_throw(ctx, FZ_ERROR_ABORT, "cancelled");
-      total += fz_count_chapter_pages(ctx, d->doc, c);
+      total += chapter_pages(d, c);
+      if (total > MAX_PAGES) fz_throw(ctx, FZ_ERROR_LIMIT, "too many pages");
     }
     if (total == 0) fz_throw(ctx, FZ_ERROR_FORMAT, "the document has no pages");
     if (progress) progress->total = total;

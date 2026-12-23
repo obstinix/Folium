@@ -37,7 +37,7 @@ Metadata can be corrected by hand for every format.
 
 **XPS, OXPS.** Tested with a file written by Windows and the same content in the standardised namespace. JPEG XR pictures are not drawn.
 
-**PostScript, EPS.** Run through Ghostscript once, at import, into a PDF. Programs have no access to files or other programs, may use 512 MB of memory, and are stopped after five minutes.
+**PostScript, EPS.** Run through Ghostscript once, at import, into a PDF. Programs have no access to files or other programs, may use 512 MB of memory and 1 GB of storage, and are stopped after five minutes.
 
 **CBZ, CBR.** Pages in natural order (2 before 10). CBR is tested with RAR4 (compressed) and RAR5 (stored); compressed RAR5 relies on libarchive's own tests. Archives with a password are refused, and so are CBR files that unpack to more than 2 GB or 20,000 pages.
 

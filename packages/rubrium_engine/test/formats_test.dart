@@ -352,6 +352,77 @@ void main() {
       });
     }
 
+    test('an archive with too many pages, or a huge file beside them, is refused', () {
+      Uint8List entry(String name, {bool hole = false}) {
+        final header = Uint8List(512);
+        void put(int at, String text) => header.setAll(at, ascii.encode(text));
+        put(0, name);
+        put(100, '0000644\x000000000\x000000000\x0000000000000\x0000000000000\x00        ${hole ? 'S' : '0'}');
+        put(257, 'ustar  ');
+        if (hole) put(386, '00620000000\x0000000000000');
+        if (hole) put(483, '00620000000');
+        put(148, '${header.fold(0, (a, b) => a + b).toRadixString(8).padLeft(6, '0')}\x00');
+        return header;
+      }
+
+      final many = BytesBuilder();
+      for (var i = 0; i < 20001; i++) {
+        many.add(entry('$i.png'));
+      }
+      many.add(Uint8List(1024));
+      final beside = [...entry('readme.txt', hole: true), ...entry('1.png'), ...Uint8List(1024)];
+      for (final (name, bytes) in [('many', many.takeBytes()), ('beside', beside)]) {
+        expect(() => rarToCbz(write('$name.cbr', bytes).path, '${temp.path}/$name.cbz'), fails(EngineFailure.tooLarge), reason: name);
+      }
+    });
+
+    test('a book cannot claim billions of pages', () {
+      final book = write(
+        'tall.xhtml',
+        ascii.encode('<html xmlns="http://www.w3.org/1999/xhtml"><body><div style="height:1000000000000px">x</div></body></html>'),
+      );
+      final doc = open(book.path, 'xhtml');
+      addTearDown(doc.close);
+      expect(() => doc.pageCount(0), throwsA(isA<EngineException>()));
+      expect(() => doc.pageStartOffset(0, 0), throwsA(isA<EngineException>()));
+      expect(() => doc.convertToPdf('${temp.path}/tall.pdf'), fails(EngineFailure.tooLarge));
+    });
+
+    test('a DjVu file whose details never come does not wait for ever', () {
+      // Its page needs a shared part, which needs another, which is missing.
+      final file = write(
+        'silent.djvu',
+        base64Decode(
+          'QVQmVEZPUk0AAADJREpWTURJUk0AAAA1gQADAAAATgAAAH4AAAC2///Zv5kePJAJPCFb4zi15hV0Oso/h7YLgWgGaivA8fgs9aOGsNcARk9STQAAAChESlZVSU5GTwAAAAoAZABkGAAsARYBSU5DTAAAAApzaGFyZWQuaWZmRk9STQAAADBESlZJSU5DTAAAAAVjLmlmZgBBTlRhAAAAFihtZXRhZGF0YSAodGl0bGUgIlQiKSlGT1JNAAAAF0RKVklJTkNMAAAAC21pc3NpbmcuaWZm',
+        ),
+      );
+      final clock = Stopwatch()..start();
+      final doc = EngineDocument.open(file.path, 'djvu');
+      addTearDown(doc.close);
+      expect(doc.metadata()['title'], isNull);
+      try {
+        doc.render(0, 0, scale: 1, x: 0, y: 0, width: 24, height: 24);
+      } on EngineException {
+        // Refusing it is fine.
+      }
+      expect(clock.elapsed, lessThan(const Duration(seconds: 20)));
+    });
+
+    test('PostScript is stopped in its closing steps too', () {
+      final ps = write(
+        'closing.ps',
+        ascii.encode('%!PS\n<< /EndPage { exch pop 2 eq { { } loop } { true } ifelse } >> setpagedevice\n72 72 moveto 200 200 lineto stroke showpage\n'),
+      );
+      final clock = Stopwatch()..start();
+      expect(
+        () => postScriptToPdf(ps.path, '${temp.path}/closing.pdf', tempDir: temp.path, limit: const Duration(seconds: 1)),
+        throwsA(isA<EngineException>().having((e) => e.detail, 'detail', contains('gave up'))),
+      );
+      expect(clock.elapsed, lessThan(const Duration(seconds: 25)));
+      final next = write('next.ps', ascii.encode('%!PS\n72 72 moveto 200 200 lineto stroke showpage\n'));
+      postScriptToPdf(next.path, '${temp.path}/next.pdf', tempDir: temp.path);
+    }, timeout: const Timeout(Duration(minutes: 1)));
+
     test('PostScript cannot take all the memory', () {
       final ps = write('greedy.ps', ascii.encode('%!\n/keep 100000 array def 0 1 99999 { keep exch 65000 string put } for showpage\n'));
       final clock = Stopwatch()..start();
@@ -371,6 +442,25 @@ void main() {
       for (var i = 0; i < 6; i++) Isolate.run(() => layOutRepeatedly(books[i % 2].$1, books[i % 2].$2, 6)),
     ]);
     expect(found, [for (var i = 0; i < 6; i++) expected[i % 2]]);
+  });
+
+  test('links keep their place, and a broken one does not cost the others', () {
+    String link(String rect, String action) => '<</Type/Annot/Subtype/Link/Rect[$rect]/A<</S/URI/URI($action)>>>>';
+    final file = File('${temp.path}/links.pdf')
+      ..writeAsStringSync(
+        '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R/URI<</Base()>>/Outlines 4 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+        '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/Annots[${link('0.5 0.25 100 100', 'https://example.org')}${link('1 1 9 9', '#page=999999&zoom=100,0,0')}${link('2 2 9 9', 'https://example.com')}]>>endobj\n'
+        '4 0 obj<</Type/Outlines/First 5 0 R/Last 5 0 R/Count 1>>endobj\n5 0 obj<</Title(Nowhere)/Parent 4 0 R/A<</S/URI/URI(#page=999999&view=Fit)>>>>endobj\ntrailer<</Root 1 0 R>>\n',
+      );
+    final doc = EngineDocument.open(file.path, 'pdf');
+    addTearDown(doc.close);
+    final links = doc.links(0, 0);
+    expect(links.map((l) => l.uri), containsAll(['https://example.org', 'https://example.com']));
+    expect(links.first.left, closeTo(0.5, 0.001));
+    doc.convertToPdf('${temp.path}/links-out.pdf');
+    final copy = EngineDocument.open('${temp.path}/links-out.pdf', 'pdf');
+    addTearDown(copy.close);
+    expect(copy.outline().single.title, 'Nowhere');
   });
 
   test('positions survive a change of layout', () {

@@ -6,6 +6,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <sys/statvfs.h>
+#endif
 
 #include "iapi.h"
 #include "ierrors.h"
@@ -23,9 +28,19 @@ static void index_resources(void) {
   for (uint32_t i = 0; i < count; i++) gs_romfs[i] = rubrium_gs_resources + rubrium_gs_resources[i + 1] / 4;
 }
 
+// A program can write without end, most of it to temporary files that no longer
+// have a name. So the free space tells: it may shrink by this much, and this much
+// has to be left.
+#define MAX_WRITTEN ((int64_t)1 << 30)
+#define MIN_ROOM ((int64_t)50 << 20)
+#define CLOSING 10
+
 typedef struct {
-  time_t deadline;
-  int timed_out;
+  int64_t checked;       // the second of the last check
+  int64_t used, limit;   // seconds
+  int stopped;  // FP_TIMEOUT or FP_TOO_LARGE
+  const char *temp_dir;
+  int64_t room;  // free space at the start, or -1
   char *message;
   int32_t size, length;
 } job;
@@ -48,10 +63,45 @@ static int hear(void *handle, const char *text, int length) {
 // Ghostscript asks this regularly when built with CHECK_INTERRUPTS. The answer
 // is a fatal error, which a PostScript program cannot catch and ignore.
 static job *current;
+
+// Not the time of day, which may be corrected meanwhile.
+static int64_t seconds(void) {
+#if defined(_WIN32)
+  return (int64_t)(GetTickCount64() / 1000);
+#else
+  struct timespec t;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  return t.tv_sec;
+#endif
+}
+
+static int64_t free_space(const char *dir) {
+#if defined(_WIN32)
+  ULARGE_INTEGER bytes;
+  return GetDiskFreeSpaceExA(dir, &bytes, NULL, NULL) ? (int64_t)bytes.QuadPart : -1;
+#else
+  struct statvfs disk;
+  return statvfs(dir, &disk) ? -1 : (int64_t)disk.f_bavail * (int64_t)disk.f_frsize;
+#endif
+}
+
+static int writes_too_much(const job *j) {
+  int64_t room = free_space(j->temp_dir);
+  return j->room >= 0 && room >= 0 && (room < MIN_ROOM || j->room - room > MAX_WRITTEN);
+}
+
 int gp_check_interrupts(const void *memory) {
-  if (!current || time(NULL) <= current->deadline) return 0;
-  current->timed_out = 1;
-  return gs_error_Fatal;
+  job *j = current;
+  if (!j) return 0;
+  int64_t now = seconds();
+  if (now != j->checked) {
+    // A long gap means that the system had frozen the app.
+    j->used += now - j->checked > 5 ? 1 : now - j->checked;
+    j->checked = now;
+    if (j->used > j->limit) j->stopped = FP_TIMEOUT;
+    else if (writes_too_much(j)) j->stopped = FP_TOO_LARGE;
+  }
+  return j->stopped ? gs_error_Fatal : 0;
 }
 
 int32_t fp_postscript_to_pdf(const char *in_path, const char *out_path, const char *temp_dir, int32_t max_seconds, char *message, int32_t size) {
@@ -61,23 +111,27 @@ int32_t fp_postscript_to_pdf(const char *in_path, const char *out_path, const ch
 #if defined(_WIN32)
   _putenv_s("TEMP", temp_dir);
 #else
-  setenv("TMPDIR", temp_dir, 1);
+  // Changing the environment is unsafe while other threads read it, so only once.
+  const char *set = getenv("TMPDIR");
+  if (!set || strcmp(set, temp_dir)) setenv("TMPDIR", temp_dir, 1);
 #endif
 
   // A percent sign in the output name would be taken for a page number.
-  char *output = malloc(strlen(out_path) * 2 + 16);
+  static const char option[] = "-sOutputFile=";
+  char *output = malloc(strlen(out_path) * 2 + sizeof option);
   void *gs = NULL;
   int32_t status = FP_FAILED;
   if (size > 0) message[0] = 0;
   if (!output) goto done;
-  char *to = output + sprintf(output, "-sOutputFile=");
+  memcpy(output, option, sizeof option);
+  char *to = output + sizeof option - 1;
   for (const char *from = out_path; *from; from++) {
     if (*from == '%') *to++ = '%';
     *to++ = *from;
   }
   *to = 0;
 
-  job j = {time(NULL) + max_seconds, 0, message, size, 0};
+  job j = {seconds(), 0, max_seconds, 0, temp_dir, free_space(temp_dir), message, size, 0};
   if (gsapi_new_instance(&gs, &j) < 0) goto done;
   current = &j;
   gsapi_set_stdio(gs, no_input, hear, hear);
@@ -86,11 +140,17 @@ int32_t fp_postscript_to_pdf(const char *in_path, const char *out_path, const ch
   char *args[] = {"gs", "-q", "-K524288", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-dEPSCrop", "-dPDFSTOPONERROR",
                   "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.7", "-dAutoRotatePages=/None", "-dSubsetFonts=true", output, "-f", (char *)in_path};
   int code = gsapi_init_with_args(gs, sizeof args / sizeof *args, args);
-  current = NULL;
+  // Closing runs parts of the program once more, so the watch goes on. There is
+  // some time to finish the file, or to clean up after a stop.
+  int stopped = j.stopped;
+  j.stopped = 0;
+  if (stopped || j.limit - j.used < CLOSING) j.limit = j.used + CLOSING;
   int closed = gsapi_exit(gs);
-  if (j.timed_out) status = FP_TIMEOUT;
+  if (!stopped) stopped = j.stopped;
+  if (stopped) status = stopped;
   else if ((code == 0 || code == gs_error_Quit) && closed >= 0) status = FP_OK;
   gsapi_delete_instance(gs);
+  current = NULL;
 
 done:
   free(output);

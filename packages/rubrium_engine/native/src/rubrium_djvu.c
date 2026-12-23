@@ -4,7 +4,12 @@
 #include "rubrium_djvu.h"
 
 #include <math.h>
+#include <stdint.h>
 #include <string.h>
+#include <time.h>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 
 #include "libdjvu/ddjvuapi.h"
 #include "libdjvu/miniexp.h"
@@ -15,6 +20,7 @@ typedef struct {
   ddjvu_document_t *ddoc;
   int page_count;
   int full_resolution;
+  int silent;  // some detail never came
 } djvu_doc;
 
 typedef struct {
@@ -23,9 +29,59 @@ typedef struct {
   int width, height, dpi;
 } djvu_page;
 
-static void pump(ddjvu_context_t *dctx, int wait) {
-  if (wait) ddjvu_message_wait(dctx);
-  while (ddjvu_message_peek(dctx)) ddjvu_message_pop(dctx);
+// The decoder works on threads of its own and reports through messages. For some
+// damaged files the answer never comes: it falls silent, or repeats an error for
+// ever. So waiting has an end, soon for things a book can do without, late for its
+// pages, which may take their time.
+enum { EXTRAS_MS = 5000, PAGES_MS = 60000 };
+
+typedef struct {
+  int64_t waited, last;
+} patience;
+
+static int64_t now_ms(void) {
+#if defined(_WIN32)
+  return (int64_t)GetTickCount64();
+#else
+  struct timespec t;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  return (int64_t)t.tv_sec * 1000 + t.tv_nsec / 1000000;
+#endif
+}
+
+static void nap(void) {
+#if defined(_WIN32)
+  Sleep(1);
+#else
+  struct timespec t = {0, 1000000};
+  nanosleep(&t, NULL);
+#endif
+}
+
+// Takes the next messages. Returns 0 once waiting has taken `limit` in all.
+static int pump(djvu_doc *doc, patience *p, int limit) {
+  for (;;) {
+    int64_t now = now_ms();
+    // A long gap means that the system had frozen the app, decoder included.
+    if (p->last) p->waited += now - p->last < 100 ? now - p->last : 100;
+    p->last = now;
+    if (p->waited >= limit) return 0;
+    if (ddjvu_message_peek(doc->dctx)) break;
+    nap();
+  }
+  while (ddjvu_message_peek(doc->dctx)) ddjvu_message_pop(doc->dctx);
+  return 1;
+}
+
+// For details, contents and text. If one of them does not come, the others get less time.
+static int wait_for_extras(djvu_doc *doc, patience *p) {
+  if (pump(doc, p, doc->silent ? 500 : EXTRAS_MS)) return 1;
+  doc->silent = 1;
+  return 0;
+}
+
+static void wait_for_page(fz_context *ctx, djvu_doc *doc, patience *p) {
+  if (!pump(doc, p, PAGES_MS)) fz_throw(ctx, FZ_ERROR_FORMAT, "the DjVu decoder does not answer");
 }
 
 static void djvu_drop_document(fz_context *ctx, fz_document *doc_) {
@@ -47,7 +103,11 @@ static int djvu_lookup_metadata(fz_context *ctx, fz_document *doc_, const char *
   if (!want) return -1;
   int result = -1;
   miniexp_t anno;
-  while ((anno = ddjvu_document_get_anno(doc->ddoc, 1)) == miniexp_dummy) pump(doc->dctx, 1);
+  patience p = {0};
+  // This list, unlike the others, is not protected from the garbage collector,
+  // which another document may start on its thread.
+  minilisp_acquire_gc_lock(miniexp_nil);
+  while ((anno = ddjvu_document_get_anno(doc->ddoc, 1)) == miniexp_dummy && wait_for_extras(doc, &p)) {}
   if (miniexp_consp(anno)) {
     miniexp_t *keys = ddjvu_anno_get_metadata_keys(anno);
     for (int i = 0; keys && keys[i]; i++) {
@@ -60,12 +120,14 @@ static int djvu_lookup_metadata(fz_context *ctx, fz_document *doc_, const char *
     free(keys);
     ddjvu_miniexp_release(doc->ddoc, anno);
   }
+  minilisp_release_gc_lock(miniexp_nil);
   return result;
 }
 
 static fz_outline *read_outline(fz_context *ctx, djvu_doc *doc, miniexp_t list, int depth) {
   fz_outline *head = NULL, **tail = &head;
   if (depth > 32) return NULL;
+  fz_var(head);
   fz_try(ctx) {
     for (; miniexp_consp(list); list = miniexp_cdr(list)) {
       miniexp_t item = miniexp_car(list);
@@ -94,8 +156,9 @@ static fz_outline *read_outline(fz_context *ctx, djvu_doc *doc, miniexp_t list, 
 static fz_outline *djvu_load_outline(fz_context *ctx, fz_document *doc_) {
   djvu_doc *doc = (djvu_doc *)doc_;
   miniexp_t exp;
+  patience p = {0};
   fz_outline *outline = NULL;
-  while ((exp = ddjvu_document_get_outline(doc->ddoc)) == miniexp_dummy) pump(doc->dctx, 1);
+  while ((exp = ddjvu_document_get_outline(doc->ddoc)) == miniexp_dummy && wait_for_extras(doc, &p)) {}
   if (!miniexp_consp(exp)) return NULL;
   fz_try(ctx) outline = read_outline(ctx, doc, miniexp_cdr(exp), 0);
   fz_always(ctx) ddjvu_miniexp_release(doc->ddoc, exp);
@@ -134,6 +197,7 @@ static fz_image *render_image(fz_context *ctx, djvu_doc *doc, djvu_page *page, i
   fz_pixmap *pix = NULL;
   fz_image *image = NULL;
   fz_compressed_buffer *cbuf = NULL;
+  patience p = {0};
   if (!dpage) fz_throw(ctx, FZ_ERROR_FORMAT, "cannot decode DjVu page");
   fz_var(format);
   fz_var(buffer);
@@ -141,7 +205,7 @@ static fz_image *render_image(fz_context *ctx, djvu_doc *doc, djvu_page *page, i
   fz_var(image);
   fz_var(cbuf);
   fz_try(ctx) {
-    while (!ddjvu_page_decoding_done(dpage)) pump(doc->dctx, 1);
+    while (!ddjvu_page_decoding_done(dpage)) wait_for_page(ctx, doc, &p);
     if (ddjvu_page_decoding_error(dpage)) fz_throw(ctx, FZ_ERROR_FORMAT, "DjVu page %d is damaged", page->number + 1);
     int bitonal = doc->full_resolution && ddjvu_page_get_type(dpage) == DDJVU_PAGETYPE_BITONAL;
     limit_size(&w, &h, bitonal ? BITONAL_LIMIT : COLOUR_LIMIT);
@@ -227,9 +291,10 @@ static void add_text(fz_context *ctx, djvu_page *page, fz_text *text, fz_font *f
 
 static void run_text_layer(fz_context *ctx, djvu_doc *doc, djvu_page *page, fz_device *dev, fz_matrix ctm) {
   miniexp_t exp;
+  patience p = {0};
   fz_text *text = NULL;
   fz_font *font = NULL;
-  while ((exp = ddjvu_document_get_pagetext(doc->ddoc, page->number, "word")) == miniexp_dummy) pump(doc->dctx, 1);
+  while ((exp = ddjvu_document_get_pagetext(doc->ddoc, page->number, "word")) == miniexp_dummy && wait_for_extras(doc, &p)) {}
   if (!miniexp_consp(exp)) return;
   fz_var(text);
   fz_var(font);
@@ -272,8 +337,9 @@ static fz_page *djvu_load_page(fz_context *ctx, fz_document *doc_, int chapter, 
   djvu_doc *doc = (djvu_doc *)doc_;
   ddjvu_pageinfo_t info;
   ddjvu_status_t status;
+  patience p = {0};
   if (number < 0 || number >= doc->page_count) fz_throw(ctx, FZ_ERROR_ARGUMENT, "page out of range");
-  while ((status = ddjvu_document_get_pageinfo(doc->ddoc, number, &info)) < DDJVU_JOB_OK) pump(doc->dctx, 1);
+  while ((status = ddjvu_document_get_pageinfo(doc->ddoc, number, &info)) < DDJVU_JOB_OK) wait_for_page(ctx, doc, &p);
   if (status != DDJVU_JOB_OK || info.width <= 0 || info.height <= 0) fz_throw(ctx, FZ_ERROR_FORMAT, "DjVu page %d is damaged", number + 1);
   djvu_page *page = fz_new_derived_page(ctx, djvu_page, doc_);
   page->super.bound_page = djvu_bound_page;
@@ -293,13 +359,14 @@ fz_document *rubrium_djvu_open(fz_context *ctx, const char *path) {
   doc->super.load_outline = djvu_load_outline;
   doc->super.lookup_metadata = djvu_lookup_metadata;
   doc->super.resolve_link_dest = djvu_resolve_link_dest;
+  patience p = {0};
   fz_try(ctx) {
     doc->dctx = ddjvu_context_create("rubrium");
     if (!doc->dctx) fz_throw(ctx, FZ_ERROR_LIBRARY, "cannot start the DjVu decoder");
     ddjvu_cache_set_size(doc->dctx, 32 << 20);
     doc->ddoc = ddjvu_document_create_by_filename_utf8(doc->dctx, path, 1);
     if (!doc->ddoc) fz_throw(ctx, FZ_ERROR_FORMAT, "not a DjVu document");
-    while (!ddjvu_document_decoding_done(doc->ddoc)) pump(doc->dctx, 1);
+    while (!ddjvu_document_decoding_done(doc->ddoc)) wait_for_page(ctx, doc, &p);
     if (ddjvu_document_decoding_error(doc->ddoc)) fz_throw(ctx, FZ_ERROR_FORMAT, "not a readable DjVu document");
     // Only an index: the pages are in other files, which are not here.
     ddjvu_document_type_t type = ddjvu_document_get_type(doc->ddoc);

@@ -39,6 +39,7 @@ void postScriptToPdf(String input, String output, {required String tempDir, Dura
     messageSize,
   );
   if (status == 0) return;
+  if (status == 4) throw const EngineException(EngineFailure.tooLarge, 'the program writes too much');
   // The interpreter echoes text from the file, which need not be UTF-8.
   final bytes = message.cast<Uint8>().asTypedList(messageSize);
   final end = bytes.indexOf(0);

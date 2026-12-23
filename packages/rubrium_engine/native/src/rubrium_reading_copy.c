@@ -105,6 +105,8 @@ static int is_page(const char *name) {
   const char *dot = strrchr(name, '.');
   base = base ? base + 1 : name;
   if (!dot || base[0] == '.' || strstr(name, "__MACOSX")) return 0;
+  // Nothing unpacks the copy, but no honest comic has such names either.
+  if (strlen(name) > 1000 || strstr(name, "../") || strstr(name, "..\\")) return 0;
   for (size_t i = 0; i < sizeof extensions / sizeof *extensions; i++)
     if (!fz_strcasecmp(dot, extensions[i])) return 1;
   return 0;
@@ -123,6 +125,10 @@ static int64_t file_size(fz_context *ctx, const char *path) {
   return size;
 }
 
+static int too_much(int64_t total, int64_t packed) {
+  return total > MAX_TOTAL || (total > ALWAYS_ALLOWED && total / MAX_GROWTH > packed);
+}
+
 int32_t fe_rar_to_cbz(const char *in_path, const char *out_path, fe_progress *progress, char *message, int32_t size) {
   rubrium_memory memory;
   fz_context *ctx = rubrium_new_context(&memory, FZ_STORE_DEFAULT);
@@ -130,7 +136,7 @@ int32_t fe_rar_to_cbz(const char *in_path, const char *out_path, fe_progress *pr
   struct archive_entry *entry;
   fz_zip_writer *zip = NULL;
   fz_buffer *buffer = NULL;
-  int status = FE_OK, pages = 0, r;
+  int status = FE_OK, pages = 0, entries = 0, r;
   int64_t total = 0, packed = 0;
   if (!ctx || !a) {
     if (a) archive_read_free(a);
@@ -146,6 +152,7 @@ int32_t fe_rar_to_cbz(const char *in_path, const char *out_path, fe_progress *pr
   fz_var(zip);
   fz_var(buffer);
   fz_var(pages);
+  fz_var(entries);
   fz_var(status);
   fz_var(total);
   fz_var(packed);
@@ -167,14 +174,29 @@ int32_t fe_rar_to_cbz(const char *in_path, const char *out_path, fe_progress *pr
         status = FE_ERR_PASSWORD;
         fz_throw(ctx, FZ_ERROR_FORMAT, "the archive is password protected");
       }
-      if (!name || archive_entry_filetype(entry) == AE_IFDIR || !(is_page(name) || strstr(name, "ComicInfo.xml"))) continue;
+      if (!name || archive_entry_filetype(entry) == AE_IFDIR) continue;
+      const char *slash = strrchr(name, '/');
+      int info = !strcmp(slash ? slash + 1 : name, "ComicInfo.xml");
+      if (!is_page(name) && !info) {
+        // It may still have to be unpacked to reach what comes after it.
+        if (archive_entry_size_is_set(entry) && archive_entry_size(entry) > 0) total += archive_entry_size(entry) < MAX_TOTAL ? archive_entry_size(entry) : MAX_TOTAL;
+        if (too_much(total, packed)) {
+          status = FE_ERR_TOO_LARGE;
+          fz_throw(ctx, FZ_ERROR_LIMIT, "this archive unpacks to too much");
+        }
+        continue;
+      }
+      if (++entries > MAX_PAGES) {
+        status = FE_ERR_TOO_LARGE;
+        fz_throw(ctx, FZ_ERROR_LIMIT, "this archive has too many pages");
+      }
       buffer = fz_new_buffer(ctx, 1 << 16);
       unsigned char chunk[32768];
       la_ssize_t got;
       while ((got = archive_read_data(a, chunk, sizeof chunk)) > 0) {
         fz_append_data(ctx, buffer, chunk, (size_t)got);
         total += got;
-        if (buffer->len > MAX_ENTRY || total > MAX_TOTAL || pages >= MAX_PAGES || (total > ALWAYS_ALLOWED && total / MAX_GROWTH > packed)) {
+        if (buffer->len > MAX_ENTRY || too_much(total, packed)) {
           status = FE_ERR_TOO_LARGE;
           fz_throw(ctx, FZ_ERROR_LIMIT, "this archive unpacks to too much");
         }
@@ -183,10 +205,10 @@ int32_t fe_rar_to_cbz(const char *in_path, const char *out_path, fe_progress *pr
         status = FE_ERR_CORRUPT;
         fz_throw(ctx, FZ_ERROR_FORMAT, "a page in this archive is damaged");
       }
-      fz_write_zip_entry(ctx, zip, name, buffer, 0);
+      if (buffer->len > 0) fz_write_zip_entry(ctx, zip, name, buffer, 0);
+      if (is_page(name) && buffer->len > 0) pages++;
       fz_drop_buffer(ctx, buffer);
       buffer = NULL;
-      if (is_page(name)) pages++;
       if (progress) progress->done = pages;
     }
     if (r != ARCHIVE_EOF) {
