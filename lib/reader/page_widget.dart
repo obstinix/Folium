@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:rubrium_engine/rubrium_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +31,7 @@ class ReaderPage extends StatefulWidget {
     required this.marks,
     required this.onTap,
     this.visible = true,
+    this.oneAtATime = false,
     this.zoom,
   });
 
@@ -39,6 +41,10 @@ class ReaderPage extends StatefulWidget {
   final List<Mark> marks;
   final ValueChanged<PageTap> onTap;
   final bool visible;
+
+  /// Whether this page replaces another when it becomes [visible]. A screen
+  /// reader then goes on reading here.
+  final bool oneAtATime;
 
   /// Magnification applied around this page, used to redraw it sharply.
   final ValueNotifier<PageZoom>? zoom;
@@ -63,6 +69,7 @@ class _ReaderPageState extends State<ReaderPage> {
   late int _epoch = widget.controller.epoch;
   int _detailRequest = 0;
   bool _failed = false;
+  final _words = GlobalKey();
 
   ReaderController get _book => widget.controller;
   double get _scale => widget.width / _book.pageSize(widget.page).width;
@@ -79,6 +86,9 @@ class _ReaderPageState extends State<ReaderPage> {
   @override
   void didUpdateWidget(ReaderPage old) {
     super.didUpdateWidget(old);
+    if (widget.oneAtATime && widget.visible && !old.visible && MediaQuery.accessibleNavigationOf(context)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _words.currentContext?.findRenderObject()?.sendSemanticsEvent(const FocusSemanticEvent()));
+    }
     if (old.zoom != widget.zoom) {
       old.zoom?.removeListener(_loadDetail);
       widget.zoom?.addListener(_loadDetail);
@@ -322,6 +332,7 @@ class _ReaderPageState extends State<ReaderPage> {
             onLongPressStart: _startSelection,
             onLongPressMoveUpdate: _extendSelection,
             child: Semantics(
+              key: _words,
               label: info == null
                   ? null
                   : info.text.length < 1

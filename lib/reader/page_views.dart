@@ -11,11 +11,18 @@ import 'reader_controller.dart';
 /// Stops at the first page. The last page is handled by the item count; the
 /// first cannot be, because pages before the anchor have lower indices.
 class _BoundedPhysics extends ScrollPhysics {
-  const _BoundedPhysics(this.firstPage, {super.parent});
+  const _BoundedPhysics(this.firstPage, this.atOnce, {super.parent});
   final int Function() firstPage;
 
+  /// Whether a turned page is in place at once. A screen reader does not wait
+  /// for one that glides, and turns another.
+  final bool Function() atOnce;
+
   @override
-  _BoundedPhysics applyTo(ScrollPhysics? ancestor) => _BoundedPhysics(firstPage, parent: buildParent(ancestor));
+  _BoundedPhysics applyTo(ScrollPhysics? ancestor) => _BoundedPhysics(firstPage, atOnce, parent: buildParent(ancestor));
+
+  @override
+  SpringDescription get spring => atOnce() ? SpringDescription.withDampingRatio(mass: 1, stiffness: 1e6) : super.spring;
 
   @override
   double applyBoundaryConditions(ScrollMetrics position, double value) {
@@ -62,6 +69,7 @@ class _PagedViewState extends State<PagedView> {
   late PageController _pages = PageController(initialPage: widget.controller.index);
   late int _generation = widget.controller.generation;
   bool _zoomed = false;
+  bool _screenReader = false;
 
   @override
   void initState() {
@@ -88,10 +96,16 @@ class _PagedViewState extends State<PagedView> {
     super.dispose();
   }
 
+  /// Which page is in view, in parts of a page while one is being turned.
+  double get _position {
+    final known = _pages.positions.length == 1 && _pages.position.hasContentDimensions;
+    return known ? _pages.page! : widget.controller.index.toDouble();
+  }
+
   void _turn(int step) {
     final target = widget.controller.index + step;
     if (!_pages.hasClients || widget.controller.refAt(target) == null) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (_screenReader || MediaQuery.disableAnimationsOf(context)) {
       _pages.jumpToPage(target);
     } else {
       unawaited(_pages.animateToPage(target, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic));
@@ -101,39 +115,55 @@ class _PagedViewState extends State<PagedView> {
   @override
   Widget build(BuildContext context) {
     final book = widget.controller;
+    _screenReader = MediaQuery.accessibleNavigationOf(context);
     return PageView.builder(
       key: ValueKey(_generation),
       controller: _pages,
-      physics: _zoomed ? const NeverScrollableScrollPhysics() : _BoundedPhysics(() => book.first),
+      physics: _zoomed ? const NeverScrollableScrollPhysics() : _BoundedPhysics(() => book.first, () => _screenReader),
       allowImplicitScrolling: true,
       itemCount: book.last + 1,
       onPageChanged: book.settle,
       itemBuilder: (context, index) {
         final page = book.refAt(index);
         if (page == null) return ColoredBox(color: book.style.theme.paper);
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            if (book.reflowable) {
-              return Stack(
-                children: [
-                  ReaderPage(controller: book, page: page, width: constraints.maxWidth, marks: widget.marks, onTap: widget.onTap, visible: index == book.index),
-                  Positioned(left: 0, right: 0, bottom: 0, child: IgnorePointer(child: widget.footer(page))),
-                ],
+        // A screen reader that finds the next page before any of it is in sight
+        // stays on this one. One that does not find it as soon as it moves in
+        // turns a second time.
+        return AnimatedBuilder(
+          animation: _pages,
+          builder: (_, child) => ExcludeSemantics(excluding: (index - _position).abs() > 0.999, child: child),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (book.reflowable) {
+                return Stack(
+                  children: [
+                    ReaderPage(
+                      controller: book,
+                      page: page,
+                      width: constraints.maxWidth,
+                      marks: widget.marks,
+                      onTap: widget.onTap,
+                      visible: index == book.index,
+                      oneAtATime: true,
+                    ),
+                    Positioned(left: 0, right: 0, bottom: 0, child: IgnorePointer(child: widget.footer(page))),
+                  ],
+                );
+              }
+              return ZoomablePage(
+                controller: book,
+                page: page,
+                area: constraints.biggest,
+                insets: widget.insets,
+                marks: widget.marks,
+                visible: index == book.index,
+                onTap: widget.onTap,
+                onZoomed: (zoomed) {
+                  if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
+                },
               );
-            }
-            return ZoomablePage(
-              controller: book,
-              page: page,
-              area: constraints.biggest,
-              insets: widget.insets,
-              marks: widget.marks,
-              visible: index == book.index,
-              onTap: widget.onTap,
-              onZoomed: (zoomed) {
-                if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
-              },
-            );
-          },
+            },
+          ),
         );
       },
     );
@@ -262,6 +292,7 @@ class _ZoomablePageState extends State<ZoomablePage> with SingleTickerProviderSt
                 marks: widget.marks,
                 onTap: _tap,
                 visible: widget.visible,
+                oneAtATime: true,
                 zoom: _zoom,
               ),
             ),
