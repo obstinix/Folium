@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rubrium/core/failure.dart';
 import 'package:rubrium/core/theme.dart';
@@ -11,6 +11,7 @@ import 'package:rubrium/reader/reader_controller.dart';
 import 'package:rubrium/reader/reading_clock.dart';
 import 'package:rubrium/reader/reading_style.dart';
 import 'package:rubrium/reader/sentences.dart';
+import 'package:rubrium/reader/speech.dart';
 import 'package:rubrium/journal/reading_stats.dart';
 import 'package:rubrium/storage/database.dart';
 
@@ -253,6 +254,46 @@ void main() {
             }
             await reader.close();
           }
+        }));
+
+    testWidgets('reading aloud waits for the reader after the app was frozen', (tester) => tester.runAsync(() async {
+          final spoken = <String>[];
+          var said = Completer<int>();
+          const channel = MethodChannel('flutter_tts');
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+            if (call.method != 'speak') return 1;
+            spoken.add('${call.arguments is Map ? (call.arguments as Map)['text'] : call.arguments}');
+            return (said = Completer<int>()).future;
+          });
+          addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+          Future<void> saying(int count) async {
+            for (var i = 0; i < 200 && spoken.length < count; i++) {
+              await Future<void>.delayed(const Duration(milliseconds: 10));
+            }
+            expect(spoken, hasLength(count));
+          }
+
+          final reader = await open(await library.bring('sample.epub'));
+          var now = DateTime(2026, 1, 1, 20);
+          final speech = SpeechController(reader, rate: 0.5, onSentence: () {}, now: () => now);
+          await speech.start((chapter: 1, page: 0));
+          await saying(1);
+          now = now.add(const Duration(seconds: 6));
+          said.complete(1);
+          await saying(2);
+          expect(speech.playing, isTrue);
+
+          now = now.add(const Duration(hours: 3));
+          said.complete(1);
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          expect(spoken, hasLength(2), reason: 'it must not go on by itself');
+          expect((speech.active, speech.playing), (true, false));
+
+          speech.resume();
+          await saying(3);
+          expect({...spoken}, hasLength(3), reason: 'it goes on with the next sentence');
+          speech.dispose();
+          await reader.close();
         }));
 
     testWidgets('locked PDFs ask for their password', (tester) => tester.runAsync(() async {

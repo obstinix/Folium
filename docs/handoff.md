@@ -1,12 +1,12 @@
 # Handoff
 
-For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not released.
+For whoever continues this work. State of 23 December 2026, version 1.0.0+1, not released.
 
 ## Where things stand
 
-- **Android:** complete. All thirteen formats are imported, read and converted by an automatic test on an Android 16 emulator, and the main screens were checked by hand there. It has not been used on a physical phone.
+- **Android:** complete. All thirteen formats are imported, read and converted by an automatic test on emulators with Android 7, 15 (tablet), 16 and 17, the last one with 16 KB memory pages. The main screens were checked by hand there. It has not been used on a physical phone.
 - **iOS:** builds without signing, and the same automatic test passes on an iPhone simulator. Nobody has used it by hand, on a simulator or a device. See [ios.md](ios.md).
-- **Tests:** 72 for the app, 32 for the engine, one device test covering every format.
+- **Tests:** 91 for the app, 39 for the engine, one device test covering every format.
 
 ## Checklist
 
@@ -25,7 +25,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 ### Partly done
 - [ ] AZW: tested only with a MOBI file under that name
 - [ ] CBR: compressed RAR5 not tested with a real comic
-- [ ] Reading aloud: tried on the emulator's voice only
+- [ ] Reading aloud: tried on the emulator's voice only. It goes on when the screen is off or another app is opened for a moment, but Android freezes the app once it lies under others for about ten seconds. The reading then waits, paused at its place. To go on for good, the app would need a foreground service, with the permissions `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK`
 - [ ] Word lookup: relies on an app or the system; no dictionary of its own
 
 ### Blocked from outside
@@ -45,6 +45,7 @@ For whoever continues this work. State of 22 December 2026, version 1.0.0+1, not
 
 - Positions in Kindle, comic, RTF and PostScript books refer to the reading copy, not to the original. A change in how copies are made moves the marks in books already in a library.
 - `fz_try` in the engine uses `setjmp`. A local variable changed inside and read afterwards needs `fz_var`, or the value can be lost in release builds.
+- `flutter test` rewrites `GeneratedPluginRegistrant.java` with the test plugins. A release build running at the same moment then fails; run it alone.
 - Functions passed to an isolate must be top-level, or they drag the whole screen along with them.
 - Widget tests that touch the database run inside `tester.runAsync`; under the fake clock they hang.
 - When MuPDF is updated, the build stops if the lines corrected in `html-layout.c`, `svg-run.c` or `html-parse.c` have changed. Check the corrections again, then raise `_layoutRevision`.

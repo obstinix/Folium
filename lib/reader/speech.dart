@@ -9,7 +9,7 @@ import 'sentences.dart';
 
 /// Reads the book aloud, sentence by sentence, turning pages as it goes.
 class SpeechController extends ChangeNotifier {
-  SpeechController(this._book, {required this.rate, required this.onSentence});
+  SpeechController(this._book, {required this.rate, required this.onSentence, DateTime Function()? now}) : _now = now ?? DateTime.now;
 
   final ReaderController _book;
   final VoidCallback onSentence;
@@ -26,6 +26,21 @@ class SpeechController extends ChangeNotifier {
   int _at = 0;
   int _run = 0;
   bool _configured = false;
+
+  /// Android freezes an app that has lain under others for a while, and with it
+  /// the reading. Hours later the app must not start talking by itself, so a gap
+  /// in this pulse means: wait for the reader.
+  static const _longestGap = Duration(seconds: 10);
+  final DateTime Function() _now;
+  late DateTime _alive;
+  Timer? _pulse;
+  bool get _wasFrozen => _now().difference(_alive) > _longestGap;
+
+  void _startPulse() {
+    _alive = _now();
+    _pulse?.cancel();
+    _pulse = Timer.periodic(const Duration(seconds: 1), (_) => _wasFrozen ? unawaited(pause()) : _alive = _now());
+  }
 
   /// Starts on [page], at the sentence containing character [from].
   Future<void> start(PageRef page, {int from = 0}) async {
@@ -70,9 +85,11 @@ class SpeechController extends ChangeNotifier {
   Future<void> _play() async {
     final run = ++_run;
     playing = true;
+    _startPulse();
     notifyListeners();
     await _tts.setSpeechRate(rate);
     while (run == _run) {
+      if (_wasFrozen) return pause();
       if (_at >= _sentences.length) {
         if (!await _advance()) {
           if (run == _run) {
@@ -119,6 +136,7 @@ class SpeechController extends ChangeNotifier {
 
   Future<void> pause() async {
     _run++;
+    _pulse?.cancel();
     playing = false;
     notifyListeners();
     await _tts.stop();
@@ -149,6 +167,7 @@ class SpeechController extends ChangeNotifier {
 
   Future<void> stop() async {
     _run++;
+    _pulse?.cancel();
     active = playing = false;
     _book.showSpotlight(null);
     notifyListeners();
@@ -158,6 +177,7 @@ class SpeechController extends ChangeNotifier {
   @override
   void dispose() {
     _run++;
+    _pulse?.cancel();
     if (_configured) unawaited(_tts.stop());
     super.dispose();
   }
