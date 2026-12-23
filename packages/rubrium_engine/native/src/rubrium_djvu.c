@@ -114,6 +114,19 @@ static fz_rect djvu_bound_page(fz_context *ctx, fz_page *page_, fz_box_type box)
   return fz_make_rect(0, 0, page->width * 72.0f / page->dpi, page->height * 72.0f / page->dpi);
 }
 
+// A few bytes can claim a page of 65535 by 65535 dots. Such a page is decoded
+// at a lower resolution; ordinary ones, even posters, stay below the limits.
+#define COLOUR_LIMIT 64e6
+#define BITONAL_LIMIT 160e6
+
+static void limit_size(int *w, int *h, double limit) {
+  double dots = (double)*w * *h;
+  if (dots <= limit) return;
+  double scale = sqrt(limit / dots);
+  *w = fz_maxi(1, (int)(*w * scale));
+  *h = fz_maxi(1, (int)(*h * scale));
+}
+
 static fz_image *render_image(fz_context *ctx, djvu_doc *doc, djvu_page *page, int w, int h) {
   ddjvu_page_t *dpage = ddjvu_page_create_by_pageno(doc->ddoc, page->number);
   ddjvu_format_t *format = NULL;
@@ -130,8 +143,10 @@ static fz_image *render_image(fz_context *ctx, djvu_doc *doc, djvu_page *page, i
   fz_try(ctx) {
     while (!ddjvu_page_decoding_done(dpage)) pump(doc->dctx, 1);
     if (ddjvu_page_decoding_error(dpage)) fz_throw(ctx, FZ_ERROR_FORMAT, "DjVu page %d is damaged", page->number + 1);
+    int bitonal = doc->full_resolution && ddjvu_page_get_type(dpage) == DDJVU_PAGETYPE_BITONAL;
+    limit_size(&w, &h, bitonal ? BITONAL_LIMIT : COLOUR_LIMIT);
     ddjvu_rect_t rect = {0, 0, (unsigned)w, (unsigned)h};
-    if (doc->full_resolution && ddjvu_page_get_type(dpage) == DDJVU_PAGETYPE_BITONAL) {
+    if (bitonal) {
       size_t stride = (size_t)(w + 7) / 8;
       size_t size = stride * h;
       format = ddjvu_format_create(DDJVU_FORMAT_MSBTOLSB, 0, NULL);

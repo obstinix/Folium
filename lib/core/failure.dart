@@ -16,6 +16,7 @@ class Failure implements Exception {
         EngineFailure.empty => const Failure('There are no pages in this file.'),
         EngineFailure.cancelled => const Failure('Cancelled.'),
         EngineFailure.io => const Failure('Rubrium could not read or save the file. Check that there is free storage.'),
+        EngineFailure.tooLarge => const Failure('This file is too large to be opened on this device.'),
         EngineFailure.generic => const Failure('Rubrium could not open this file.'),
       };
     }

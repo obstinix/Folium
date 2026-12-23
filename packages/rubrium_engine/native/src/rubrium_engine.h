@@ -28,6 +28,7 @@ enum {
   FE_ERR_CANCELLED = 6,
   FE_ERR_IO = 7,
   FE_ERR_EMPTY = 8,
+  FE_ERR_TOO_LARGE = 9,
 };
 
 enum { FE_CHAR_LINE_END = 1, FE_CHAR_BLOCK_END = 2, FE_CHAR_RTL = 4 };

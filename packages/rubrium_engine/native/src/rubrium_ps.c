@@ -82,7 +82,8 @@ int32_t fp_postscript_to_pdf(const char *in_path, const char *out_path, const ch
   current = &j;
   gsapi_set_stdio(gs, no_input, hear, hear);
   gsapi_set_arg_encoding(gs, GS_ARG_ENCODING_UTF8);
-  char *args[] = {"gs", "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-dEPSCrop", "-dPDFSTOPONERROR",
+  // -K: at most this many kilobytes of memory.
+  char *args[] = {"gs", "-q", "-K524288", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-dEPSCrop", "-dPDFSTOPONERROR",
                   "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.7", "-dAutoRotatePages=/None", "-dSubsetFonts=true", output, "-f", (char *)in_path};
   int code = gsapi_init_with_args(gs, sizeof args / sizeof *args, args);
   current = NULL;

@@ -1,6 +1,9 @@
 // Exercises every natively handled format against real documents.
 // Samples are looked up in test/samples or RUBRIUM_SAMPLES; missing ones are skipped.
+import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:rubrium_engine/rubrium_engine.dart';
 import 'package:test/test.dart';
@@ -71,9 +74,26 @@ void check(String path, String kind, {int minPages = 1, String? contains, bool i
 
 Matcher contains_(Object? v) => contains(v);
 
+/// The page count after opening and laying out a book [times] times.
+int layOutRepeatedly(String path, String kind, int times) {
+  var count = 0;
+  for (var i = 0; i < times; i++) {
+    final doc = open(path, kind);
+    count = pages(doc);
+    doc.close();
+  }
+  return count;
+}
+
 void main() {
   setUpAll(() => temp = Directory.systemTemp.createTempSync('rubrium_engine'));
-  tearDownAll(() => temp.deleteSync(recursive: true));
+  tearDownAll(() {
+    try {
+      temp.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Ghostscript does not close its files when it runs out of memory, and Windows then keeps them.
+    }
+  });
 
   test('EPUB', () => check('$samples/alice.epub', 'epub', minPages: 50, contains: 'Rabbit'));
   test('FB2 with Cyrillic', () => check('$samples/sample.fb2', 'fb2', minPages: 5, contains: 'Paragraph 3'));
@@ -195,6 +215,72 @@ void main() {
     expect(() => rarToCbz('$samples/corrupt.pdf', '${temp.path}/x.cbz'), throwsA(isA<EngineException>()));
   });
 
+  group('hostile files:', () {
+    File write(String name, List<int> bytes) => File('${temp.path}/$name')..writeAsBytesSync(bytes);
+    Matcher fails(EngineFailure why) => throwsA(isA<EngineException>().having((e) => e.failure, 'failure', why));
+
+    test('an archive that unpacks to far too much is refused', () {
+      // A TAR file may describe a hole of any size in a few bytes.
+      final header = Uint8List(512);
+      void put(int at, String text) => header.setAll(at, ascii.encode(text));
+      put(0, 'page.png');
+      put(100, '0000644\x000000000\x000000000\x0000000000000\x0000000000000\x00        S');
+      put(257, 'ustar  ');
+      put(386, '00620000000\x0000000000000');
+      put(483, '00620000000');
+      put(148, '${header.fold(0, (a, b) => a + b).toRadixString(8).padLeft(6, '0')}\x00');
+      final bomb = write('bomb.cbr', [...header, ...Uint8List(1024)]);
+      expect(bomb.lengthSync(), lessThan(2000));
+      expect(() => rarToCbz(bomb.path, '${temp.path}/bomb.cbz'), fails(EngineFailure.tooLarge));
+      expect(File('${temp.path}/bomb.cbz').existsSync(), isFalse);
+    });
+
+    test('a picture that needs more memory than allowed does not end the app', () {
+      final pdf = write('huge.pdf', ascii.encode('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+          '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/Contents 4 0 R/Resources<</XObject<</I 5 0 R>>>>/Annots[<</Type/Annot/Subtype/Link/Rect[-1e38 0 1e39 99999999999999999999999999999999999999999]/A<</S/URI/URI(https://example.org)>>>>]>>endobj\n'
+          '4 0 obj<</Length 30>>stream\nq 200 0 0 200 0 0 cm /I Do Q  \nendstream endobj\n'
+          '5 0 obj<</Type/XObject/Subtype/Image/Width 60000/Height 60000/BitsPerComponent 8/ColorSpace/DeviceRGB/Length 4>>stream\nabcd\nendstream endobj\ntrailer<</Root 1 0 R>>\n'));
+      final doc = EngineDocument.open(pdf.path, 'pdf');
+      addTearDown(doc.close);
+      try {
+        doc.render(0, 0, scale: 1, x: 0, y: 0, width: 200, height: 200);
+      } on EngineException {
+        // An error is as good as an empty page.
+      }
+      expect(doc.links(0, 0), everyElement(isA<PageLink>().having((l) => l.right.isFinite && l.bottom.isFinite, 'finite', isTrue)));
+      expect(doc.pageCount(0), 1);
+    });
+
+    test('a DjVu page of absurd size is reduced', () {
+      final djvu = write('huge.djvu', [...ascii.encode('AT&TFORM'), 0, 0, 0, 22, ...ascii.encode('DJVUINFO'), 0, 0, 0, 10, 255, 255, 255, 255, 24, 0, 44, 1, 22, 1]);
+      final doc = EngineDocument.open(djvu.path, 'djvu');
+      addTearDown(doc.close);
+      expect(doc.pageCount(0), 1);
+      try {
+        doc.convertToPdf('${temp.path}/huge.djvu.pdf');
+      } on EngineException {
+        // Nothing to see on this page, so either result will do.
+      }
+    });
+
+    test('PostScript cannot take all the memory', () {
+      final ps = write('greedy.ps', ascii.encode('%!\n/keep 100000 array def 0 1 99999 { keep exch 65000 string put } for showpage\n'));
+      final clock = Stopwatch()..start();
+      expect(() => postScriptToPdf(ps.path, '${temp.path}/greedy.pdf', tempDir: temp.path, limit: const Duration(seconds: 60)), throwsA(isA<EngineException>().having((e) => e.detail, 'detail', contains('VMerror'))));
+      expect(clock.elapsed, lessThan(const Duration(seconds: 50)));
+    });
+  });
+
+  test('several books are laid out at the same time', () async {
+    final books = [('$samples/alice.epub', 'epub'), ('$samples/sample.fb2', 'fb2')];
+    if (books.any((b) => !File(b.$1).existsSync())) return markTestSkipped('missing samples');
+    final expected = [for (final (path, kind) in books) layOutRepeatedly(path, kind, 1)];
+    final found = await Future.wait([
+      for (var i = 0; i < 6; i++) Isolate.run(() => layOutRepeatedly(books[i % 2].$1, books[i % 2].$2, 6)),
+    ]);
+    expect(found, [for (var i = 0; i < 6; i++) expected[i % 2]]);
+  });
+
   test('positions survive a change of layout', () {
     final doc = open('$samples/alice.epub', 'epub');
     addTearDown(doc.close);
@@ -296,12 +382,30 @@ void main() {
     test('a program cannot read or write other files', () {
       final secret = '${temp.path}/secret.txt', target = '${temp.path}/written.txt';
       write(secret, 'private');
-      for (final (name, program) in [('read', '($secret) (r) file pop'), ('write', '($target) (w) file closefile'), ('pipe', '(%pipe%echo) (r) file pop')]) {
+      for (final (name, program) in [
+        ('read', '($secret) (r) file pop'),
+        ('read by name', '(%os%$secret) (r) file pop'),
+        ('run', '($secret) run'),
+        ('write', '($target) (w) file closefile'),
+        ('append', '($secret) (a) file (changed) writestring'),
+        ('delete', '($secret) deletefile'),
+        ('rename', '($secret) ($target) renamefile'),
+        ('pipe', '(%pipe%echo) (r) file pop'),
+        ('pipe out', '(%pipe%echo) (w) file pop'),
+        ('piped output', '<< /OutputFile (%pipe%echo) >> setpagedevice'),
+        ('unlock', '<< /LockSafetyParams false >> setpagedevice ($secret) (r) file pop'),
+        ('permit', '<< /PermitFileReading [(*)] >> setuserparams ($secret) (r) file pop'),
+        ('old way out', 'systemdict /.setsafe undef .locksafe ($secret) (r) file pop'),
+      ]) {
         final file = '${temp.path}/$name.ps';
         write(file, '%!PS\n${program.replaceAll(r'\', '/')}\nshowpage\n');
         expect(() => convert(file, '${temp.path}/$name.pdf'), throwsA(isA<EngineException>()), reason: name);
       }
+      // Asking for another output is not an error; it has no effect.
+      write('${temp.path}/second.ps', '%!PS\n<< /OutputFile (${target.replaceAll(r'\', '/')}) >> setpagedevice showpage\n');
+      convert('${temp.path}/second.ps', '${temp.path}/second.pdf');
       expect(File(target).existsSync(), isFalse);
+      expect(File(secret).readAsStringSync(), 'private');
     });
   });
 }

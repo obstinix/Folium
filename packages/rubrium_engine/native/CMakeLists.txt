@@ -44,6 +44,11 @@ function(mupdf_sources name out)
   set(${out} "${files}" PARENT_SCOPE)
 endfunction()
 
+option(RUBRIUM_FUZZ "Also build the fuzz target; see fuzz/README.md" OFF)
+if(RUBRIUM_FUZZ)
+  add_compile_options(-fsanitize=address,fuzzer-no-link -fno-omit-frame-pointer -gline-tables-only)
+endif()
+
 set(T "${MUPDF}/thirdparty")
 set(MUPDF_INCLUDES
   "${MUPDF}/include" "${MUPDF}/scripts/freetype" "${T}/freetype/include" "${T}/gumbo-parser/src"
@@ -265,13 +270,25 @@ set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 add_subdirectory("${LIBARCHIVE}" "${CMAKE_BINARY_DIR}/libarchive" EXCLUDE_FROM_ALL)
 
 # --- Rubrium ------------------------------------------------------------------------
-add_library(rubrium_engine SHARED src/rubrium_engine.c src/rubrium_djvu.c src/rubrium_reading_copy.c "${CMAKE_BINARY_DIR}/blobs.S"
+set(ENGINE_SOURCES src/rubrium_engine.c src/rubrium_context.c src/rubrium_djvu.c src/rubrium_reading_copy.c "${CMAKE_BINARY_DIR}/blobs.S"
   $<TARGET_OBJECTS:mupdf> $<TARGET_OBJECTS:mu_freetype> $<TARGET_OBJECTS:mu_gumbo> $<TARGET_OBJECTS:mu_harfbuzz>
   $<TARGET_OBJECTS:mu_libjpeg> $<TARGET_OBJECTS:mu_lcms2> $<TARGET_OBJECTS:mu_zlib> $<TARGET_OBJECTS:mu_jbig2dec>
   $<TARGET_OBJECTS:mu_openjpeg> $<TARGET_OBJECTS:mu_brotli> $<TARGET_OBJECTS:mu_cmarkgfm>
   $<TARGET_OBJECTS:djvu> $<TARGET_OBJECTS:mobi>)
-target_include_directories(rubrium_engine PRIVATE "${MUPDF}/include" "${DJVU}" "${MOBI}/src" "${LIBARCHIVE}/libarchive")
-target_compile_definitions(rubrium_engine PRIVATE ${MUPDF_DEFINES} DDJVUAPI= MINILISPAPI= LIBARCHIVE_STATIC)
+set(ENGINE_INCLUDES "${MUPDF}/include" "${DJVU}" "${MOBI}/src" "${LIBARCHIVE}/libarchive")
+set(ENGINE_DEFINES ${MUPDF_DEFINES} DDJVUAPI= MINILISPAPI= LIBARCHIVE_STATIC)
+if(RUBRIUM_FUZZ)
+  add_executable(rubrium_fuzz fuzz/fuzz.c ${ENGINE_SOURCES})
+  target_include_directories(rubrium_fuzz PRIVATE src ${ENGINE_INCLUDES})
+  target_compile_definitions(rubrium_fuzz PRIVATE ${ENGINE_DEFINES})
+  target_link_libraries(rubrium_fuzz PRIVATE archive_static $<$<BOOL:${ANDROID}>:log>)
+  target_link_options(rubrium_fuzz PRIVATE -fsanitize=address,fuzzer)
+  set_target_properties(rubrium_fuzz PROPERTIES LINKER_LANGUAGE CXX)
+  return()
+endif()
+add_library(rubrium_engine SHARED ${ENGINE_SOURCES})
+target_include_directories(rubrium_engine PRIVATE ${ENGINE_INCLUDES})
+target_compile_definitions(rubrium_engine PRIVATE ${ENGINE_DEFINES})
 target_link_libraries(rubrium_engine PRIVATE archive_static)
 set_target_properties(rubrium_engine PROPERTIES PREFIX "lib" LINKER_LANGUAGE CXX)
 if(ANDROID)

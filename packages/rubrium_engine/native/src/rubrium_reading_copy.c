@@ -7,28 +7,23 @@
 
 #include "archive.h"
 #include "archive_entry.h"
-#include "rubrium_engine.h"
 #include "mobi.h"
-#include "mupdf/fitz.h"
+#include "rubrium_context.h"
+#include "rubrium_engine.h"
 
+// A comic may unpack to this much at most. A picture hardly shrinks when it is
+// packed, so an archive that grows a hundredfold is not a comic.
 #define MAX_ENTRY (256u << 20)
+#define MAX_TOTAL ((int64_t)2 << 30)
+#define MAX_PAGES 20000
+#define MAX_GROWTH 100
+#define ALWAYS_ALLOWED ((int64_t)64 << 20)
 
 static const char container_xml[] =
     "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
     "<container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\"><rootfiles>"
     "<rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/>"
     "</rootfiles></container>";
-
-static void quiet(void *user, const char *message) {}
-
-static fz_context *quiet_context(void) {
-  fz_context *ctx = fz_new_context(NULL, NULL, FZ_STORE_DEFAULT);
-  if (ctx) {
-    fz_set_warning_callback(ctx, quiet, NULL);
-    fz_set_error_callback(ctx, quiet, NULL);
-  }
-  return ctx;
-}
 
 static void explain(char *message, int32_t size, const char *text) {
   if (message && size > 0) fz_strlcpy(message, text ? text : "", size);
@@ -73,7 +68,8 @@ int32_t fe_kindle_to_epub(const char *in_path, const char *out_path, char *messa
     status = ret == MOBI_FILE_ENCRYPTED || ret == MOBI_DRM_UNSUPPORTED ? FE_ERR_DRM : FE_ERR_CORRUPT;
   }
   if (status == FE_OK) {
-    fz_context *ctx = quiet_context();
+    rubrium_memory memory;
+    fz_context *ctx = rubrium_new_context(&memory, FZ_STORE_DEFAULT);
     fz_zip_writer *zip = NULL;
     if (!ctx) status = FE_ERR_GENERIC;
     else {
@@ -114,13 +110,28 @@ static int is_page(const char *name) {
   return 0;
 }
 
+static int64_t file_size(fz_context *ctx, const char *path) {
+  fz_stream *file = fz_open_file(ctx, path);
+  int64_t size = 0;
+  fz_var(size);
+  fz_try(ctx) {
+    fz_seek(ctx, file, 0, SEEK_END);
+    size = fz_tell(ctx, file);
+  }
+  fz_always(ctx) fz_drop_stream(ctx, file);
+  fz_catch(ctx) fz_rethrow(ctx);
+  return size;
+}
+
 int32_t fe_rar_to_cbz(const char *in_path, const char *out_path, fe_progress *progress, char *message, int32_t size) {
-  fz_context *ctx = quiet_context();
+  rubrium_memory memory;
+  fz_context *ctx = rubrium_new_context(&memory, FZ_STORE_DEFAULT);
   struct archive *a = archive_read_new();
   struct archive_entry *entry;
   fz_zip_writer *zip = NULL;
   fz_buffer *buffer = NULL;
   int status = FE_OK, pages = 0, r;
+  int64_t total = 0, packed = 0;
   if (!ctx || !a) {
     if (a) archive_read_free(a);
     fz_drop_context(ctx);
@@ -136,11 +147,14 @@ int32_t fe_rar_to_cbz(const char *in_path, const char *out_path, fe_progress *pr
   fz_var(buffer);
   fz_var(pages);
   fz_var(status);
+  fz_var(total);
+  fz_var(packed);
   fz_try(ctx) {
     if (archive_read_open_filename(a, in_path, 65536) != ARCHIVE_OK) {
       status = FE_ERR_CORRUPT;
       fz_throw(ctx, FZ_ERROR_FORMAT, "not a readable comic archive");
     }
+    packed = file_size(ctx, in_path);
     zip = fz_new_zip_writer(ctx, out_path);
     while ((r = archive_read_next_header(a, &entry)) == ARCHIVE_OK || r == ARCHIVE_WARN) {
       if (progress && progress->cancel) {
@@ -159,7 +173,11 @@ int32_t fe_rar_to_cbz(const char *in_path, const char *out_path, fe_progress *pr
       la_ssize_t got;
       while ((got = archive_read_data(a, chunk, sizeof chunk)) > 0) {
         fz_append_data(ctx, buffer, chunk, (size_t)got);
-        if (buffer->len > MAX_ENTRY) fz_throw(ctx, FZ_ERROR_LIMIT, "a page in this archive is too large");
+        total += got;
+        if (buffer->len > MAX_ENTRY || total > MAX_TOTAL || pages >= MAX_PAGES || (total > ALWAYS_ALLOWED && total / MAX_GROWTH > packed)) {
+          status = FE_ERR_TOO_LARGE;
+          fz_throw(ctx, FZ_ERROR_LIMIT, "this archive unpacks to too much");
+        }
       }
       if (got < 0) {
         status = FE_ERR_CORRUPT;

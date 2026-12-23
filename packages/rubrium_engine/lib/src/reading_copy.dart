@@ -4,6 +4,7 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 
 import 'bindings.dart';
+import 'document.dart' show readText;
 import 'postscript_bindings.dart';
 import 'types.dart';
 
@@ -11,14 +12,14 @@ import 'types.dart';
 void kindleToEpub(String input, String output) => using((arena) {
       final message = arena<Uint8>(256).cast<Utf8>();
       final status = feKindleToEpub(input.toNativeUtf8(allocator: arena), output.toNativeUtf8(allocator: arena), message, 256);
-      if (status != 0) throw EngineException.fromStatus(status, message.toDartString());
+      if (status != 0) throw EngineException.fromStatus(status, readText(message));
     });
 
 /// Repacks a RAR comic as CBZ so that pages can be opened in any order.
 void rarToCbz(String input, String output, {EngineProgress? progress}) => using((arena) {
       final message = arena<Uint8>(256).cast<Utf8>();
       final status = feRarToCbz(input.toNativeUtf8(allocator: arena), output.toNativeUtf8(allocator: arena), progress?.pointer ?? nullptr, message, 256);
-      if (status != 0) throw EngineException.fromStatus(status, message.toDartString());
+      if (status != 0) throw EngineException.fromStatus(status, readText(message));
     });
 
 /// Interprets a PostScript or EPS file and writes its pages as a PDF.

@@ -5,7 +5,7 @@ import 'package:ffi/ffi.dart';
 
 import 'bindings.dart';
 
-enum EngineFailure { generic, corrupt, unsupported, drm, password, cancelled, io, empty }
+enum EngineFailure { generic, corrupt, unsupported, drm, password, cancelled, io, empty, tooLarge }
 
 class EngineException implements Exception {
   const EngineException(this.failure, [this.detail = '']);

@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "rubrium_context.h"
 #include "rubrium_djvu.h"
 #include "mupdf/fitz.h"
 #include "mupdf/pdf.h"
@@ -12,6 +13,7 @@
 #define STORE_LIMIT (96u << 20)
 
 struct fe_doc {
+  rubrium_memory memory;
   fz_context *ctx;
   fz_document *doc;
   int is_djvu;
@@ -48,13 +50,9 @@ static fz_font *load_font(fz_context *ctx, const char *name, int bold, int itali
   return NULL;
 }
 
-static void quiet(void *user, const char *message) {}
-
-static fz_context *new_context(void) {
-  fz_context *ctx = fz_new_context(NULL, NULL, STORE_LIMIT);
+static fz_context *new_context(rubrium_memory *memory) {
+  fz_context *ctx = rubrium_new_context(memory, STORE_LIMIT);
   if (!ctx) return NULL;
-  fz_set_warning_callback(ctx, quiet, NULL);
-  fz_set_error_callback(ctx, quiet, NULL);
   fz_try(ctx) {
     fz_register_document_handlers(ctx);
     fz_install_load_system_font_funcs(ctx, load_font, NULL, NULL);
@@ -80,6 +78,8 @@ static int status_of(int code) {
 static int fail(fe_doc *d) {
   int code = fz_caught(d->ctx);
   fz_strlcpy(d->error, fz_convert_error(d->ctx, &code), sizeof d->error);
+  // MuPDF reports a refused allocation as "malloc (n bytes) failed".
+  if (code == FZ_ERROR_LIMIT || (code == FZ_ERROR_SYSTEM && strstr(d->error, "alloc"))) return FE_ERR_TOO_LARGE;
   return status_of(code);
 }
 
@@ -98,7 +98,7 @@ fe_doc *fe_open(const char *path, const char *kind, int32_t *status, char *messa
   fz_stream *stream = NULL;
   *status = FE_ERR_GENERIC;
   if (!d) return NULL;
-  d->ctx = new_context();
+  d->ctx = new_context(&d->memory);
   if (!d->ctx) {
     free(d);
     return NULL;
@@ -298,8 +298,13 @@ static int ensure_starts(fe_doc *d, int chapter) {
   fz_try(ctx) {
     if (!d->starts) {
       int n = fz_count_chapters(ctx, d->doc);
+      if (n < 1) fz_throw(ctx, FZ_ERROR_FORMAT, "the document has no chapters");
       d->starts = calloc(n, sizeof(int *));
       d->starts_pages = calloc(n, sizeof(int));
+      if (!d->starts || !d->starts_pages) {
+        drop_starts(d);
+        fz_throw(ctx, FZ_ERROR_SYSTEM, "out of memory");
+      }
       d->chapters = n;
     }
     if (chapter < 0 || chapter >= d->chapters) fz_throw(ctx, FZ_ERROR_ARGUMENT, "chapter out of range");
@@ -403,6 +408,9 @@ static void json_string(fz_context *ctx, fz_buffer *b, const char *s) {
   fz_append_byte(ctx, b, '"');
 }
 
+// JSON has no way to write an infinite number, and a damaged file may hold one.
+static float sane(float v) { return v > -1e6f && v < 1e6f ? v : 0; }
+
 static char *take_string(fz_context *ctx, fz_buffer *b) {
   size_t n = b->len;
   char *s = malloc(n + 1);
@@ -469,8 +477,8 @@ char *fe_links_json(fe_doc *d, int32_t chapter, int32_t number) {
       int external = fz_is_external_link(ctx, l->uri);
       float y = 0;
       fz_location loc = external ? fz_make_location(-1, -1) : fz_resolve_link(ctx, d->doc, l->uri, NULL, &y);
-      if (!(y > 0 && y < 1e6f)) y = 0;
-      fz_append_printf(ctx, b, "%s{\"rect\":[%g,%g,%g,%g],\"chapter\":%d,\"page\":%d,\"y\":%g,\"uri\":", l == links ? "" : ",", l->rect.x0, l->rect.y0, l->rect.x1, l->rect.y1, loc.chapter, loc.page, y);
+      if (!(y > 0)) y = 0;
+      fz_append_printf(ctx, b, "%s{\"rect\":[%g,%g,%g,%g],\"chapter\":%d,\"page\":%d,\"y\":%g,\"uri\":", l == links ? "" : ",", sane(l->rect.x0), sane(l->rect.y0), sane(l->rect.x1), sane(l->rect.y1), loc.chapter, loc.page, sane(y));
       json_string(ctx, b, external ? l->uri : "");
       fz_append_byte(ctx, b, '}');
     }

@@ -20,7 +20,7 @@ class EngineDocument {
         final status = arena<Int32>();
         final message = arena<Uint8>(256).cast<Utf8>();
         final doc = feOpen(path.toNativeUtf8(allocator: arena), kind.toNativeUtf8(allocator: arena), status, message, 256);
-        if (doc == nullptr) throw EngineException.fromStatus(status.value, _read(message));
+        if (doc == nullptr) throw EngineException.fromStatus(status.value, readText(message));
         return EngineDocument._(doc);
       });
 
@@ -124,23 +124,23 @@ class EngineDocument {
   }
 
   Object? _json(Pointer<Utf8> pointer) {
-    if (pointer == nullptr) throw EngineException(EngineFailure.generic, _read(feLastError(_doc)));
+    if (pointer == nullptr) throw EngineException(EngineFailure.generic, readText(feLastError(_doc)));
     try {
-      return jsonDecode(_read(pointer));
+      return jsonDecode(readText(pointer));
     } finally {
       feFree(pointer.cast());
     }
   }
 
   void _check(int status) {
-    if (status != 0) throw EngineException.fromStatus(status, _read(feLastError(_doc)));
+    if (status != 0) throw EngineException.fromStatus(status, readText(feLastError(_doc)));
   }
 
   int _count(int value) {
-    if (value < 0) throw EngineException(EngineFailure.corrupt, _read(feLastError(_doc)));
+    if (value < 0) throw EngineException(EngineFailure.corrupt, readText(feLastError(_doc)));
     return value;
   }
 }
 
 /// Decodes text that may contain malformed UTF-8 from damaged files.
-String _read(Pointer<Utf8> pointer) => utf8.decode(pointer.cast<Uint8>().asTypedList(pointer.length), allowMalformed: true);
+String readText(Pointer<Utf8> pointer) => utf8.decode(pointer.cast<Uint8>().asTypedList(pointer.length), allowMalformed: true);
