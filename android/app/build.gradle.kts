@@ -7,15 +7,40 @@ plugins {
 }
 
 // Release signing is read from android/key.properties, which is never committed.
+// docs/releasing.md explains how to make the key.
+val keyFile = rootProject.file("key.properties")
 val keyProperties = Properties().apply {
-    val file = rootProject.file("key.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
+    if (keyFile.exists()) keyFile.inputStream().use { load(it) }
+}
+val missingFromKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword").filter { keyProperties.getProperty(it).isNullOrBlank() }
+
+// For trying a release build on your own device: flutter build apk -P local-test=true
+val localTest = providers.gradleProperty("local-test").orNull == "true"
+
+// Stops at once, before minutes of compiling, instead of handing out a build
+// that is signed with the public debug key.
+gradle.taskGraph.whenReady {
+    val release = allTasks.any { it.project == project && it.name.contains("Release") && Regex("^(assemble|bundle|package|sign).*").matches(it.name) }
+    if (!release || localTest) return@whenReady
+    val problem = when {
+        !keyFile.exists() -> "android/key.properties does not exist."
+        missingFromKey.isNotEmpty() -> "android/key.properties lacks: ${missingFromKey.joinToString()}."
+        !file(keyProperties.getProperty("storeFile")).exists() -> "The key store named in android/key.properties does not exist."
+        else -> return@whenReady
+    }
+    throw GradleException(
+        "This release build cannot be signed. $problem\n" +
+            "See docs/releasing.md for setting up the key. To try a release build on your own device,\n" +
+            "signed with the debug key and not fit for publishing, add: -P local-test=true",
+    )
 }
 
 android {
     namespace = "io.github.obstinix.rubrium"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Pinned, so that a Flutter update cannot change them unnoticed.
+    compileSdk = 36
+    // The engine is built with the same one: packages/rubrium_engine/hook/build.dart.
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -24,14 +49,14 @@ android {
 
     defaultConfig {
         applicationId = "io.github.obstinix.rubrium"
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        minSdk = 24
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
     signingConfigs {
-        if (!keyProperties.isEmpty) {
+        if (keyFile.exists() && missingFromKey.isEmpty()) {
             create("release") {
                 storeFile = file(keyProperties.getProperty("storeFile"))
                 storePassword = keyProperties.getProperty("storePassword")
@@ -43,8 +68,7 @@ android {
 
     buildTypes {
         release {
-            // Without a key the build is signed for local testing only.
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = if (localTest) signingConfigs.getByName("debug") else signingConfigs.findByName("release")
         }
     }
 }

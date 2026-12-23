@@ -48,8 +48,16 @@ void main() {
     }
   });
 
-  test('the version shown is the version built', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('\nversion: $appVersion+'));
+  test('the version is read from pubspec.yaml', () {
+    expect(versionIn('name: a\nversion: 1.2.3+45\nflutter:\n  version: 9'), '1.2.3');
+    expect(versionIn('version: 2.0.0-beta.1\r\n'), '2.0.0-beta.1');
+    expect(versionIn(File('pubspec.yaml').readAsStringSync()), matches(r'^\d+\.\d+\.\d+'));
+  });
+
+  test('app and engine are built with the same NDK', () {
+    final app = RegExp('ndkVersion = "([^"]+)"').firstMatch(File('android/app/build.gradle.kts').readAsStringSync())!.group(1);
+    final engine = RegExp("_ndkVersion = '([^']+)'").firstMatch(File('packages/rubrium_engine/hook/build.dart').readAsStringSync())!.group(1);
+    expect(engine, app);
   });
 
   testWidgets('every library and font comes with its licence', (tester) async {
@@ -61,7 +69,7 @@ void main() {
         names.addAll(entry.packages);
       }
     });
-    expect(names, containsAll(['Rubrium', 'MuPDF', 'DjVuLibre', 'libmobi', 'libarchive', 'Ghostscript', 'Atkinson Hyperlegible Next', 'Literata', 'Vollkorn', 'OpenDyslexic']));
+    expect(names, containsAll(['Rubrium', 'MuPDF', 'DjVuLibre', 'libmobi', 'libarchive', 'Ghostscript', 'AndroidX, Kotlin and other Android libraries', 'Atkinson Hyperlegible Next', 'Literata', 'Vollkorn', 'OpenDyslexic']));
   });
 
   testWidgets('a message with a button leaves by itself, unless a screen reader is on', (tester) async {
@@ -136,6 +144,7 @@ void main() {
           await settle();
           expect(find.byWidget(screen), findsOneWidget);
           await toEnd();
+          if (screen is SettingsScreen) expect(find.text('Rubrium ${versionIn(File('pubspec.yaml').readAsStringSync())}'), findsOneWidget);
           Navigator.pop(context);
           await settle();
         }

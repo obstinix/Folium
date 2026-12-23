@@ -43,6 +43,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    # Settings reads the version from it.
+    - pubspec.yaml
     - assets/fonts/
     - assets/fonts/licences/
     - assets/licences/

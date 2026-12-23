@@ -32,9 +32,18 @@ MuPDF and Ghostscript bring their own copies of FreeType (FTL or GPL-2), HarfBuz
 | --- | --- |
 | BSD 3-clause | Flutter, material_ui, path_provider, path, crypto, intl, collection, share_plus, wakelock_plus, url_launcher, ffi, hooks, code_assets |
 | MIT | flutter_riverpod, drift, sqlite3, archive, xml, flutter_tts, screen_brightness |
+| Apache-2.0 | clock, material_color_utilities, sky_engine |
 | Public domain | SQLite itself |
 
 The app shows every notice under *Settings › Licences*. `test/ui_test.dart` fails if one of the main entries is missing.
+
+## Android libraries
+
+The Android app also contains AndroidX, the Kotlin standard library, kotlinx.coroutines, JetBrains annotations, Guava's ListenableFuture, JSpecify and ReLinker. All 45 are under the Apache License 2.0, which may be combined with version 3 of the GPL and AGPL. This was read from the metadata of each library in the release build. To list them again:
+
+```sh
+cd android && ./gradlew :app:dependencies --configuration releaseRuntimeClasspath -Plocal-test=true
+```
 
 ## What the licence asks of you
 

@@ -15,7 +15,12 @@ import '../storage/database.dart';
 import '../ui/icons.dart';
 import '../ui/widgets.dart';
 
-const appVersion = '1.0.0';
+
+/// The version in pubspec.yaml, without the build number.
+final appVersionProvider = FutureProvider<String>((ref) async => versionIn(await rootBundle.loadString('pubspec.yaml')));
+
+String versionIn(String pubspec) => RegExp(r'^version: *([^+\s]+)', multiLine: true).firstMatch(pubspec)!.group(1)!;
+
 const _source = 'https://github.com/obstinix/Rubrium';
 
 final storageProvider = FutureProvider.autoDispose<(int books, int pdfs)>((ref) async {
@@ -39,6 +44,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final storage = ref.watch(storageProvider).value;
+    final version = ref.watch(appVersionProvider).value ?? '';
     final count = (ref.watch(booksProvider).value ?? const <Book>[]).length;
     void open(Widget screen) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
     return Scaffold(
@@ -62,9 +68,9 @@ class SettingsScreen extends ConsumerWidget {
             ),
             Padding(padding: const EdgeInsets.symmetric(horizontal: Space.gutter), child: Text('Everything stays on this device. Rubrium has no account, no ads and no tracking, and never connects to the internet on its own.', style: context.type.bodyMedium?.copyWith(color: context.colors.muted))),
             const SectionLabel('About'),
-            ListTile(title: const Text('Rubrium $appVersion'), subtitle: Text('Reads ${supportedFormatNames()}. Copy-protected books cannot be opened.')),
+            ListTile(title: Text('Rubrium $version'), subtitle: Text('Reads ${supportedFormatNames()}. Copy-protected books cannot be opened.')),
             ListTile(title: const Text('Source code'), subtitle: const Text('Free software under the GNU AGPL, version 3'), trailing: const Glyph(RubriumIcon.forward, size: 18), onTap: () => launchUrl(Uri.parse(_source), mode: LaunchMode.externalApplication)),
-            ListTile(title: const Text('Licences'), subtitle: const Text('The libraries and fonts Rubrium is built with'), trailing: const Glyph(RubriumIcon.forward, size: 18), onTap: () => open(const LicensePage(applicationName: 'Rubrium', applicationVersion: appVersion))),
+            ListTile(title: const Text('Licences'), subtitle: const Text('The libraries and fonts Rubrium is built with'), trailing: const Glyph(RubriumIcon.forward, size: 18), onTap: () => open(LicensePage(applicationName: 'Rubrium', applicationVersion: version))),
           ]),
         ),
       ),
@@ -75,7 +81,7 @@ class SettingsScreen extends ConsumerWidget {
 /// Adds the native libraries and fonts to the licence page; packages from pub
 /// are listed by Flutter itself.
 void registerLicences() => LicenseRegistry.addLicense(() async* {
-      const entries = {
+      final entries = {
         'Rubrium': 'agpl-3.0',
         'MuPDF': 'mupdf',
         'DjVuLibre': 'djvulibre',
@@ -83,6 +89,7 @@ void registerLicences() => LicenseRegistry.addLicense(() async* {
         'libarchive': 'libarchive',
         'Ghostscript': 'ghostscript',
         'FreeType, HarfBuzz, OpenJPEG, libjpeg, zlib and others in MuPDF': 'mupdf-thirdparty',
+        if (defaultTargetPlatform == TargetPlatform.android) 'AndroidX, Kotlin and other Android libraries': 'android',
         'Atkinson Hyperlegible Next': 'OFL-Atkinson',
         'Literata': 'OFL-Literata',
         'Vollkorn': 'OFL-Vollkorn',

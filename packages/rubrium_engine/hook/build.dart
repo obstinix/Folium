@@ -90,7 +90,19 @@ List<String> _targetFlags(CodeConfig code) {
   }
 }
 
+/// The same as `ndkVersion` in android/app/build.gradle.kts.
+const _ndkVersion = '28.2.13676358';
+
+/// Flutter may pass another NDK than the app is built with, when several are
+/// installed. The pinned one lies next to it.
 String _findNdk(CodeConfig code) {
+  final found = _passedNdk(code);
+  final pinned = '${Directory(found).parent.path.replaceAll(r'\', '/')}/$_ndkVersion';
+  if (File('$pinned/build/cmake/android.toolchain.cmake').existsSync()) return pinned;
+  throw StateError('Android NDK $_ndkVersion not found next to $found. Install it with: sdkmanager "ndk;$_ndkVersion".');
+}
+
+String _passedNdk(CodeConfig code) {
   // Flutter passes the NDK's own clang; its root is six levels above.
   final compiler = code.cCompiler?.compiler;
   if (compiler != null) {
@@ -102,7 +114,7 @@ String _findNdk(CodeConfig code) {
       dir = dir.parent;
     }
   }
-  throw StateError('Android NDK not found. Install it with sdkmanager "ndk;28.2.13676358".');
+  throw StateError('Android NDK not found. Install it with: sdkmanager "ndk;$_ndkVersion".');
 }
 
 ({String cmake, String ninja}) _findTools() {

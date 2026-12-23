@@ -60,8 +60,9 @@ The first build downloads the sources of the document engine, checks them agains
 Release builds:
 
 ```sh
-flutter build apk --release --split-per-abi   # or: flutter build appbundle
-flutter build ipa                             # needs your own Apple signing
+flutter build apk --release --split-per-abi -P local-test=true   # for your own phone
+flutter build apk --release --split-per-abi                      # for others; needs a signing key
+flutter build ipa                                                # needs your own Apple signing
 ```
 
 Signing, versions and store requirements are covered in [docs/releasing.md](docs/releasing.md).
