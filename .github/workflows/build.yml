@@ -41,6 +41,14 @@ jobs:
         with:
           path: packages/rubrium_engine/native/.sources
           key: engine-sources-${{ hashFiles('packages/rubrium_engine/native/CMakeLists.txt', 'packages/rubrium_engine/native/cmake/*') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            test/samples/alice.*
+            test/samples/moby.epub
+          key: public-domain-books-${{ hashFiles('tool/samples/get_samples.py') }}
+      - name: Public-domain books, if they are not in the cache
+        run: python3 tool/samples/get_samples.py
       - run: flutter pub get
       - name: Formatting
         run: dart format --output none --set-exit-if-changed lib test integration_test packages/rubrium_engine/lib packages/rubrium_engine/test packages/rubrium_engine/hook

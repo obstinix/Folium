@@ -1,6 +1,7 @@
 """Downloads the public-domain books the tests read into test/samples.
 
-Project Gutenberg asks for few automated requests: run this once, not in CI.
+Project Gutenberg asks for few automated requests: run this once. GitHub's checks
+keep the books in a cache.
 """
 import pathlib, urllib.request
 
