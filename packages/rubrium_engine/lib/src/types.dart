@@ -82,7 +82,16 @@ class OutlineEntry {
 }
 
 class PageLink {
-  const PageLink({required this.left, required this.top, required this.right, required this.bottom, required this.chapter, required this.page, required this.y, required this.uri});
+  const PageLink({
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+    required this.chapter,
+    required this.page,
+    required this.y,
+    required this.uri,
+  });
   final double left, top, right, bottom;
   final int chapter;
   final int page;

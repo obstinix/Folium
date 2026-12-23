@@ -44,7 +44,8 @@ class ConversionOptions {
   /// Where to save a copy as well. Null keeps the PDF in Rubrium only.
   final OutputFolder? folder;
 
-  ConversionOptions copyWith({PaperSize? paper, PrintSize? print, OutputFolder? Function()? folder}) => ConversionOptions(paper: paper ?? this.paper, print: print ?? this.print, folder: folder == null ? this.folder : folder());
+  ConversionOptions copyWith({PaperSize? paper, PrintSize? print, OutputFolder? Function()? folder}) =>
+      ConversionOptions(paper: paper ?? this.paper, print: print ?? this.print, folder: folder == null ? this.folder : folder());
 
   PageLayout get layout {
     final margin = (paper.width * 0.105).round();
@@ -56,7 +57,8 @@ class ConversionOptions {
     );
   }
 
-  String encode() => jsonEncode({'paper': paper.name, 'print': print.name, if (folder != null) 'folder': folder!.uri, if (folder != null) 'folderName': folder!.name});
+  String encode() =>
+      jsonEncode({'paper': paper.name, 'print': print.name, if (folder != null) 'folder': folder!.uri, if (folder != null) 'folderName': folder!.name});
 
   static ConversionOptions decode(String? source) {
     if (source == null) return const ConversionOptions();
@@ -88,7 +90,9 @@ class ConversionQueue extends Notifier<ActiveConversion?> {
 
   /// Call once at start-up, before anything is queued.
   Future<void> recover() async {
-    await (_db.update(_db.conversions)..where((c) => c.status.isInValues([ConversionStatus.running, ConversionStatus.queued]))).write(const ConversionsCompanion(status: Value(ConversionStatus.interrupted)));
+    await (_db.update(_db.conversions)..where((c) => c.status.isInValues([ConversionStatus.running, ConversionStatus.queued]))).write(
+      const ConversionsCompanion(status: Value(ConversionStatus.interrupted)),
+    );
     final folder = ref.read(libraryFilesProvider).converted;
     if (!await folder.exists()) return;
     await for (final entry in folder.list()) {
@@ -97,9 +101,19 @@ class ConversionQueue extends Notifier<ActiveConversion?> {
   }
 
   Future<void> enqueue(List<Book> books, ConversionOptions options) async {
-    await _db.batch((batch) => batch.insertAll(_db.conversions, [
-          for (final book in books) ConversionsCompanion.insert(book: Value(book.id), title: book.title, format: book.format, status: ConversionStatus.queued, options: options.encode(), createdAt: DateTime.now()),
-        ]));
+    await _db.batch(
+      (batch) => batch.insertAll(_db.conversions, [
+        for (final book in books)
+          ConversionsCompanion.insert(
+            book: Value(book.id),
+            title: book.title,
+            format: book.format,
+            status: ConversionStatus.queued,
+            options: options.encode(),
+            createdAt: DateTime.now(),
+          ),
+      ]),
+    );
     await pump();
   }
 
@@ -112,7 +126,9 @@ class ConversionQueue extends Notifier<ActiveConversion?> {
     if (state?.id == conversion.id) {
       _progress?.cancel();
     } else {
-      await (_db.update(_db.conversions)..where((c) => c.id.equals(conversion.id) & c.status.equalsValue(ConversionStatus.queued))).write(const ConversionsCompanion(status: Value(ConversionStatus.cancelled)));
+      await (_db.update(_db.conversions)..where((c) => c.id.equals(conversion.id) & c.status.equalsValue(ConversionStatus.queued))).write(
+        const ConversionsCompanion(status: Value(ConversionStatus.cancelled)),
+      );
     }
   }
 
@@ -134,11 +150,12 @@ class ConversionQueue extends Notifier<ActiveConversion?> {
     _pumping = true;
     try {
       while (ref.mounted) {
-        final next = await (_db.select(_db.conversions)
-              ..where((c) => c.status.equalsValue(ConversionStatus.queued))
-              ..orderBy([(c) => OrderingTerm(expression: c.id)])
-              ..limit(1))
-            .getSingleOrNull();
+        final next =
+            await (_db.select(_db.conversions)
+                  ..where((c) => c.status.equalsValue(ConversionStatus.queued))
+                  ..orderBy([(c) => OrderingTerm(expression: c.id)])
+                  ..limit(1))
+                .getSingleOrNull();
         if (next == null) break;
         await _run(next);
       }
@@ -164,7 +181,16 @@ class ConversionQueue extends Notifier<ActiveConversion?> {
       if (book == null) throw const Failure('This book is no longer in your library.');
       final options = ConversionOptions.decode(job.options);
       final format = BookFormat.byName(book.format)!;
-      final request = (input: library.readable(book).path, kind: format.engineKind, output: part.path, title: book.title, author: book.author ?? '', layout: options.layout, fonts: files.fonts.path, progress: progress.address);
+      final request = (
+        input: library.readable(book).path,
+        kind: format.engineKind,
+        output: part.path,
+        title: book.title,
+        author: book.author ?? '',
+        layout: options.layout,
+        fonts: files.fonts.path,
+        progress: progress.address,
+      );
       final pages = await _onOwnIsolate(request);
       await part.rename(output.path);
       String? savedTo, problem;
@@ -178,12 +204,27 @@ class ConversionQueue extends Notifier<ActiveConversion?> {
       }
       await _write(
         job.id,
-        ConversionsCompanion(status: const Value(ConversionStatus.done), outputPath: Value(files.relative(output.path)), pages: Value(pages), sizeBytes: Value(await output.length()), savedTo: Value(savedTo), error: Value(problem), finishedAt: Value(DateTime.now())),
+        ConversionsCompanion(
+          status: const Value(ConversionStatus.done),
+          outputPath: Value(files.relative(output.path)),
+          pages: Value(pages),
+          sizeBytes: Value(await output.length()),
+          savedTo: Value(savedTo),
+          error: Value(problem),
+          finishedAt: Value(DateTime.now()),
+        ),
       );
     } catch (error) {
       if (await part.exists()) await part.delete();
       final cancelled = error is EngineException && error.failure == EngineFailure.cancelled;
-      await _write(job.id, ConversionsCompanion(status: Value(cancelled ? ConversionStatus.cancelled : ConversionStatus.failed), error: Value(cancelled ? null : Failure.from(error).message), finishedAt: Value(DateTime.now())));
+      await _write(
+        job.id,
+        ConversionsCompanion(
+          status: Value(cancelled ? ConversionStatus.cancelled : ConversionStatus.failed),
+          error: Value(cancelled ? null : Failure.from(error).message),
+          finishedAt: Value(DateTime.now()),
+        ),
+      );
     } finally {
       ticker.cancel();
       _progress = null;

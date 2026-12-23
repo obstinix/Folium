@@ -72,7 +72,11 @@ class ImportController extends Notifier<ImportProgress?> {
       final results = <ImportResult>[];
       for (final picked in files) {
         state = ImportProgress(results.length, files.length, picked.name);
-        results.add(picked.file.path.isEmpty ? ImportFailed(picked.name, const Failure('The app that owns this file would not share it.')) : await ref.read(importerProvider).import(picked.file, name: picked.name, consume: true));
+        results.add(
+          picked.file.path.isEmpty
+              ? ImportFailed(picked.name, const Failure('The app that owns this file would not share it.'))
+              : await ref.read(importerProvider).import(picked.file, name: picked.name, consume: true),
+        );
       }
       state = null;
       batch.complete(results);

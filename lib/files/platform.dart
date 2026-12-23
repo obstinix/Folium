@@ -43,12 +43,13 @@ class PlatformFiles {
     return result == null ? null : OutputFolder(result['uri']!, result['name']!);
   }
 
-  Future<void> saveToFolder(File file, String name, OutputFolder folder) => _channel.invokeMethod('saveToFolder', {'path': file.path, 'name': name, 'folder': folder.uri});
+  Future<void> saveToFolder(File file, String name, OutputFolder folder) =>
+      _channel.invokeMethod('saveToFolder', {'path': file.path, 'name': name, 'folder': folder.uri});
 
   /// Opens the system dictionary. False if the device has none.
   Future<bool> define(String text) async => await _channel.invokeMethod<bool>('define', {'text': text}) ?? false;
 
   static List<PickedFile> _files(Object? raw) => [
-        for (final item in (raw as List?) ?? const []) PickedFile(File((item as Map)['path'] as String), item['name'] as String),
-      ];
+    for (final item in (raw as List?) ?? const []) PickedFile(File((item as Map)['path'] as String), item['name'] as String),
+  ];
 }

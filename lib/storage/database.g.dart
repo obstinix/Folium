@@ -788,46 +788,26 @@ class Book extends DataClass implements Insertable<Book> {
       id: Value(id),
       title: Value(title),
       sortTitle: Value(sortTitle),
-      author: author == null && nullToAbsent
-          ? const Value.absent()
-          : Value(author),
-      publisher: publisher == null && nullToAbsent
-          ? const Value.absent()
-          : Value(publisher),
-      published: published == null && nullToAbsent
-          ? const Value.absent()
-          : Value(published),
-      language: language == null && nullToAbsent
-          ? const Value.absent()
-          : Value(language),
+      author: author == null && nullToAbsent ? const Value.absent() : Value(author),
+      publisher: publisher == null && nullToAbsent ? const Value.absent() : Value(publisher),
+      published: published == null && nullToAbsent ? const Value.absent() : Value(published),
+      language: language == null && nullToAbsent ? const Value.absent() : Value(language),
       isbn: isbn == null && nullToAbsent ? const Value.absent() : Value(isbn),
-      description: description == null && nullToAbsent
-          ? const Value.absent()
-          : Value(description),
+      description: description == null && nullToAbsent ? const Value.absent() : Value(description),
       format: Value(format),
       fileName: Value(fileName),
       filePath: Value(filePath),
-      readingPath: readingPath == null && nullToAbsent
-          ? const Value.absent()
-          : Value(readingPath),
-      coverPath: coverPath == null && nullToAbsent
-          ? const Value.absent()
-          : Value(coverPath),
+      readingPath: readingPath == null && nullToAbsent ? const Value.absent() : Value(readingPath),
+      coverPath: coverPath == null && nullToAbsent ? const Value.absent() : Value(coverPath),
       coverAspect: Value(coverAspect),
       sizeBytes: Value(sizeBytes),
       checksum: Value(checksum),
       reflowable: Value(reflowable),
-      pageCount: pageCount == null && nullToAbsent
-          ? const Value.absent()
-          : Value(pageCount),
+      pageCount: pageCount == null && nullToAbsent ? const Value.absent() : Value(pageCount),
       favourite: Value(favourite),
       addedAt: Value(addedAt),
-      openedAt: openedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(openedAt),
-      finishedAt: finishedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(finishedAt),
+      openedAt: openedAt == null && nullToAbsent ? const Value.absent() : Value(openedAt),
+      finishedAt: finishedAt == null && nullToAbsent ? const Value.absent() : Value(finishedAt),
       progress: Value(progress),
       section: Value(section),
       offset: Value(offset),
@@ -971,31 +951,21 @@ class Book extends DataClass implements Insertable<Book> {
       published: data.published.present ? data.published.value : this.published,
       language: data.language.present ? data.language.value : this.language,
       isbn: data.isbn.present ? data.isbn.value : this.isbn,
-      description: data.description.present
-          ? data.description.value
-          : this.description,
+      description: data.description.present ? data.description.value : this.description,
       format: data.format.present ? data.format.value : this.format,
       fileName: data.fileName.present ? data.fileName.value : this.fileName,
       filePath: data.filePath.present ? data.filePath.value : this.filePath,
-      readingPath: data.readingPath.present
-          ? data.readingPath.value
-          : this.readingPath,
+      readingPath: data.readingPath.present ? data.readingPath.value : this.readingPath,
       coverPath: data.coverPath.present ? data.coverPath.value : this.coverPath,
-      coverAspect: data.coverAspect.present
-          ? data.coverAspect.value
-          : this.coverAspect,
+      coverAspect: data.coverAspect.present ? data.coverAspect.value : this.coverAspect,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       checksum: data.checksum.present ? data.checksum.value : this.checksum,
-      reflowable: data.reflowable.present
-          ? data.reflowable.value
-          : this.reflowable,
+      reflowable: data.reflowable.present ? data.reflowable.value : this.reflowable,
       pageCount: data.pageCount.present ? data.pageCount.value : this.pageCount,
       favourite: data.favourite.present ? data.favourite.value : this.favourite,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
       openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
-      finishedAt: data.finishedAt.present
-          ? data.finishedAt.value
-          : this.finishedAt,
+      finishedAt: data.finishedAt.present ? data.finishedAt.value : this.finishedAt,
       progress: data.progress.present ? data.progress.value : this.progress,
       section: data.section.present ? data.section.value : this.section,
       offset: data.offset.present ? data.offset.value : this.offset,
@@ -1620,11 +1590,7 @@ class Shelf extends DataClass implements Insertable<Shelf> {
   int get hashCode => Object.hash(id, name, createdAt);
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Shelf &&
-          other.id == this.id &&
-          other.name == this.name &&
-          other.createdAt == this.createdAt);
+      identical(this, other) || (other is Shelf && other.id == this.id && other.name == this.name && other.createdAt == this.createdAt);
 }
 
 class ShelvesCompanion extends UpdateCompanion<Shelf> {
@@ -1692,8 +1658,7 @@ class ShelvesCompanion extends UpdateCompanion<Shelf> {
   }
 }
 
-class $ShelfEntriesTable extends ShelfEntries
-    with TableInfo<$ShelfEntriesTable, ShelfEntry> {
+class $ShelfEntriesTable extends ShelfEntries with TableInfo<$ShelfEntriesTable, ShelfEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1813,8 +1778,7 @@ class ShelfEntry extends DataClass implements Insertable<ShelfEntry> {
     };
   }
 
-  ShelfEntry copyWith({int? shelf, String? book}) =>
-      ShelfEntry(shelf: shelf ?? this.shelf, book: book ?? this.book);
+  ShelfEntry copyWith({int? shelf, String? book}) => ShelfEntry(shelf: shelf ?? this.shelf, book: book ?? this.book);
   ShelfEntry copyWithCompanion(ShelfEntriesCompanion data) {
     return ShelfEntry(
       shelf: data.shelf.present ? data.shelf.value : this.shelf,
@@ -1834,11 +1798,7 @@ class ShelfEntry extends DataClass implements Insertable<ShelfEntry> {
   @override
   int get hashCode => Object.hash(shelf, book);
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is ShelfEntry &&
-          other.shelf == this.shelf &&
-          other.book == this.book);
+  bool operator ==(Object other) => identical(this, other) || (other is ShelfEntry && other.shelf == this.shelf && other.book == this.book);
 }
 
 class ShelfEntriesCompanion extends UpdateCompanion<ShelfEntry> {
@@ -2222,17 +2182,13 @@ class Mark extends DataClass implements Insertable<Mark> {
     return MarksCompanion(
       id: Value(id),
       book: Value(book),
-      color: color == null && nullToAbsent
-          ? const Value.absent()
-          : Value(color),
+      color: color == null && nullToAbsent ? const Value.absent() : Value(color),
       section: Value(section),
       start: Value(start),
       end: Value(end),
       quote: Value(quote),
       note: Value(note),
-      chapterTitle: chapterTitle == null && nullToAbsent
-          ? const Value.absent()
-          : Value(chapterTitle),
+      chapterTitle: chapterTitle == null && nullToAbsent ? const Value.absent() : Value(chapterTitle),
       createdAt: Value(createdAt),
     );
   }
@@ -2305,9 +2261,7 @@ class Mark extends DataClass implements Insertable<Mark> {
       end: data.end.present ? data.end.value : this.end,
       quote: data.quote.present ? data.quote.value : this.quote,
       note: data.note.present ? data.note.value : this.note,
-      chapterTitle: data.chapterTitle.present
-          ? data.chapterTitle.value
-          : this.chapterTitle,
+      chapterTitle: data.chapterTitle.present ? data.chapterTitle.value : this.chapterTitle,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -2504,8 +2458,7 @@ class MarksCompanion extends UpdateCompanion<Mark> {
   }
 }
 
-class $SessionsTable extends Sessions
-    with TableInfo<$SessionsTable, ReadingSession> {
+class $SessionsTable extends Sessions with TableInfo<$SessionsTable, ReadingSession> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2849,8 +2802,7 @@ class SessionsCompanion extends UpdateCompanion<ReadingSession> {
   }
 }
 
-class $ConversionsTable extends Conversions
-    with TableInfo<$ConversionsTable, Conversion> {
+class $ConversionsTable extends Conversions with TableInfo<$ConversionsTable, Conversion> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2899,14 +2851,13 @@ class $ConversionsTable extends Conversions
     requiredDuringInsert: true,
   );
   @override
-  late final GeneratedColumnWithTypeConverter<ConversionStatus, String> status =
-      GeneratedColumn<String>(
-        'status',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<ConversionStatus>($ConversionsTable.$converterstatus);
+  late final GeneratedColumnWithTypeConverter<ConversionStatus, String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<ConversionStatus>($ConversionsTable.$converterstatus);
   static const VerificationMeta _optionsMeta = const VerificationMeta(
     'options',
   );
@@ -3167,8 +3118,7 @@ class $ConversionsTable extends Conversions
     return $ConversionsTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<ConversionStatus, String, String> $converterstatus =
-      const EnumNameConverter<ConversionStatus>(ConversionStatus.values);
+  static JsonTypeConverter2<ConversionStatus, String, String> $converterstatus = const EnumNameConverter<ConversionStatus>(ConversionStatus.values);
 }
 
 class Conversion extends DataClass implements Insertable<Conversion> {
@@ -3247,25 +3197,13 @@ class Conversion extends DataClass implements Insertable<Conversion> {
       format: Value(format),
       status: Value(status),
       options: Value(options),
-      savedTo: savedTo == null && nullToAbsent
-          ? const Value.absent()
-          : Value(savedTo),
-      outputPath: outputPath == null && nullToAbsent
-          ? const Value.absent()
-          : Value(outputPath),
-      error: error == null && nullToAbsent
-          ? const Value.absent()
-          : Value(error),
-      pages: pages == null && nullToAbsent
-          ? const Value.absent()
-          : Value(pages),
-      sizeBytes: sizeBytes == null && nullToAbsent
-          ? const Value.absent()
-          : Value(sizeBytes),
+      savedTo: savedTo == null && nullToAbsent ? const Value.absent() : Value(savedTo),
+      outputPath: outputPath == null && nullToAbsent ? const Value.absent() : Value(outputPath),
+      error: error == null && nullToAbsent ? const Value.absent() : Value(error),
+      pages: pages == null && nullToAbsent ? const Value.absent() : Value(pages),
+      sizeBytes: sizeBytes == null && nullToAbsent ? const Value.absent() : Value(sizeBytes),
       createdAt: Value(createdAt),
-      finishedAt: finishedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(finishedAt),
+      finishedAt: finishedAt == null && nullToAbsent ? const Value.absent() : Value(finishedAt),
     );
   }
 
@@ -3352,16 +3290,12 @@ class Conversion extends DataClass implements Insertable<Conversion> {
       status: data.status.present ? data.status.value : this.status,
       options: data.options.present ? data.options.value : this.options,
       savedTo: data.savedTo.present ? data.savedTo.value : this.savedTo,
-      outputPath: data.outputPath.present
-          ? data.outputPath.value
-          : this.outputPath,
+      outputPath: data.outputPath.present ? data.outputPath.value : this.outputPath,
       error: data.error.present ? data.error.value : this.error,
       pages: data.pages.present ? data.pages.value : this.pages,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      finishedAt: data.finishedAt.present
-          ? data.finishedAt.value
-          : this.finishedAt,
+      finishedAt: data.finishedAt.present ? data.finishedAt.value : this.finishedAt,
     );
   }
 
@@ -3600,8 +3534,7 @@ class ConversionsCompanion extends UpdateCompanion<Conversion> {
   }
 }
 
-class $PreferencesTable extends Preferences
-    with TableInfo<$PreferencesTable, Preference> {
+class $PreferencesTable extends Preferences with TableInfo<$PreferencesTable, Preference> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -3715,8 +3648,7 @@ class Preference extends DataClass implements Insertable<Preference> {
     };
   }
 
-  Preference copyWith({String? key, String? value}) =>
-      Preference(key: key ?? this.key, value: value ?? this.value);
+  Preference copyWith({String? key, String? value}) => Preference(key: key ?? this.key, value: value ?? this.value);
   Preference copyWithCompanion(PreferencesCompanion data) {
     return Preference(
       key: data.key.present ? data.key.value : this.key,
@@ -3736,11 +3668,7 @@ class Preference extends DataClass implements Insertable<Preference> {
   @override
   int get hashCode => Object.hash(key, value);
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Preference &&
-          other.key == this.key &&
-          other.value == this.value);
+  bool operator ==(Object other) => identical(this, other) || (other is Preference && other.key == this.key && other.value == this.value);
 }
 
 class PreferencesCompanion extends UpdateCompanion<Preference> {
@@ -3808,8 +3736,7 @@ class PreferencesCompanion extends UpdateCompanion<Preference> {
   }
 }
 
-class $LayoutCachesTable extends LayoutCaches
-    with TableInfo<$LayoutCachesTable, LayoutCache> {
+class $LayoutCachesTable extends LayoutCaches with TableInfo<$LayoutCachesTable, LayoutCache> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -3959,12 +3886,11 @@ class LayoutCache extends DataClass implements Insertable<LayoutCache> {
     };
   }
 
-  LayoutCache copyWith({String? book, String? layout, String? counts}) =>
-      LayoutCache(
-        book: book ?? this.book,
-        layout: layout ?? this.layout,
-        counts: counts ?? this.counts,
-      );
+  LayoutCache copyWith({String? book, String? layout, String? counts}) => LayoutCache(
+    book: book ?? this.book,
+    layout: layout ?? this.layout,
+    counts: counts ?? this.counts,
+  );
   LayoutCache copyWithCompanion(LayoutCachesCompanion data) {
     return LayoutCache(
       book: data.book.present ? data.book.value : this.book,
@@ -3987,11 +3913,7 @@ class LayoutCache extends DataClass implements Insertable<LayoutCache> {
   int get hashCode => Object.hash(book, layout, counts);
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is LayoutCache &&
-          other.book == this.book &&
-          other.layout == this.layout &&
-          other.counts == this.counts);
+      identical(this, other) || (other is LayoutCache && other.book == this.book && other.layout == this.layout && other.counts == this.counts);
 }
 
 class LayoutCachesCompanion extends UpdateCompanion<LayoutCache> {
@@ -4091,8 +4013,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'CREATE INDEX sessions_started ON sessions (started_at)',
   );
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     books,
@@ -4214,12 +4135,10 @@ typedef $$BooksTableUpdateCompanionBuilder = BooksCompanion Function({
   Value<int> rowid,
 });
 
-final class $$BooksTableReferences
-    extends BaseReferences<_$AppDatabase, $BooksTable, Book> {
+final class $$BooksTableReferences extends BaseReferences<_$AppDatabase, $BooksTable, Book> {
   $$BooksTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$ShelfEntriesTable, List<ShelfEntry>>
-  _shelfEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+  static MultiTypedResultKey<$ShelfEntriesTable, List<ShelfEntry>> _shelfEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.shelfEntries,
     aliasName: 'books__id__shelf_entries__book',
   );
@@ -4255,8 +4174,7 @@ final class $$BooksTableReferences
     );
   }
 
-  static MultiTypedResultKey<$SessionsTable, List<ReadingSession>>
-  _sessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+  static MultiTypedResultKey<$SessionsTable, List<ReadingSession>> _sessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.sessions,
     aliasName: 'books__id__sessions__book',
   );
@@ -4273,8 +4191,7 @@ final class $$BooksTableReferences
     );
   }
 
-  static MultiTypedResultKey<$ConversionsTable, List<Conversion>>
-  _conversionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+  static MultiTypedResultKey<$ConversionsTable, List<Conversion>> _conversionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.conversions,
     aliasName: 'books__id__conversions__book',
   );
@@ -4291,8 +4208,7 @@ final class $$BooksTableReferences
     );
   }
 
-  static MultiTypedResultKey<$LayoutCachesTable, List<LayoutCache>>
-  _layoutCachesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+  static MultiTypedResultKey<$LayoutCachesTable, List<LayoutCache>> _layoutCachesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.layoutCaches,
     aliasName: 'books__id__layout_caches__book',
   );
@@ -4471,8 +4387,7 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
             $table: $db.shelfEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -4496,8 +4411,7 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
             $table: $db.marks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -4521,8 +4435,7 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
             $table: $db.sessions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -4546,8 +4459,7 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
             $table: $db.conversions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -4571,16 +4483,14 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
             $table: $db.layoutCaches,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
   }
 }
 
-class $$BooksTableOrderingComposer
-    extends Composer<_$AppDatabase, $BooksTable> {
+class $$BooksTableOrderingComposer extends Composer<_$AppDatabase, $BooksTable> {
   $$BooksTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4724,8 +4634,7 @@ class $$BooksTableOrderingComposer
   );
 }
 
-class $$BooksTableAnnotationComposer
-    extends Composer<_$AppDatabase, $BooksTable> {
+class $$BooksTableAnnotationComposer extends Composer<_$AppDatabase, $BooksTable> {
   $$BooksTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4733,96 +4642,74 @@ class $$BooksTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => column);
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<String> get sortTitle =>
-      $composableBuilder(column: $table.sortTitle, builder: (column) => column);
+  GeneratedColumn<String> get sortTitle => $composableBuilder(column: $table.sortTitle, builder: (column) => column);
 
-  GeneratedColumn<String> get author =>
-      $composableBuilder(column: $table.author, builder: (column) => column);
+  GeneratedColumn<String> get author => $composableBuilder(column: $table.author, builder: (column) => column);
 
-  GeneratedColumn<String> get publisher =>
-      $composableBuilder(column: $table.publisher, builder: (column) => column);
+  GeneratedColumn<String> get publisher => $composableBuilder(column: $table.publisher, builder: (column) => column);
 
-  GeneratedColumn<String> get published =>
-      $composableBuilder(column: $table.published, builder: (column) => column);
+  GeneratedColumn<String> get published => $composableBuilder(column: $table.published, builder: (column) => column);
 
-  GeneratedColumn<String> get language =>
-      $composableBuilder(column: $table.language, builder: (column) => column);
+  GeneratedColumn<String> get language => $composableBuilder(column: $table.language, builder: (column) => column);
 
-  GeneratedColumn<String> get isbn =>
-      $composableBuilder(column: $table.isbn, builder: (column) => column);
+  GeneratedColumn<String> get isbn => $composableBuilder(column: $table.isbn, builder: (column) => column);
 
   GeneratedColumn<String> get description => $composableBuilder(
     column: $table.description,
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get format =>
-      $composableBuilder(column: $table.format, builder: (column) => column);
+  GeneratedColumn<String> get format => $composableBuilder(column: $table.format, builder: (column) => column);
 
-  GeneratedColumn<String> get fileName =>
-      $composableBuilder(column: $table.fileName, builder: (column) => column);
+  GeneratedColumn<String> get fileName => $composableBuilder(column: $table.fileName, builder: (column) => column);
 
-  GeneratedColumn<String> get filePath =>
-      $composableBuilder(column: $table.filePath, builder: (column) => column);
+  GeneratedColumn<String> get filePath => $composableBuilder(column: $table.filePath, builder: (column) => column);
 
   GeneratedColumn<String> get readingPath => $composableBuilder(
     column: $table.readingPath,
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get coverPath =>
-      $composableBuilder(column: $table.coverPath, builder: (column) => column);
+  GeneratedColumn<String> get coverPath => $composableBuilder(column: $table.coverPath, builder: (column) => column);
 
   GeneratedColumn<double> get coverAspect => $composableBuilder(
     column: $table.coverAspect,
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get sizeBytes =>
-      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+  GeneratedColumn<int> get sizeBytes => $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
 
-  GeneratedColumn<String> get checksum =>
-      $composableBuilder(column: $table.checksum, builder: (column) => column);
+  GeneratedColumn<String> get checksum => $composableBuilder(column: $table.checksum, builder: (column) => column);
 
   GeneratedColumn<bool> get reflowable => $composableBuilder(
     column: $table.reflowable,
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get pageCount =>
-      $composableBuilder(column: $table.pageCount, builder: (column) => column);
+  GeneratedColumn<int> get pageCount => $composableBuilder(column: $table.pageCount, builder: (column) => column);
 
-  GeneratedColumn<bool> get favourite =>
-      $composableBuilder(column: $table.favourite, builder: (column) => column);
+  GeneratedColumn<bool> get favourite => $composableBuilder(column: $table.favourite, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get addedAt =>
-      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get addedAt => $composableBuilder(column: $table.addedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get openedAt =>
-      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get openedAt => $composableBuilder(column: $table.openedAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get finishedAt => $composableBuilder(
     column: $table.finishedAt,
     builder: (column) => column,
   );
 
-  GeneratedColumn<double> get progress =>
-      $composableBuilder(column: $table.progress, builder: (column) => column);
+  GeneratedColumn<double> get progress => $composableBuilder(column: $table.progress, builder: (column) => column);
 
-  GeneratedColumn<int> get section =>
-      $composableBuilder(column: $table.section, builder: (column) => column);
+  GeneratedColumn<int> get section => $composableBuilder(column: $table.section, builder: (column) => column);
 
-  GeneratedColumn<int> get offset =>
-      $composableBuilder(column: $table.offset, builder: (column) => column);
+  GeneratedColumn<int> get offset => $composableBuilder(column: $table.offset, builder: (column) => column);
 
-  GeneratedColumn<int> get pictures =>
-      $composableBuilder(column: $table.pictures, builder: (column) => column);
+  GeneratedColumn<int> get pictures => $composableBuilder(column: $table.pictures, builder: (column) => column);
 
   Expression<T> shelfEntriesRefs<T extends Object>(
     Expression<T> Function($$ShelfEntriesTableAnnotationComposer a) f,
@@ -4842,8 +4729,7 @@ class $$BooksTableAnnotationComposer
             $table: $db.shelfEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -4867,8 +4753,7 @@ class $$BooksTableAnnotationComposer
             $table: $db.marks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -4892,8 +4777,7 @@ class $$BooksTableAnnotationComposer
             $table: $db.sessions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -4917,8 +4801,7 @@ class $$BooksTableAnnotationComposer
             $table: $db.conversions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -4942,8 +4825,7 @@ class $$BooksTableAnnotationComposer
             $table: $db.layoutCaches,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -4976,12 +4858,9 @@ class $$BooksTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$BooksTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$BooksTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$BooksTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$BooksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$BooksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$BooksTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -5131,97 +5010,62 @@ class $$BooksTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (shelfEntriesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Book,
-                          $BooksTable,
-                          ShelfEntry,
-                          $ShelfEntriesTable
-                        >(
+                        await $_getPrefetchedDataByColumns<Book, $BooksTable, ShelfEntry, $ShelfEntriesTable>(
                           currentTable: table,
-                          referencedTable: $$BooksTableReferences
-                              ._shelfEntriesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$BooksTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).shelfEntriesRefs,
+                          referencedTable: $$BooksTableReferences._shelfEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) => $$BooksTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).shelfEntriesRefs,
                           currentColumn: 'id',
                           referencedColumn: 'book',
                           typedResults: items,
                         ),
                       if (marksRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Book,
-                          $BooksTable,
-                          Mark,
-                          $MarksTable
-                        >(
+                        await $_getPrefetchedDataByColumns<Book, $BooksTable, Mark, $MarksTable>(
                           currentTable: table,
-                          referencedTable: $$BooksTableReferences
-                              ._marksRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$BooksTableReferences(db, table, p0).marksRefs,
+                          referencedTable: $$BooksTableReferences._marksRefsTable(db),
+                          managerFromTypedResult: (p0) => $$BooksTableReferences(db, table, p0).marksRefs,
                           currentColumn: 'id',
                           referencedColumn: 'book',
                           typedResults: items,
                         ),
                       if (sessionsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Book,
-                          $BooksTable,
-                          ReadingSession,
-                          $SessionsTable
-                        >(
+                        await $_getPrefetchedDataByColumns<Book, $BooksTable, ReadingSession, $SessionsTable>(
                           currentTable: table,
-                          referencedTable: $$BooksTableReferences
-                              ._sessionsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$BooksTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).sessionsRefs,
+                          referencedTable: $$BooksTableReferences._sessionsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$BooksTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).sessionsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'book',
                           typedResults: items,
                         ),
                       if (conversionsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Book,
-                          $BooksTable,
-                          Conversion,
-                          $ConversionsTable
-                        >(
+                        await $_getPrefetchedDataByColumns<Book, $BooksTable, Conversion, $ConversionsTable>(
                           currentTable: table,
-                          referencedTable: $$BooksTableReferences
-                              ._conversionsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$BooksTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).conversionsRefs,
+                          referencedTable: $$BooksTableReferences._conversionsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$BooksTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).conversionsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'book',
                           typedResults: items,
                         ),
                       if (layoutCachesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Book,
-                          $BooksTable,
-                          LayoutCache,
-                          $LayoutCachesTable
-                        >(
+                        await $_getPrefetchedDataByColumns<Book, $BooksTable, LayoutCache, $LayoutCachesTable>(
                           currentTable: table,
-                          referencedTable: $$BooksTableReferences
-                              ._layoutCachesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$BooksTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).layoutCachesRefs,
+                          referencedTable: $$BooksTableReferences._layoutCachesRefsTable(db),
+                          managerFromTypedResult: (p0) => $$BooksTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).layoutCachesRefs,
                           currentColumn: 'id',
                           referencedColumn: 'book',
                           typedResults: items,
@@ -5265,12 +5109,10 @@ typedef $$ShelvesTableUpdateCompanionBuilder = ShelvesCompanion Function({
   Value<DateTime> createdAt,
 });
 
-final class $$ShelvesTableReferences
-    extends BaseReferences<_$AppDatabase, $ShelvesTable, Shelf> {
+final class $$ShelvesTableReferences extends BaseReferences<_$AppDatabase, $ShelvesTable, Shelf> {
   $$ShelvesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$ShelfEntriesTable, List<ShelfEntry>>
-  _shelfEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+  static MultiTypedResultKey<$ShelfEntriesTable, List<ShelfEntry>> _shelfEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.shelfEntries,
     aliasName: 'shelves__id__shelf_entries__shelf',
   );
@@ -5288,8 +5130,7 @@ final class $$ShelvesTableReferences
   }
 }
 
-class $$ShelvesTableFilterComposer
-    extends Composer<_$AppDatabase, $ShelvesTable> {
+class $$ShelvesTableFilterComposer extends Composer<_$AppDatabase, $ShelvesTable> {
   $$ShelvesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5330,16 +5171,14 @@ class $$ShelvesTableFilterComposer
             $table: $db.shelfEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
   }
 }
 
-class $$ShelvesTableOrderingComposer
-    extends Composer<_$AppDatabase, $ShelvesTable> {
+class $$ShelvesTableOrderingComposer extends Composer<_$AppDatabase, $ShelvesTable> {
   $$ShelvesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5363,8 +5202,7 @@ class $$ShelvesTableOrderingComposer
   );
 }
 
-class $$ShelvesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ShelvesTable> {
+class $$ShelvesTableAnnotationComposer extends Composer<_$AppDatabase, $ShelvesTable> {
   $$ShelvesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5372,14 +5210,11 @@ class $$ShelvesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   Expression<T> shelfEntriesRefs<T extends Object>(
     Expression<T> Function($$ShelfEntriesTableAnnotationComposer a) f,
@@ -5399,8 +5234,7 @@ class $$ShelvesTableAnnotationComposer
             $table: $db.shelfEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -5427,12 +5261,9 @@ class $$ShelvesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$ShelvesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ShelvesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ShelvesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$ShelvesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ShelvesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ShelvesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
             Value<String> name = const Value.absent(),
@@ -5464,15 +5295,9 @@ class $$ShelvesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (shelfEntriesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Shelf,
-                      $ShelvesTable,
-                      ShelfEntry,
-                      $ShelfEntriesTable
-                    >(
+                    await $_getPrefetchedDataByColumns<Shelf, $ShelvesTable, ShelfEntry, $ShelfEntriesTable>(
                       currentTable: table,
-                      referencedTable: $$ShelvesTableReferences
-                          ._shelfEntriesRefsTable(db),
+                      referencedTable: $$ShelvesTableReferences._shelfEntriesRefsTable(db),
                       managerFromTypedResult: (p0) => $$ShelvesTableReferences(
                         db,
                         table,
@@ -5504,25 +5329,21 @@ typedef $$ShelvesTableProcessedTableManager =
       Shelf,
       PrefetchHooks Function({bool shelfEntriesRefs})
     >;
-typedef $$ShelfEntriesTableCreateCompanionBuilder =
-    ShelfEntriesCompanion Function({
-      required int shelf,
-      required String book,
-      Value<int> rowid,
-    });
-typedef $$ShelfEntriesTableUpdateCompanionBuilder =
-    ShelfEntriesCompanion Function({
-      Value<int> shelf,
-      Value<String> book,
-      Value<int> rowid,
-    });
+typedef $$ShelfEntriesTableCreateCompanionBuilder = ShelfEntriesCompanion Function({
+  required int shelf,
+  required String book,
+  Value<int> rowid,
+});
+typedef $$ShelfEntriesTableUpdateCompanionBuilder = ShelfEntriesCompanion Function({
+  Value<int> shelf,
+  Value<String> book,
+  Value<int> rowid,
+});
 
-final class $$ShelfEntriesTableReferences
-    extends BaseReferences<_$AppDatabase, $ShelfEntriesTable, ShelfEntry> {
+final class $$ShelfEntriesTableReferences extends BaseReferences<_$AppDatabase, $ShelfEntriesTable, ShelfEntry> {
   $$ShelfEntriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ShelvesTable _shelfTable(_$AppDatabase db) =>
-      db.shelves.createAlias('shelf_entries__shelf__shelves__id');
+  static $ShelvesTable _shelfTable(_$AppDatabase db) => db.shelves.createAlias('shelf_entries__shelf__shelves__id');
 
   $$ShelvesTableProcessedTableManager get shelf {
     final $_column = $_itemColumn<int>('shelf')!;
@@ -5538,8 +5359,7 @@ final class $$ShelfEntriesTableReferences
     );
   }
 
-  static $BooksTable _bookTable(_$AppDatabase db) =>
-      db.books.createAlias('shelf_entries__book__books__id');
+  static $BooksTable _bookTable(_$AppDatabase db) => db.books.createAlias('shelf_entries__book__books__id');
 
   $$BooksTableProcessedTableManager get book {
     final $_column = $_itemColumn<String>('book')!;
@@ -5556,8 +5376,7 @@ final class $$ShelfEntriesTableReferences
   }
 }
 
-class $$ShelfEntriesTableFilterComposer
-    extends Composer<_$AppDatabase, $ShelfEntriesTable> {
+class $$ShelfEntriesTableFilterComposer extends Composer<_$AppDatabase, $ShelfEntriesTable> {
   $$ShelfEntriesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5581,8 +5400,7 @@ class $$ShelfEntriesTableFilterComposer
             $table: $db.shelves,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -5604,16 +5422,14 @@ class $$ShelfEntriesTableFilterComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$ShelfEntriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $ShelfEntriesTable> {
+class $$ShelfEntriesTableOrderingComposer extends Composer<_$AppDatabase, $ShelfEntriesTable> {
   $$ShelfEntriesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5637,8 +5453,7 @@ class $$ShelfEntriesTableOrderingComposer
             $table: $db.shelves,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -5660,16 +5475,14 @@ class $$ShelfEntriesTableOrderingComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$ShelfEntriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ShelfEntriesTable> {
+class $$ShelfEntriesTableAnnotationComposer extends Composer<_$AppDatabase, $ShelfEntriesTable> {
   $$ShelfEntriesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5693,8 +5506,7 @@ class $$ShelfEntriesTableAnnotationComposer
             $table: $db.shelves,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -5716,8 +5528,7 @@ class $$ShelfEntriesTableAnnotationComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -5744,12 +5555,9 @@ class $$ShelfEntriesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$ShelfEntriesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ShelfEntriesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ShelfEntriesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$ShelfEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ShelfEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ShelfEntriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> shelf = const Value.absent(),
             Value<String> book = const Value.absent(),
@@ -5778,41 +5586,21 @@ class $$ShelfEntriesTableTableManager
               db: db,
               explicitlyWatchedTables: [],
               addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
+                  <T extends TableManagerState<dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic>>(state) {
                     if (shelf) {
                       state = state.withJoin(
                         currentTable: table,
                         currentColumn: table.shelf,
-                        referencedTable: $$ShelfEntriesTableReferences
-                            ._shelfTable(db),
-                        referencedColumn: $$ShelfEntriesTableReferences
-                            ._shelfTable(db)
-                            .id,
+                        referencedTable: $$ShelfEntriesTableReferences._shelfTable(db),
+                        referencedColumn: $$ShelfEntriesTableReferences._shelfTable(db).id,
                       ) as T;
                     }
                     if (book) {
                       state = state.withJoin(
                         currentTable: table,
                         currentColumn: table.book,
-                        referencedTable: $$ShelfEntriesTableReferences
-                            ._bookTable(db),
-                        referencedColumn: $$ShelfEntriesTableReferences
-                            ._bookTable(db)
-                            .id,
+                        referencedTable: $$ShelfEntriesTableReferences._bookTable(db),
+                        referencedColumn: $$ShelfEntriesTableReferences._bookTable(db).id,
                       ) as T;
                     }
 
@@ -5866,12 +5654,10 @@ typedef $$MarksTableUpdateCompanionBuilder = MarksCompanion Function({
   Value<DateTime> createdAt,
 });
 
-final class $$MarksTableReferences
-    extends BaseReferences<_$AppDatabase, $MarksTable, Mark> {
+final class $$MarksTableReferences extends BaseReferences<_$AppDatabase, $MarksTable, Mark> {
   $$MarksTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $BooksTable _bookTable(_$AppDatabase db) =>
-      db.books.createAlias('marks__book__books__id');
+  static $BooksTable _bookTable(_$AppDatabase db) => db.books.createAlias('marks__book__books__id');
 
   $$BooksTableProcessedTableManager get book {
     final $_column = $_itemColumn<String>('book')!;
@@ -5957,16 +5743,14 @@ class $$MarksTableFilterComposer extends Composer<_$AppDatabase, $MarksTable> {
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$MarksTableOrderingComposer
-    extends Composer<_$AppDatabase, $MarksTable> {
+class $$MarksTableOrderingComposer extends Composer<_$AppDatabase, $MarksTable> {
   $$MarksTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6035,16 +5819,14 @@ class $$MarksTableOrderingComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$MarksTableAnnotationComposer
-    extends Composer<_$AppDatabase, $MarksTable> {
+class $$MarksTableAnnotationComposer extends Composer<_$AppDatabase, $MarksTable> {
   $$MarksTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6052,34 +5834,26 @@ class $$MarksTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get color =>
-      $composableBuilder(column: $table.color, builder: (column) => column);
+  GeneratedColumn<String> get color => $composableBuilder(column: $table.color, builder: (column) => column);
 
-  GeneratedColumn<int> get section =>
-      $composableBuilder(column: $table.section, builder: (column) => column);
+  GeneratedColumn<int> get section => $composableBuilder(column: $table.section, builder: (column) => column);
 
-  GeneratedColumn<int> get start =>
-      $composableBuilder(column: $table.start, builder: (column) => column);
+  GeneratedColumn<int> get start => $composableBuilder(column: $table.start, builder: (column) => column);
 
-  GeneratedColumn<int> get end =>
-      $composableBuilder(column: $table.end, builder: (column) => column);
+  GeneratedColumn<int> get end => $composableBuilder(column: $table.end, builder: (column) => column);
 
-  GeneratedColumn<String> get quote =>
-      $composableBuilder(column: $table.quote, builder: (column) => column);
+  GeneratedColumn<String> get quote => $composableBuilder(column: $table.quote, builder: (column) => column);
 
-  GeneratedColumn<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => column);
+  GeneratedColumn<String> get note => $composableBuilder(column: $table.note, builder: (column) => column);
 
   GeneratedColumn<String> get chapterTitle => $composableBuilder(
     column: $table.chapterTitle,
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   $$BooksTableAnnotationComposer get book {
     final $$BooksTableAnnotationComposer composer = $composerBuilder(
@@ -6097,8 +5871,7 @@ class $$MarksTableAnnotationComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -6125,12 +5898,9 @@ class $$MarksTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$MarksTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$MarksTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$MarksTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$MarksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$MarksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$MarksTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -6192,29 +5962,13 @@ class $$MarksTableTableManager
               db: db,
               explicitlyWatchedTables: [],
               addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
+                  <T extends TableManagerState<dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic>>(state) {
                     if (book) {
                       state = state.withJoin(
                         currentTable: table,
                         currentColumn: table.book,
                         referencedTable: $$MarksTableReferences._bookTable(db),
-                        referencedColumn: $$MarksTableReferences
-                            ._bookTable(db)
-                            .id,
+                        referencedColumn: $$MarksTableReferences._bookTable(db).id,
                       ) as T;
                     }
 
@@ -6258,12 +6012,10 @@ typedef $$SessionsTableUpdateCompanionBuilder = SessionsCompanion Function({
   Value<int> pages,
 });
 
-final class $$SessionsTableReferences
-    extends BaseReferences<_$AppDatabase, $SessionsTable, ReadingSession> {
+final class $$SessionsTableReferences extends BaseReferences<_$AppDatabase, $SessionsTable, ReadingSession> {
   $$SessionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $BooksTable _bookTable(_$AppDatabase db) =>
-      db.books.createAlias('sessions__book__books__id');
+  static $BooksTable _bookTable(_$AppDatabase db) => db.books.createAlias('sessions__book__books__id');
 
   $$BooksTableProcessedTableManager get book {
     final $_column = $_itemColumn<String>('book')!;
@@ -6280,8 +6032,7 @@ final class $$SessionsTableReferences
   }
 }
 
-class $$SessionsTableFilterComposer
-    extends Composer<_$AppDatabase, $SessionsTable> {
+class $$SessionsTableFilterComposer extends Composer<_$AppDatabase, $SessionsTable> {
   $$SessionsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6325,16 +6076,14 @@ class $$SessionsTableFilterComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$SessionsTableOrderingComposer
-    extends Composer<_$AppDatabase, $SessionsTable> {
+class $$SessionsTableOrderingComposer extends Composer<_$AppDatabase, $SessionsTable> {
   $$SessionsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6378,16 +6127,14 @@ class $$SessionsTableOrderingComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$SessionsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $SessionsTable> {
+class $$SessionsTableAnnotationComposer extends Composer<_$AppDatabase, $SessionsTable> {
   $$SessionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6395,17 +6142,13 @@ class $$SessionsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get startedAt =>
-      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get startedAt => $composableBuilder(column: $table.startedAt, builder: (column) => column);
 
-  GeneratedColumn<int> get seconds =>
-      $composableBuilder(column: $table.seconds, builder: (column) => column);
+  GeneratedColumn<int> get seconds => $composableBuilder(column: $table.seconds, builder: (column) => column);
 
-  GeneratedColumn<int> get pages =>
-      $composableBuilder(column: $table.pages, builder: (column) => column);
+  GeneratedColumn<int> get pages => $composableBuilder(column: $table.pages, builder: (column) => column);
 
   $$BooksTableAnnotationComposer get book {
     final $$BooksTableAnnotationComposer composer = $composerBuilder(
@@ -6423,8 +6166,7 @@ class $$SessionsTableAnnotationComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -6451,12 +6193,9 @@ class $$SessionsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$SessionsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$SessionsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$SessionsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$SessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SessionsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -6498,21 +6237,7 @@ class $$SessionsTableTableManager
               db: db,
               explicitlyWatchedTables: [],
               addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
+                  <T extends TableManagerState<dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic>>(state) {
                     if (book) {
                       state = state.withJoin(
                         currentTable: table,
@@ -6520,9 +6245,7 @@ class $$SessionsTableTableManager
                         referencedTable: $$SessionsTableReferences._bookTable(
                           db,
                         ),
-                        referencedColumn: $$SessionsTableReferences
-                            ._bookTable(db)
-                            .id,
+                        referencedColumn: $$SessionsTableReferences._bookTable(db).id,
                       ) as T;
                     }
 
@@ -6551,45 +6274,41 @@ typedef $$SessionsTableProcessedTableManager =
       ReadingSession,
       PrefetchHooks Function({bool book})
     >;
-typedef $$ConversionsTableCreateCompanionBuilder =
-    ConversionsCompanion Function({
-      Value<int> id,
-      Value<String?> book,
-      required String title,
-      required String format,
-      required ConversionStatus status,
-      required String options,
-      Value<String?> savedTo,
-      Value<String?> outputPath,
-      Value<String?> error,
-      Value<int?> pages,
-      Value<int?> sizeBytes,
-      required DateTime createdAt,
-      Value<DateTime?> finishedAt,
-    });
-typedef $$ConversionsTableUpdateCompanionBuilder =
-    ConversionsCompanion Function({
-      Value<int> id,
-      Value<String?> book,
-      Value<String> title,
-      Value<String> format,
-      Value<ConversionStatus> status,
-      Value<String> options,
-      Value<String?> savedTo,
-      Value<String?> outputPath,
-      Value<String?> error,
-      Value<int?> pages,
-      Value<int?> sizeBytes,
-      Value<DateTime> createdAt,
-      Value<DateTime?> finishedAt,
-    });
+typedef $$ConversionsTableCreateCompanionBuilder = ConversionsCompanion Function({
+  Value<int> id,
+  Value<String?> book,
+  required String title,
+  required String format,
+  required ConversionStatus status,
+  required String options,
+  Value<String?> savedTo,
+  Value<String?> outputPath,
+  Value<String?> error,
+  Value<int?> pages,
+  Value<int?> sizeBytes,
+  required DateTime createdAt,
+  Value<DateTime?> finishedAt,
+});
+typedef $$ConversionsTableUpdateCompanionBuilder = ConversionsCompanion Function({
+  Value<int> id,
+  Value<String?> book,
+  Value<String> title,
+  Value<String> format,
+  Value<ConversionStatus> status,
+  Value<String> options,
+  Value<String?> savedTo,
+  Value<String?> outputPath,
+  Value<String?> error,
+  Value<int?> pages,
+  Value<int?> sizeBytes,
+  Value<DateTime> createdAt,
+  Value<DateTime?> finishedAt,
+});
 
-final class $$ConversionsTableReferences
-    extends BaseReferences<_$AppDatabase, $ConversionsTable, Conversion> {
+final class $$ConversionsTableReferences extends BaseReferences<_$AppDatabase, $ConversionsTable, Conversion> {
   $$ConversionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $BooksTable _bookTable(_$AppDatabase db) =>
-      db.books.createAlias('conversions__book__books__id');
+  static $BooksTable _bookTable(_$AppDatabase db) => db.books.createAlias('conversions__book__books__id');
 
   $$BooksTableProcessedTableManager? get book {
     final $_column = $_itemColumn<String>('book');
@@ -6606,8 +6325,7 @@ final class $$ConversionsTableReferences
   }
 }
 
-class $$ConversionsTableFilterComposer
-    extends Composer<_$AppDatabase, $ConversionsTable> {
+class $$ConversionsTableFilterComposer extends Composer<_$AppDatabase, $ConversionsTable> {
   $$ConversionsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6630,8 +6348,7 @@ class $$ConversionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<ConversionStatus, ConversionStatus, String>
-  get status => $composableBuilder(
+  ColumnWithTypeConverterFilters<ConversionStatus, ConversionStatus, String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
@@ -6692,16 +6409,14 @@ class $$ConversionsTableFilterComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$ConversionsTableOrderingComposer
-    extends Composer<_$AppDatabase, $ConversionsTable> {
+class $$ConversionsTableOrderingComposer extends Composer<_$AppDatabase, $ConversionsTable> {
   $$ConversionsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6785,16 +6500,14 @@ class $$ConversionsTableOrderingComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$ConversionsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ConversionsTable> {
+class $$ConversionsTableAnnotationComposer extends Composer<_$AppDatabase, $ConversionsTable> {
   $$ConversionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6802,40 +6515,30 @@ class $$ConversionsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => column);
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<String> get format =>
-      $composableBuilder(column: $table.format, builder: (column) => column);
+  GeneratedColumn<String> get format => $composableBuilder(column: $table.format, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<ConversionStatus, String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumnWithTypeConverter<ConversionStatus, String> get status => $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<String> get options =>
-      $composableBuilder(column: $table.options, builder: (column) => column);
+  GeneratedColumn<String> get options => $composableBuilder(column: $table.options, builder: (column) => column);
 
-  GeneratedColumn<String> get savedTo =>
-      $composableBuilder(column: $table.savedTo, builder: (column) => column);
+  GeneratedColumn<String> get savedTo => $composableBuilder(column: $table.savedTo, builder: (column) => column);
 
   GeneratedColumn<String> get outputPath => $composableBuilder(
     column: $table.outputPath,
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get error =>
-      $composableBuilder(column: $table.error, builder: (column) => column);
+  GeneratedColumn<String> get error => $composableBuilder(column: $table.error, builder: (column) => column);
 
-  GeneratedColumn<int> get pages =>
-      $composableBuilder(column: $table.pages, builder: (column) => column);
+  GeneratedColumn<int> get pages => $composableBuilder(column: $table.pages, builder: (column) => column);
 
-  GeneratedColumn<int> get sizeBytes =>
-      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+  GeneratedColumn<int> get sizeBytes => $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get finishedAt => $composableBuilder(
     column: $table.finishedAt,
@@ -6858,8 +6561,7 @@ class $$ConversionsTableAnnotationComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -6886,12 +6588,9 @@ class $$ConversionsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$ConversionsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ConversionsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ConversionsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$ConversionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ConversionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ConversionsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -6965,30 +6664,13 @@ class $$ConversionsTableTableManager
               db: db,
               explicitlyWatchedTables: [],
               addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
+                  <T extends TableManagerState<dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic>>(state) {
                     if (book) {
                       state = state.withJoin(
                         currentTable: table,
                         currentColumn: table.book,
-                        referencedTable: $$ConversionsTableReferences
-                            ._bookTable(db),
-                        referencedColumn: $$ConversionsTableReferences
-                            ._bookTable(db)
-                            .id,
+                        referencedTable: $$ConversionsTableReferences._bookTable(db),
+                        referencedColumn: $$ConversionsTableReferences._bookTable(db).id,
                       ) as T;
                     }
 
@@ -7017,21 +6699,18 @@ typedef $$ConversionsTableProcessedTableManager =
       Conversion,
       PrefetchHooks Function({bool book})
     >;
-typedef $$PreferencesTableCreateCompanionBuilder =
-    PreferencesCompanion Function({
-      required String key,
-      required String value,
-      Value<int> rowid,
-    });
-typedef $$PreferencesTableUpdateCompanionBuilder =
-    PreferencesCompanion Function({
-      Value<String> key,
-      Value<String> value,
-      Value<int> rowid,
-    });
+typedef $$PreferencesTableCreateCompanionBuilder = PreferencesCompanion Function({
+  required String key,
+  required String value,
+  Value<int> rowid,
+});
+typedef $$PreferencesTableUpdateCompanionBuilder = PreferencesCompanion Function({
+  Value<String> key,
+  Value<String> value,
+  Value<int> rowid,
+});
 
-class $$PreferencesTableFilterComposer
-    extends Composer<_$AppDatabase, $PreferencesTable> {
+class $$PreferencesTableFilterComposer extends Composer<_$AppDatabase, $PreferencesTable> {
   $$PreferencesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7050,8 +6729,7 @@ class $$PreferencesTableFilterComposer
   );
 }
 
-class $$PreferencesTableOrderingComposer
-    extends Composer<_$AppDatabase, $PreferencesTable> {
+class $$PreferencesTableOrderingComposer extends Composer<_$AppDatabase, $PreferencesTable> {
   $$PreferencesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7070,8 +6748,7 @@ class $$PreferencesTableOrderingComposer
   );
 }
 
-class $$PreferencesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $PreferencesTable> {
+class $$PreferencesTableAnnotationComposer extends Composer<_$AppDatabase, $PreferencesTable> {
   $$PreferencesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7079,11 +6756,9 @@ class $$PreferencesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get key =>
-      $composableBuilder(column: $table.key, builder: (column) => column);
+  GeneratedColumn<String> get key => $composableBuilder(column: $table.key, builder: (column) => column);
 
-  GeneratedColumn<String> get value =>
-      $composableBuilder(column: $table.value, builder: (column) => column);
+  GeneratedColumn<String> get value => $composableBuilder(column: $table.value, builder: (column) => column);
 }
 
 class $$PreferencesTableTableManager
@@ -7109,12 +6784,9 @@ class $$PreferencesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$PreferencesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$PreferencesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$PreferencesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$PreferencesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$PreferencesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$PreferencesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> key = const Value.absent(),
             Value<String> value = const Value.absent(),
@@ -7164,27 +6836,23 @@ typedef $$PreferencesTableProcessedTableManager =
       Preference,
       PrefetchHooks Function()
     >;
-typedef $$LayoutCachesTableCreateCompanionBuilder =
-    LayoutCachesCompanion Function({
-      required String book,
-      required String layout,
-      required String counts,
-      Value<int> rowid,
-    });
-typedef $$LayoutCachesTableUpdateCompanionBuilder =
-    LayoutCachesCompanion Function({
-      Value<String> book,
-      Value<String> layout,
-      Value<String> counts,
-      Value<int> rowid,
-    });
+typedef $$LayoutCachesTableCreateCompanionBuilder = LayoutCachesCompanion Function({
+  required String book,
+  required String layout,
+  required String counts,
+  Value<int> rowid,
+});
+typedef $$LayoutCachesTableUpdateCompanionBuilder = LayoutCachesCompanion Function({
+  Value<String> book,
+  Value<String> layout,
+  Value<String> counts,
+  Value<int> rowid,
+});
 
-final class $$LayoutCachesTableReferences
-    extends BaseReferences<_$AppDatabase, $LayoutCachesTable, LayoutCache> {
+final class $$LayoutCachesTableReferences extends BaseReferences<_$AppDatabase, $LayoutCachesTable, LayoutCache> {
   $$LayoutCachesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $BooksTable _bookTable(_$AppDatabase db) =>
-      db.books.createAlias('layout_caches__book__books__id');
+  static $BooksTable _bookTable(_$AppDatabase db) => db.books.createAlias('layout_caches__book__books__id');
 
   $$BooksTableProcessedTableManager get book {
     final $_column = $_itemColumn<String>('book')!;
@@ -7201,8 +6869,7 @@ final class $$LayoutCachesTableReferences
   }
 }
 
-class $$LayoutCachesTableFilterComposer
-    extends Composer<_$AppDatabase, $LayoutCachesTable> {
+class $$LayoutCachesTableFilterComposer extends Composer<_$AppDatabase, $LayoutCachesTable> {
   $$LayoutCachesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7236,16 +6903,14 @@ class $$LayoutCachesTableFilterComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$LayoutCachesTableOrderingComposer
-    extends Composer<_$AppDatabase, $LayoutCachesTable> {
+class $$LayoutCachesTableOrderingComposer extends Composer<_$AppDatabase, $LayoutCachesTable> {
   $$LayoutCachesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7279,16 +6944,14 @@ class $$LayoutCachesTableOrderingComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$LayoutCachesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $LayoutCachesTable> {
+class $$LayoutCachesTableAnnotationComposer extends Composer<_$AppDatabase, $LayoutCachesTable> {
   $$LayoutCachesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7296,11 +6959,9 @@ class $$LayoutCachesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get layout =>
-      $composableBuilder(column: $table.layout, builder: (column) => column);
+  GeneratedColumn<String> get layout => $composableBuilder(column: $table.layout, builder: (column) => column);
 
-  GeneratedColumn<String> get counts =>
-      $composableBuilder(column: $table.counts, builder: (column) => column);
+  GeneratedColumn<String> get counts => $composableBuilder(column: $table.counts, builder: (column) => column);
 
   $$BooksTableAnnotationComposer get book {
     final $$BooksTableAnnotationComposer composer = $composerBuilder(
@@ -7318,8 +6979,7 @@ class $$LayoutCachesTableAnnotationComposer
             $table: $db.books,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -7346,12 +7006,9 @@ class $$LayoutCachesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$LayoutCachesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$LayoutCachesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$LayoutCachesTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$LayoutCachesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LayoutCachesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$LayoutCachesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> book = const Value.absent(),
@@ -7389,30 +7046,13 @@ class $$LayoutCachesTableTableManager
               db: db,
               explicitlyWatchedTables: [],
               addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
+                  <T extends TableManagerState<dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic, dynamic>>(state) {
                     if (book) {
                       state = state.withJoin(
                         currentTable: table,
                         currentColumn: table.book,
-                        referencedTable: $$LayoutCachesTableReferences
-                            ._bookTable(db),
-                        referencedColumn: $$LayoutCachesTableReferences
-                            ._bookTable(db)
-                            .id,
+                        referencedTable: $$LayoutCachesTableReferences._bookTable(db),
+                        referencedColumn: $$LayoutCachesTableReferences._bookTable(db).id,
                       ) as T;
                     }
 
@@ -7445,20 +7085,12 @@ typedef $$LayoutCachesTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$BooksTableTableManager get books =>
-      $$BooksTableTableManager(_db, _db.books);
-  $$ShelvesTableTableManager get shelves =>
-      $$ShelvesTableTableManager(_db, _db.shelves);
-  $$ShelfEntriesTableTableManager get shelfEntries =>
-      $$ShelfEntriesTableTableManager(_db, _db.shelfEntries);
-  $$MarksTableTableManager get marks =>
-      $$MarksTableTableManager(_db, _db.marks);
-  $$SessionsTableTableManager get sessions =>
-      $$SessionsTableTableManager(_db, _db.sessions);
-  $$ConversionsTableTableManager get conversions =>
-      $$ConversionsTableTableManager(_db, _db.conversions);
-  $$PreferencesTableTableManager get preferences =>
-      $$PreferencesTableTableManager(_db, _db.preferences);
-  $$LayoutCachesTableTableManager get layoutCaches =>
-      $$LayoutCachesTableTableManager(_db, _db.layoutCaches);
+  $$BooksTableTableManager get books => $$BooksTableTableManager(_db, _db.books);
+  $$ShelvesTableTableManager get shelves => $$ShelvesTableTableManager(_db, _db.shelves);
+  $$ShelfEntriesTableTableManager get shelfEntries => $$ShelfEntriesTableTableManager(_db, _db.shelfEntries);
+  $$MarksTableTableManager get marks => $$MarksTableTableManager(_db, _db.marks);
+  $$SessionsTableTableManager get sessions => $$SessionsTableTableManager(_db, _db.sessions);
+  $$ConversionsTableTableManager get conversions => $$ConversionsTableTableManager(_db, _db.conversions);
+  $$PreferencesTableTableManager get preferences => $$PreferencesTableTableManager(_db, _db.preferences);
+  $$LayoutCachesTableTableManager get layoutCaches => $$LayoutCachesTableTableManager(_db, _db.layoutCaches);
 }

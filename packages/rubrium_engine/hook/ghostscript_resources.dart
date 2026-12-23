@@ -11,8 +11,7 @@ void packGhostscriptResources(String source, File output) {
   if (output.existsSync()) return;
   final nodes = <Uint8List>[];
   void addAll(String folder) {
-    final files = Directory('$source/$folder').listSync(recursive: true).whereType<File>().toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
+    final files = Directory('$source/$folder').listSync(recursive: true).whereType<File>().toList()..sort((a, b) => a.path.compareTo(b.path));
     for (final file in files) {
       final name = file.path.replaceAll(r'\', '/').substring(source.length + 1);
       nodes.add(_node(name, file.readAsBytesSync()));

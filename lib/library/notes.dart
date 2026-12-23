@@ -33,38 +33,59 @@ class MarkTile extends ConsumerWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Space.gutter, Space.m, Space.xs, Space.m),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(
-            width: 28,
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 3),
-                child: bookmark ? SizedBox(width: 10, height: 18, child: CustomPaint(painter: RibbonPainter(c.ribbon))) : Container(width: 10, height: 18, color: HighlightColor.of(mark.color).on(dark: dark)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 28,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: bookmark
+                      ? SizedBox(width: 10, height: 18, child: CustomPaint(painter: RibbonPainter(c.ribbon)))
+                      : Container(width: 10, height: 18, color: HighlightColor.of(mark.color).on(dark: dark)),
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(mark.quote, maxLines: bookmark ? 2 : 6, overflow: TextOverflow.ellipsis, style: context.type.bodyLarge?.copyWith(height: 1.4, color: bookmark ? c.muted : null)),
-              if (mark.note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: Space.s), child: Text(mark.note, style: context.type.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
-              if (place ?? mark.chapterTitle case final text?) Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodySmall)),
-            ]),
-          ),
-          PopupMenuButton<String>(
-            tooltip: 'More',
-            icon: Glyph(RubriumIcon.more, size: 20, color: c.muted),
-            onSelected: (action) async {
-              if (action == 'delete') return library.removeMark(mark.id);
-              final note = await askText(context, title: 'Note', initial: mark.note, lines: 4);
-              if (note != null) await library.editMark(mark.id, note: note.trim());
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'note', child: Text(mark.note.isEmpty ? 'Add note' : 'Edit note')),
-              PopupMenuItem(value: 'delete', child: Text(bookmark ? 'Remove bookmark' : 'Remove highlight')),
-            ],
-          ),
-        ]),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    mark.quote,
+                    maxLines: bookmark ? 2 : 6,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.type.bodyLarge?.copyWith(height: 1.4, color: bookmark ? c.muted : null),
+                  ),
+                  if (mark.note.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.s),
+                      child: Text(mark.note, style: context.type.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    ),
+                  if (place ?? mark.chapterTitle case final text?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.xs),
+                      child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodySmall),
+                    ),
+                ],
+              ),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'More',
+              icon: Glyph(RubriumIcon.more, size: 20, color: c.muted),
+              onSelected: (action) async {
+                if (action == 'delete') return library.removeMark(mark.id);
+                final note = await askText(context, title: 'Note', initial: mark.note, lines: 4);
+                if (note != null) await library.editMark(mark.id, note: note.trim());
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'note', child: Text(mark.note.isEmpty ? 'Add note' : 'Edit note')),
+                PopupMenuItem(value: 'delete', child: Text(bookmark ? 'Remove bookmark' : 'Remove highlight')),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -82,7 +103,11 @@ class BookNotesScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: GlyphButton(RubriumIcon.back, label: 'Back', onPressed: () => Navigator.pop(context)),
         title: const Text('Notes and bookmarks'),
-        actions: [if (marks.isNotEmpty) GlyphButton(RubriumIcon.share, label: 'Share notes', onPressed: () => shareNotes(ref, '${book.title} notes', notesAsMarkdown({book: marks}))), const SizedBox(width: Space.xs)],
+        actions: [
+          if (marks.isNotEmpty)
+            GlyphButton(RubriumIcon.share, label: 'Share notes', onPressed: () => shareNotes(ref, '${book.title} notes', notesAsMarkdown({book: marks}))),
+          const SizedBox(width: Space.xs),
+        ],
       ),
       body: marks.isEmpty
           ? const EmptyMessage(title: 'No notes here', body: 'Press and hold a word while reading to highlight it or write a note.')
@@ -90,7 +115,10 @@ class BookNotesScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: Space.xxl),
               itemCount: marks.length,
               separatorBuilder: (_, _) => const Divider(indent: Space.gutter + 28),
-              itemBuilder: (_, i) => MarkTile(mark: marks[i], onTap: () => openBook(context, book, at: marks[i])),
+              itemBuilder: (_, i) => MarkTile(
+                mark: marks[i],
+                onTap: () => openBook(context, book, at: marks[i]),
+              ),
             ),
     );
   }
@@ -123,5 +151,10 @@ Future<void> shareNotes(WidgetRef ref, String name, String markdown) async {
   final safe = name.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]'), ' ').trim();
   final file = File(p.join(ref.read(libraryFilesProvider).scratch.path, 'notes.md'));
   await file.writeAsString(markdown, flush: true);
-  await SharePlus.instance.share(ShareParams(files: [XFile(file.path, mimeType: 'text/markdown')], fileNameOverrides: ['$safe.md']));
+  await SharePlus.instance.share(
+    ShareParams(
+      files: [XFile(file.path, mimeType: 'text/markdown')],
+      fileNameOverrides: ['$safe.md'],
+    ),
+  );
 }

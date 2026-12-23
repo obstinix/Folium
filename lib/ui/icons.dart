@@ -38,7 +38,9 @@ enum RubriumIcon {
   lock('M5.500 10.500h13v9.500h-13z M8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3'),
   save('M12 4v11.500 M7.500 11l4.500 4.500 4.500-4.500 M4.500 20h15'),
   retry('M19.500 12a7.500 7.500 0 1 1-2.300-5.400 M19.500 3.500v4.500H15'),
-  sun('M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M12 2.500v2 M12 19.500v2 M2.500 12h2 M19.500 12h2 M5.300 5.300l1.400 1.400 M17.300 17.300l1.400 1.400 M18.700 5.300l-1.400 1.400 M6.700 17.300l-1.400 1.400'),
+  sun(
+    'M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M12 2.500v2 M12 19.500v2 M2.500 12h2 M19.500 12h2 M5.300 5.300l1.400 1.400 M17.300 17.300l1.400 1.400 M18.700 5.300l-1.400 1.400 M6.700 17.300l-1.400 1.400',
+  ),
   info('M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17z M12 11v5.500 M12 7v1.700'),
   shelf('M3.500 19.500h17 M6 19.500v-9h3.500v9 M9.500 19.500v-13H13v13 M16.500 19.500v-7H13');
 
@@ -104,12 +106,12 @@ class GlyphButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: label,
-        onPressed: onPressed,
-        color: color,
-        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-        icon: Glyph(icon, filled: filled),
-      );
+    tooltip: label,
+    onPressed: onPressed,
+    color: color,
+    constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+    icon: Glyph(icon, filled: filled),
+  );
 }
 
 /// Parses the subset of SVG path syntax used above: M L H V C A Z, both cases.

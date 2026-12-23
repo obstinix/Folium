@@ -142,22 +142,27 @@ class LayoutCaches extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  factory AppDatabase.file(File file) => AppDatabase(NativeDatabase.createInBackground(file, setup: (db) {
+  factory AppDatabase.file(File file) => AppDatabase(
+    NativeDatabase.createInBackground(
+      file,
+      setup: (db) {
         db.execute('PRAGMA journal_mode = WAL');
         db.execute('PRAGMA synchronous = NORMAL');
         // What the reader deletes is overwritten, not only marked as free.
         db.execute('PRAGMA secure_delete = ON');
-      }));
+      },
+    ),
+  );
 
   @override
   int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          if (from < 2) await m.addColumn(books, books.pictures);
-        },
-        beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
-      );
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(books, books.pictures);
+    },
+    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+  );
 }

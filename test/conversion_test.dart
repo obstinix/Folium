@@ -24,7 +24,9 @@ void main() {
   Future<List<Conversion>> rows() => library.db.select(library.db.conversions).get();
 
   test('converts a batch of different formats and records each result', () async {
-    final books = [for (final name in ['sample.fb2', 'sample.cbz', 'sample.rtf', 'sample.xps', 'sample.ps', 'alice.azw3']) await library.bring(name)];
+    final books = [
+      for (final name in ['sample.fb2', 'sample.cbz', 'sample.rtf', 'sample.xps', 'sample.ps', 'alice.azw3']) await library.bring(name),
+    ];
     await queue.enqueue(books, const ConversionOptions(paper: PaperSize.a5));
     final done = await rows();
     expect([for (final r in done) (r.status, r.error)], everyElement((ConversionStatus.done, null)));
@@ -75,7 +77,17 @@ void main() {
 
   test('a conversion stopped with the app is reported, cleaned up and can resume', () async {
     final book = await library.bring('sample.fb2');
-    await library.db.into(library.db.conversions).insert(ConversionsCompanion.insert(title: book.title, format: book.format, status: ConversionStatus.running, options: const ConversionOptions().encode(), createdAt: DateTime(2026)));
+    await library.db
+        .into(library.db.conversions)
+        .insert(
+          ConversionsCompanion.insert(
+            title: book.title,
+            format: book.format,
+            status: ConversionStatus.running,
+            options: const ConversionOptions().encode(),
+            createdAt: DateTime(2026),
+          ),
+        );
     final part = File('${library.files.converted.path}/1.pdf.part')..writeAsStringSync('half a file');
     await library.restart();
     queue = library.container.read(conversionQueueProvider.notifier);

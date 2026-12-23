@@ -41,12 +41,14 @@ Future<ProviderContainer> _open(LibraryFiles files) async {
       await compute(((String, String) paths) => salvage(paths.$1, paths.$2), (from, to));
       await files.returnLostBooks(database);
     }
-    container = ProviderContainer(overrides: [
-      databaseProvider.overrideWithValue(database),
-      libraryFilesProvider.overrideWithValue(files),
-      initialPreferencesProvider.overrideWithValue(await PreferenceStore.readAll(database)),
-      libraryRepairedProvider.overrideWithValue(repair),
-    ]);
+    container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(database),
+        libraryFilesProvider.overrideWithValue(files),
+        initialPreferencesProvider.overrideWithValue(await PreferenceStore.readAll(database)),
+        libraryRepairedProvider.overrideWithValue(repair),
+      ],
+    );
     await container.read(conversionQueueProvider.notifier).recover();
     await files.removeLeftovers(database);
     return container;
@@ -110,22 +112,22 @@ class StartFailure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Rubrium',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(Brightness.light),
-        darkTheme: buildTheme(Brightness.dark),
-        home: Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                child: EmptyMessage(
-                  title: 'Your library could not be opened',
-                  body: 'Nothing has been deleted. Check that the device has free storage, then try again.',
-                  action: FilledButton(onPressed: onRetry, child: const Text('Try again')),
-                ),
-              ),
+    title: 'Rubrium',
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(Brightness.light),
+    darkTheme: buildTheme(Brightness.dark),
+    home: Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            child: EmptyMessage(
+              title: 'Your library could not be opened',
+              body: 'Nothing has been deleted. Check that the device has free storage, then try again.',
+              action: FilledButton(onPressed: onRetry, child: const Text('Try again')),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

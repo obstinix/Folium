@@ -33,7 +33,15 @@ class PageTurner {
 
 /// One page at a time, turned sideways.
 class PagedView extends StatefulWidget {
-  const PagedView({super.key, required this.controller, required this.marks, required this.turner, required this.insets, required this.footer, required this.onTap});
+  const PagedView({
+    super.key,
+    required this.controller,
+    required this.marks,
+    required this.turner,
+    required this.insets,
+    required this.footer,
+    required this.onTap,
+  });
 
   final ReaderController controller;
   final List<Mark> marks;
@@ -103,26 +111,30 @@ class _PagedViewState extends State<PagedView> {
       itemBuilder: (context, index) {
         final page = book.refAt(index);
         if (page == null) return ColoredBox(color: book.style.theme.paper);
-        return LayoutBuilder(builder: (context, constraints) {
-          if (book.reflowable) {
-            return Stack(children: [
-              ReaderPage(controller: book, page: page, width: constraints.maxWidth, marks: widget.marks, onTap: widget.onTap, visible: index == book.index),
-              Positioned(left: 0, right: 0, bottom: 0, child: IgnorePointer(child: widget.footer(page))),
-            ]);
-          }
-          return ZoomablePage(
-            controller: book,
-            page: page,
-            area: constraints.biggest,
-            insets: widget.insets,
-            marks: widget.marks,
-            visible: index == book.index,
-            onTap: widget.onTap,
-            onZoomed: (zoomed) {
-              if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
-            },
-          );
-        });
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            if (book.reflowable) {
+              return Stack(
+                children: [
+                  ReaderPage(controller: book, page: page, width: constraints.maxWidth, marks: widget.marks, onTap: widget.onTap, visible: index == book.index),
+                  Positioned(left: 0, right: 0, bottom: 0, child: IgnorePointer(child: widget.footer(page))),
+                ],
+              );
+            }
+            return ZoomablePage(
+              controller: book,
+              page: page,
+              area: constraints.biggest,
+              insets: widget.insets,
+              marks: widget.marks,
+              visible: index == book.index,
+              onTap: widget.onTap,
+              onZoomed: (zoomed) {
+                if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
+              },
+            );
+          },
+        );
       },
     );
   }
@@ -130,7 +142,17 @@ class _PagedViewState extends State<PagedView> {
 
 /// A fixed page fitted to the screen, with pinch and double-tap zoom.
 class ZoomablePage extends StatefulWidget {
-  const ZoomablePage({super.key, required this.controller, required this.page, required this.area, required this.insets, required this.marks, required this.visible, required this.onTap, required this.onZoomed});
+  const ZoomablePage({
+    super.key,
+    required this.controller,
+    required this.page,
+    required this.area,
+    required this.insets,
+    required this.marks,
+    required this.visible,
+    required this.onTap,
+    required this.onZoomed,
+  });
   final ReaderController controller;
   final PageRef page;
   final Size area;
@@ -221,13 +243,30 @@ class _ZoomablePageState extends State<ZoomablePage> with SingleTickerProviderSt
     final rect = _pageRect();
     return ValueListenableBuilder(
       valueListenable: _transform,
-      builder: (_, matrix, child) => InteractiveViewer(transformationController: _transform, maxScale: 8, panEnabled: matrix.getMaxScaleOnAxis() > 1.02, child: child!),
+      builder: (_, matrix, child) =>
+          InteractiveViewer(transformationController: _transform, maxScale: 8, panEnabled: matrix.getMaxScaleOnAxis() > 1.02, child: child!),
       child: SizedBox.fromSize(
         size: widget.area,
-        child: Stack(clipBehavior: Clip.none, children: [
-          Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTapUp: (d) => _tap(PageTap(widget.page, d.globalPosition)))),
-          Positioned.fromRect(rect: rect, child: ReaderPage(controller: widget.controller, page: widget.page, width: rect.width, marks: widget.marks, onTap: _tap, visible: widget.visible, zoom: _zoom)),
-        ]),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: GestureDetector(behavior: HitTestBehavior.opaque, onTapUp: (d) => _tap(PageTap(widget.page, d.globalPosition))),
+            ),
+            Positioned.fromRect(
+              rect: rect,
+              child: ReaderPage(
+                controller: widget.controller,
+                page: widget.page,
+                width: rect.width,
+                marks: widget.marks,
+                onTap: _tap,
+                visible: widget.visible,
+                zoom: _zoom,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -315,7 +354,9 @@ class _ScrollingViewState extends State<ScrollingView> {
   void _turn(int step) {
     if (!_scroll.hasClients) return;
     final target = (_scroll.offset + step * _area.height * 0.9).clamp(_scroll.position.minScrollExtent, _scroll.position.maxScrollExtent);
-    MediaQuery.disableAnimationsOf(context) ? _scroll.jumpTo(target) : unawaited(_scroll.animateTo(target, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic));
+    MediaQuery.disableAnimationsOf(context)
+        ? _scroll.jumpTo(target)
+        : unawaited(_scroll.animateTo(target, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic));
   }
 
   void _endPinch() {
@@ -335,44 +376,61 @@ class _ScrollingViewState extends State<ScrollingView> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
-        _area = constraints.biggest;
-        final book = widget.controller;
-        final width = book.reflowable ? _area.width : _area.width * _zoom;
-        Widget page(int index) {
-          final ref = book.refAt(index)!;
-          final item = ReaderPage(controller: book, page: ref, width: width, marks: widget.marks, onTap: widget.onTap, visible: (index - book.index).abs() <= 1);
-          return Padding(key: ValueKey(ref), padding: EdgeInsets.only(bottom: book.reflowable ? 0 : _gap), child: item);
-        }
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      _area = constraints.biggest;
+      final book = widget.controller;
+      final width = book.reflowable ? _area.width : _area.width * _zoom;
+      Widget page(int index) {
+        final ref = book.refAt(index)!;
+        final item = ReaderPage(controller: book, page: ref, width: width, marks: widget.marks, onTap: widget.onTap, visible: (index - book.index).abs() <= 1);
+        return Padding(
+          key: ValueKey(ref),
+          padding: EdgeInsets.only(bottom: book.reflowable ? 0 : _gap),
+          child: item,
+        );
+      }
 
-        final view = CustomScrollView(
-          key: ValueKey(_generation),
-          controller: _scroll,
-          center: _center,
-          scrollCacheExtent: ScrollCacheExtent.pixels(_area.height * 0.75),
-          physics: _fingers > 1 ? const NeverScrollableScrollPhysics() : const ClampingScrollPhysics(),
-          slivers: [
-            SliverPadding(padding: EdgeInsets.only(top: widget.insets.top)),
-            SliverList.builder(itemCount: ReaderController.base - book.first, itemBuilder: (_, i) => page(ReaderController.base - 1 - i)),
-            SliverList.builder(key: _center, itemCount: book.last - ReaderController.base + 1, itemBuilder: (_, i) => page(ReaderController.base + i)),
-            SliverPadding(padding: EdgeInsets.only(bottom: widget.insets.bottom + 48)),
-          ],
-        );
-        final wide = book.reflowable
-            ? view
-            : SingleChildScrollView(controller: _sideways, scrollDirection: Axis.horizontal, physics: _zoom <= 1.01 || _fingers > 1 ? const NeverScrollableScrollPhysics() : const ClampingScrollPhysics(), child: SizedBox(width: width, child: view));
-        return Listener(
-          onPointerDown: (_) => setState(() => _fingers++),
-          onPointerUp: (_) => setState(() => _fingers = math.max(0, _fingers - 1)),
-          onPointerCancel: (_) => setState(() => _fingers = math.max(0, _fingers - 1)),
-          child: GestureDetector(
-            onScaleStart: book.reflowable ? null : (d) => _focal = d.localFocalPoint,
-            onScaleUpdate: book.reflowable ? null : (d) => d.pointerCount > 1 ? setState(() => _pinch = d.scale) : null,
-            onScaleEnd: book.reflowable ? null : (_) => _endPinch(),
-            child: ClipRect(child: Transform.scale(scale: _pinch, alignment: Alignment(_focal.dx / math.max(1, _area.width) * 2 - 1, _focal.dy / math.max(1, _area.height) * 2 - 1), child: wide)),
+      final view = CustomScrollView(
+        key: ValueKey(_generation),
+        controller: _scroll,
+        center: _center,
+        scrollCacheExtent: ScrollCacheExtent.pixels(_area.height * 0.75),
+        physics: _fingers > 1 ? const NeverScrollableScrollPhysics() : const ClampingScrollPhysics(),
+        slivers: [
+          SliverPadding(padding: EdgeInsets.only(top: widget.insets.top)),
+          SliverList.builder(itemCount: ReaderController.base - book.first, itemBuilder: (_, i) => page(ReaderController.base - 1 - i)),
+          SliverList.builder(key: _center, itemCount: book.last - ReaderController.base + 1, itemBuilder: (_, i) => page(ReaderController.base + i)),
+          SliverPadding(padding: EdgeInsets.only(bottom: widget.insets.bottom + 48)),
+        ],
+      );
+      final wide = book.reflowable
+          ? view
+          : SingleChildScrollView(
+              controller: _sideways,
+              scrollDirection: Axis.horizontal,
+              physics: _zoom <= 1.01 || _fingers > 1 ? const NeverScrollableScrollPhysics() : const ClampingScrollPhysics(),
+              child: SizedBox(width: width, child: view),
+            );
+      return Listener(
+        onPointerDown: (_) => setState(() => _fingers++),
+        onPointerUp: (_) => setState(() => _fingers = math.max(0, _fingers - 1)),
+        onPointerCancel: (_) => setState(() => _fingers = math.max(0, _fingers - 1)),
+        child: GestureDetector(
+          onScaleStart: book.reflowable ? null : (d) => _focal = d.localFocalPoint,
+          onScaleUpdate: book.reflowable ? null : (d) => d.pointerCount > 1 ? setState(() => _pinch = d.scale) : null,
+          onScaleEnd: book.reflowable ? null : (_) => _endPinch(),
+          child: ClipRect(
+            child: Transform.scale(
+              scale: _pinch,
+              alignment: Alignment(_focal.dx / math.max(1, _area.width) * 2 - 1, _focal.dy / math.max(1, _area.height) * 2 - 1),
+              child: wide,
+            ),
           ),
-        );
-      });
+        ),
+      );
+    },
+  );
 }
 
 /// The ribbon on a saved page.
@@ -384,13 +442,13 @@ class PageRibbon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedPositioned(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        right: 22,
-        top: shown ? 0 : -(top + 44),
-        width: 16,
-        // Ends just above the first line of text.
-        height: math.max(28, top + 12) - 2,
-        child: IgnorePointer(child: CustomPaint(painter: RibbonPainter(color))),
-      );
+    duration: const Duration(milliseconds: 220),
+    curve: Curves.easeOutCubic,
+    right: 22,
+    top: shown ? 0 : -(top + 44),
+    width: 16,
+    // Ends just above the first line of text.
+    height: math.max(28, top + 12) - 2,
+    child: IgnorePointer(child: CustomPaint(painter: RibbonPainter(color))),
+  );
 }

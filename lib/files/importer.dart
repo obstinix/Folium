@@ -85,28 +85,32 @@ class Importer {
       final cover = await _saveCover(folder, probe.cover);
       final title = meta.title ?? titleFromFileName(fileName);
 
-      final book = await database.into(database.books).insertReturning(BooksCompanion.insert(
-            id: id,
-            title: title,
-            sortTitle: sortKey(title),
-            author: Value(meta.author),
-            publisher: Value(meta.publisher),
-            published: Value(meta.published),
-            language: Value(meta.language),
-            isbn: Value(meta.isbn),
-            description: Value(meta.description),
-            format: format.name,
-            fileName: fileName,
-            filePath: files.relative(original.path),
-            readingPath: Value(copy == null ? null : files.relative(reading.path)),
-            coverPath: Value(cover == null ? null : files.relative(cover.path)),
-            coverAspect: Value(probe.aspect),
-            sizeBytes: await original.length(),
-            checksum: checksum,
-            reflowable: probe.reflowable,
-            pageCount: Value(probe.pageCount),
-            addedAt: DateTime.now(),
-          ));
+      final book = await database
+          .into(database.books)
+          .insertReturning(
+            BooksCompanion.insert(
+              id: id,
+              title: title,
+              sortTitle: sortKey(title),
+              author: Value(meta.author),
+              publisher: Value(meta.publisher),
+              published: Value(meta.published),
+              language: Value(meta.language),
+              isbn: Value(meta.isbn),
+              description: Value(meta.description),
+              format: format.name,
+              fileName: fileName,
+              filePath: files.relative(original.path),
+              readingPath: Value(copy == null ? null : files.relative(reading.path)),
+              coverPath: Value(cover == null ? null : files.relative(cover.path)),
+              coverAspect: Value(probe.aspect),
+              sizeBytes: await original.length(),
+              checksum: checksum,
+              reflowable: probe.reflowable,
+              pageCount: Value(probe.pageCount),
+              addedAt: DateTime.now(),
+            ),
+          );
       return Imported(fileName, book);
     } catch (error) {
       if (await folder.exists()) await folder.delete(recursive: true);

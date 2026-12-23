@@ -41,13 +41,14 @@ bool hasInk(EngineDocument doc, int c, int p) {
 }
 
 List<int> uudecode(List<String> lines) => [
-      for (final line in lines.skip(1).takeWhile((l) => l != 'end'))
-        if (line.isNotEmpty)
-          ...[
-            for (var i = 1; i + 3 < line.length; i += 4)
-              for (var bits = [0, 1, 2, 3].fold(0, (sum, k) => sum << 6 | (line.codeUnitAt(i + k) - 32) & 63), shift = 16; shift >= 0; shift -= 8) bits >> shift & 255,
-          ].take((line.codeUnitAt(0) - 32) & 63),
-    ];
+  for (final line in lines.skip(1).takeWhile((l) => l != 'end'))
+    if (line.isNotEmpty)
+      ...[
+        for (var i = 1; i + 3 < line.length; i += 4)
+          for (var bits = [0, 1, 2, 3].fold(0, (sum, k) => sum << 6 | (line.codeUnitAt(i + k) - 32) & 63), shift = 16; shift >= 0; shift -= 8)
+            bits >> shift & 255,
+      ].take((line.codeUnitAt(0) - 32) & 63),
+];
 
 void check(String path, String kind, {int minPages = 1, String? contains, bool ink = true}) {
   final file = File(path);
@@ -69,7 +70,9 @@ void check(String path, String kind, {int minPages = 1, String? contains, bool i
   if (contains != null) expect(allText(pdf), stringContainsInOrder([contains]));
   expect(pdf.outline().length, doc.outline().length);
   // ignore: avoid_print
-  print('$kind ${file.uri.pathSegments.last}: $count pages, ${doc.outline().length} outline, ${file.lengthSync() ~/ 1024} KB -> ${File(out).lengthSync() ~/ 1024} KB');
+  print(
+    '$kind ${file.uri.pathSegments.last}: $count pages, ${doc.outline().length} outline, ${file.lengthSync() ~/ 1024} KB -> ${File(out).lengthSync() ~/ 1024} KB',
+  );
 }
 
 Matcher contains_(Object? v) => contains(v);
@@ -112,9 +115,12 @@ void main() {
     ]) {
       test(name, () {
         final file = File('${temp.path}/drawing.xhtml')
-          ..writeAsStringSync('<html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title></head><body><div><svg xmlns="http://www.w3.org/2000/svg" $size viewBox="0 0 200 300" preserveAspectRatio="xMidYMid meet">'
-              '<rect width="200" height="300" fill="#dd0000"/><circle cx="100" cy="150" r="80" fill="#0000dd"/></svg></div></body></html>');
-        final doc = EngineDocument.open(file.path, 'html')..layout(PageLayout(width: w, height: h, fontSize: 16, css: '@page{margin:0}body{margin:0;text-align:justify}'));
+          ..writeAsStringSync(
+            '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title></head><body><div><svg xmlns="http://www.w3.org/2000/svg" $size viewBox="0 0 200 300" preserveAspectRatio="xMidYMid meet">'
+            '<rect width="200" height="300" fill="#dd0000"/><circle cx="100" cy="150" r="80" fill="#0000dd"/></svg></div></body></html>',
+          );
+        final doc = EngineDocument.open(file.path, 'html')
+          ..layout(PageLayout(width: w, height: h, fontSize: 16, css: '@page{margin:0}body{margin:0;text-align:justify}'));
         addTearDown(doc.close);
         expect(pages(doc), 1);
         final image = doc.render(0, 0, scale: 1, x: 0, y: 0, width: w.toInt(), height: h.toInt());
@@ -168,7 +174,10 @@ void main() {
   for (final name in ['sample-drm-v1', 'sample-drm_pidLTKULBB^5V-v2']) {
     test('DRM is refused: $name', () {
       final out = '${temp.path}/drm.epub';
-      expect(() => kindleToEpub('$sources/libmobi-0.12/tests/samples/$name.mobi', out), throwsA(isA<EngineException>().having((e) => e.failure, 'failure', EngineFailure.drm)));
+      expect(
+        () => kindleToEpub('$sources/libmobi-0.12/tests/samples/$name.mobi', out),
+        throwsA(isA<EngineException>().having((e) => e.failure, 'failure', EngineFailure.drm)),
+      );
       expect(File(out).existsSync(), isFalse);
     });
   }
@@ -202,14 +211,18 @@ void main() {
 
   test('damaged files fail cleanly', () {
     for (final name in ['corrupt.pdf', 'corrupt.epub']) {
-      expect(() {
-        final doc = open('$samples/$name', name.split('.').last);
-        try {
-          if (pages(doc) == 0) throw const EngineException(EngineFailure.empty);
-        } finally {
-          doc.close();
-        }
-      }, throwsA(isA<EngineException>()), reason: name);
+      expect(
+        () {
+          final doc = open('$samples/$name', name.split('.').last);
+          try {
+            if (pages(doc) == 0) throw const EngineException(EngineFailure.empty);
+          } finally {
+            doc.close();
+          }
+        },
+        throwsA(isA<EngineException>()),
+        reason: name,
+      );
     }
     expect(() => kindleToEpub('$samples/corrupt.epub', '${temp.path}/x.epub'), throwsA(isA<EngineException>()));
     expect(() => rarToCbz('$samples/corrupt.pdf', '${temp.path}/x.cbz'), throwsA(isA<EngineException>()));
@@ -236,10 +249,15 @@ void main() {
     });
 
     test('a picture that needs more memory than allowed does not end the app', () {
-      final pdf = write('huge.pdf', ascii.encode('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+      final pdf = write(
+        'huge.pdf',
+        ascii.encode(
+          '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
           '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/Contents 4 0 R/Resources<</XObject<</I 5 0 R>>>>/Annots[<</Type/Annot/Subtype/Link/Rect[-1e38 0 1e39 99999999999999999999999999999999999999999]/A<</S/URI/URI(https://example.org)>>>>]>>endobj\n'
           '4 0 obj<</Length 30>>stream\nq 200 0 0 200 0 0 cm /I Do Q  \nendstream endobj\n'
-          '5 0 obj<</Type/XObject/Subtype/Image/Width 60000/Height 60000/BitsPerComponent 8/ColorSpace/DeviceRGB/Length 4>>stream\nabcd\nendstream endobj\ntrailer<</Root 1 0 R>>\n'));
+          '5 0 obj<</Type/XObject/Subtype/Image/Width 60000/Height 60000/BitsPerComponent 8/ColorSpace/DeviceRGB/Length 4>>stream\nabcd\nendstream endobj\ntrailer<</Root 1 0 R>>\n',
+        ),
+      );
       final doc = EngineDocument.open(pdf.path, 'pdf');
       addTearDown(doc.close);
       try {
@@ -252,7 +270,28 @@ void main() {
     });
 
     test('a DjVu page of absurd size is reduced', () {
-      final djvu = write('huge.djvu', [...ascii.encode('AT&TFORM'), 0, 0, 0, 22, ...ascii.encode('DJVUINFO'), 0, 0, 0, 10, 255, 255, 255, 255, 24, 0, 44, 1, 22, 1]);
+      final djvu = write('huge.djvu', [
+        ...ascii.encode('AT&TFORM'),
+        0,
+        0,
+        0,
+        22,
+        ...ascii.encode('DJVUINFO'),
+        0,
+        0,
+        0,
+        10,
+        255,
+        255,
+        255,
+        255,
+        24,
+        0,
+        44,
+        1,
+        22,
+        1,
+      ]);
       final doc = EngineDocument.open(djvu.path, 'djvu');
       addTearDown(doc.close);
       expect(doc.pageCount(0), 1);
@@ -263,15 +302,37 @@ void main() {
       }
     });
 
-    List<int> chunk(String id, List<int> data) => [...ascii.encode(id), for (var i = 24; i >= 0; i -= 8) data.length >> i & 255, ...data, if (data.length.isOdd) 0];
-    List<int> djvu(List<List<int>> chunks) => [...ascii.encode('AT&T'), ...chunk('FORM', [...ascii.encode('DJVU'), ...chunk('INFO', [0, 100, 0, 100, 24, 0, 44, 1, 22, 1]), for (final c in chunks) ...c])];
+    List<int> chunk(String id, List<int> data) => [
+      ...ascii.encode(id),
+      for (var i = 24; i >= 0; i -= 8) data.length >> i & 255,
+      ...data,
+      if (data.length.isOdd) 0,
+    ];
+    List<int> djvu(List<List<int>> chunks) => [
+      ...ascii.encode('AT&T'),
+      ...chunk('FORM', [
+        ...ascii.encode('DJVU'),
+        ...chunk('INFO', [0, 100, 0, 100, 24, 0, 44, 1, 22, 1]),
+        for (final c in chunks) ...c,
+      ]),
+    ];
     for (final (name, chunks) in [
-      ('claims a huge background', [chunk('BG44', [0, 100, 1, 2, 255, 255, 255, 255, 10, 0, 0, 0, 0])]),
+      (
+        'claims a huge background',
+        [
+          chunk('BG44', [0, 100, 1, 2, 255, 255, 255, 255, 10, 0, 0, 0, 0]),
+        ],
+      ),
       ('includes a part whose name never ends', [chunk('INCL', ascii.encode('%0!'))]),
       ('includes a part from another folder', [chunk('INCL', ascii.encode('../../secret'))]),
       ('includes a part with a strange path', [chunk('INCL', ascii.encode('/../'))]),
       ('includes itself', [chunk('INCL', ascii.encode('itself.djvu'))]),
-      ('holds text without end', [chunk('TXTa', [0, 0, 1, 65, 1, 1, ...List.filled(60, 255)])]),
+      (
+        'holds text without end',
+        [
+          chunk('TXTa', [0, 0, 1, 65, 1, 1, ...List.filled(60, 255)]),
+        ],
+      ),
     ]) {
       test('a DjVu file that $name ends in a result', () {
         final file = write('itself.djvu', djvu(chunks));
@@ -294,7 +355,10 @@ void main() {
     test('PostScript cannot take all the memory', () {
       final ps = write('greedy.ps', ascii.encode('%!\n/keep 100000 array def 0 1 99999 { keep exch 65000 string put } for showpage\n'));
       final clock = Stopwatch()..start();
-      expect(() => postScriptToPdf(ps.path, '${temp.path}/greedy.pdf', tempDir: temp.path, limit: const Duration(seconds: 60)), throwsA(isA<EngineException>().having((e) => e.detail, 'detail', contains('VMerror'))));
+      expect(
+        () => postScriptToPdf(ps.path, '${temp.path}/greedy.pdf', tempDir: temp.path, limit: const Duration(seconds: 60)),
+        throwsA(isA<EngineException>().having((e) => e.detail, 'detail', contains('VMerror'))),
+      );
       expect(clock.elapsed, lessThan(const Duration(seconds: 50)));
     });
   });
@@ -332,9 +396,11 @@ void main() {
 
   test('page breaks inside a chapter start a new page', () {
     final html = '${temp.path}/breaks.html';
-    File(html).writeAsStringSync('<!DOCTYPE html><html><body style="margin:2em"><a id="top"></a><div style="page-break-before:always"><p>one</p></div>'
-        '<p style="page-break-before:always">two</p><div style="height:2em"><br/><br/></div><p style="page-break-before:always"><br/></p>'
-        '<div style="page-break-before:always"><table><tr><td>three</td></tr></table></div><p>four</p></body></html>');
+    File(html).writeAsStringSync(
+      '<!DOCTYPE html><html><body style="margin:2em"><a id="top"></a><div style="page-break-before:always"><p>one</p></div>'
+      '<p style="page-break-before:always">two</p><div style="height:2em"><br/><br/></div><p style="page-break-before:always"><br/></p>'
+      '<div style="page-break-before:always"><table><tr><td>three</td></tr></table></div><p>four</p></body></html>',
+    );
     final doc = open(html, 'html');
     addTearDown(doc.close);
     String page(int p) => doc.text(0, p).substring(0, doc.text(0, p).length).trim();
@@ -342,7 +408,8 @@ void main() {
   });
 
   test('every page can be found again, with or without text', () {
-    const picture = '<p style="page-break-before:always"><img width="50" height="50" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="/></p>';
+    const picture =
+        '<p style="page-break-before:always"><img width="50" height="50" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="/></p>';
     const text = '<p style="page-break-before:always">Words here</p>';
     final html = '${temp.path}/pictures.html';
     File(html).writeAsStringSync('<!DOCTYPE html><html><body>$picture$picture$text$text$picture$picture$picture$text$picture$picture</body></html>');
@@ -368,8 +435,7 @@ void main() {
 
   group('PostScript', () {
     void write(String path, String text) => File(path).writeAsStringSync(text);
-    void convert(String from, String to, {Duration limit = const Duration(minutes: 1)}) =>
-        postScriptToPdf(from, to, tempDir: temp.path, limit: limit);
+    void convert(String from, String to, {Duration limit = const Duration(minutes: 1)}) => postScriptToPdf(from, to, tempDir: temp.path, limit: limit);
 
     test('keeps pages, text and page size', () {
       if (!File('$samples/sample.ps').existsSync()) return markTestSkipped('missing sample');
@@ -380,8 +446,11 @@ void main() {
 
     test('EPS is cropped to its bounding box', () {
       final eps = '${temp.path}/figure.eps', pdf = '${temp.path}/figure.pdf';
-      write(eps, '%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 100 100 300 200\n/Times-Roman findfont 24 scalefont setfont\n'
-          '110 150 moveto (Cropped figure) show\nshowpage\n%%EOF\n');
+      write(
+        eps,
+        '%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 100 100 300 200\n/Times-Roman findfont 24 scalefont setfont\n'
+        '110 150 moveto (Cropped figure) show\nshowpage\n%%EOF\n',
+      );
       convert(eps, pdf);
       final doc = open(pdf, 'pdf');
       final page = doc.pageSize(0, 0);
@@ -402,8 +471,10 @@ void main() {
       test('an endless program that $name is stopped', () {
         final endless = '${temp.path}/endless.ps';
         write(endless, '%!PS\n$program\n');
-        expect(() => convert(endless, '${temp.path}/endless.pdf', limit: const Duration(seconds: 1)),
-            throwsA(isA<EngineException>().having((e) => e.detail, 'detail', contains('gave up'))));
+        expect(
+          () => convert(endless, '${temp.path}/endless.pdf', limit: const Duration(seconds: 1)),
+          throwsA(isA<EngineException>().having((e) => e.detail, 'detail', contains('gave up'))),
+        );
       });
     }
 

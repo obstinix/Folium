@@ -107,7 +107,16 @@ void main() {
 
   test('RTF keeps formatting, tables, pictures and unusual characters', () async {
     final html = convertRtf(File('$samples/sample.rtf').readAsBytesSync()).html;
-    for (final piece in ['font-weight:bold">bold', 'font-style:italic">italic', 'color:#c80000">red text', 'Café', '\u201Cquotes\u201D', 'при', '<td>A1</td><td>B1</td>', 'data:image/png;base64,']) {
+    for (final piece in [
+      'font-weight:bold">bold',
+      'font-style:italic">italic',
+      'color:#c80000">red text',
+      'Café',
+      '\u201Cquotes\u201D',
+      'при',
+      '<td>A1</td><td>B1</td>',
+      'data:image/png;base64,',
+    ]) {
       expect(html, contains(piece));
     }
     expect(html, isNot(contains('hidden text')));
@@ -129,8 +138,18 @@ void main() {
     for (final (name, padding) in [('cover', 0), ('details', 10 << 20)]) {
       final zip = Archive()
         ..addFile(ArchiveFile.string('mimetype', 'application/epub+zip'))
-        ..addFile(ArchiveFile.string('META-INF/container.xml', '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="a.opf"/></rootfiles></container>'))
-        ..addFile(ArchiveFile.string('a.opf', '<package xmlns="http://www.idpf.org/2007/opf"><metadata><title>Big</title></metadata><manifest><item id="c" href="c.png" media-type="image/png" properties="cover-image"/><item id="t" href="t.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="t"/></spine></package>${' ' * padding}'))
+        ..addFile(
+          ArchiveFile.string(
+            'META-INF/container.xml',
+            '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="a.opf"/></rootfiles></container>',
+          ),
+        )
+        ..addFile(
+          ArchiveFile.string(
+            'a.opf',
+            '<package xmlns="http://www.idpf.org/2007/opf"><metadata><title>Big</title></metadata><manifest><item id="c" href="c.png" media-type="image/png" properties="cover-image"/><item id="t" href="t.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="t"/></spine></package>${' ' * padding}',
+          ),
+        )
         ..addFile(ArchiveFile.bytes('c.png', cover))
         ..addFile(ArchiveFile.string('t.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Text</p></body></html>'));
       final file = File('${temp.path}/$name.epub')..writeAsBytesSync(ZipEncoder().encodeBytes(zip));

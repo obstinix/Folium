@@ -17,21 +17,28 @@ class BookMetadata {
 
   /// Fills gaps in this metadata from [other].
   BookMetadata or(BookMetadata other) => BookMetadata(
-        title: title ?? other.title,
-        author: author ?? other.author,
-        publisher: publisher ?? other.publisher,
-        published: published ?? other.published,
-        language: language ?? other.language,
-        isbn: isbn ?? other.isbn,
-        description: description ?? other.description,
-        cover: cover ?? other.cover,
-      );
+    title: title ?? other.title,
+    author: author ?? other.author,
+    publisher: publisher ?? other.publisher,
+    published: published ?? other.published,
+    language: language ?? other.language,
+    isbn: isbn ?? other.isbn,
+    description: description ?? other.description,
+    cover: cover ?? other.cover,
+  );
 }
 
 String? cleanText(String? value) {
   if (value == null) return null;
   final text = value.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll('\u0000', '').replaceAll(RegExp(r'\s+'), ' ').trim();
-  return text.isEmpty || text.toLowerCase() == 'unknown' || text.toLowerCase() == 'untitled' || text == 'anonymous' || text == '(anonymous)' || text == '(unspecified)' ? null : text;
+  return text.isEmpty ||
+          text.toLowerCase() == 'unknown' ||
+          text.toLowerCase() == 'untitled' ||
+          text == 'anonymous' ||
+          text == '(anonymous)' ||
+          text == '(unspecified)'
+      ? null
+      : text;
 }
 
 /// Finds a valid ISBN-10 or ISBN-13 in free text.

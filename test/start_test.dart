@@ -21,7 +21,9 @@ void main() {
     book = await library.bring('sample.fb2');
     final repo = library.container.read(libraryProvider);
     await repo.createShelf('Poems');
-    await library.db.into(library.db.marks).insert(MarksCompanion.insert(book: book.id, section: 0, start: 3, end: 9, quote: 'quote', createdAt: DateTime(2026)));
+    await library.db
+        .into(library.db.marks)
+        .insert(MarksCompanion.insert(book: book.id, section: 0, start: 3, end: 9, quote: 'quote', createdAt: DateTime(2026)));
     await library.db.customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
     await library.close();
   });

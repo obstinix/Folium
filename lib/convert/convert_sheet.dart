@@ -16,8 +16,15 @@ Future<bool> showConvertSheet(BuildContext context, List<Book> books) async {
     showMessage(context, books.length == 1 ? 'This is already a PDF' : 'These are already PDFs');
     return false;
   }
-  final queued = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, builder: (_) => _ConvertSheet(convertible, skipped: books.length - convertible.length)) ?? false;
-  if (queued && context.mounted) showMessage(context, convertible.length == 1 ? 'Converting. You can keep reading.' : 'Converting ${convertible.length} books. You can keep reading.');
+  final queued =
+      await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => _ConvertSheet(convertible, skipped: books.length - convertible.length),
+      ) ??
+      false;
+  if (queued && context.mounted)
+    showMessage(context, convertible.length == 1 ? 'Converting. You can keep reading.' : 'Converting ${convertible.length} books. You can keep reading.');
   return queued;
 }
 
@@ -58,41 +65,69 @@ class _ConvertSheetState extends ConsumerState<_ConvertSheet> {
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(Space.gutter, 0, Space.gutter, Space.l),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Convert to PDF', style: context.type.headlineSmall),
-          const SizedBox(height: Space.xs),
-          Text(
-            [widget.books.length == 1 ? widget.books.single.title : '${widget.books.length} books', if (widget.skipped > 0) '${widget.skipped} already PDF'].join(', '),
-            style: context.type.bodyMedium?.copyWith(color: c.muted),
-          ),
-          if (flows) ...[
-            const SectionLabel('Page size', padding: EdgeInsets.only(top: Space.l)),
-            ChoiceRow(options: {for (final s in PaperSize.values) s: s.label}, value: _options.paper, onChanged: (v) => setState(() => _options = _options.copyWith(paper: v))),
-            const SectionLabel('Text size', padding: EdgeInsets.only(top: Space.l)),
-            ChoiceRow(options: {for (final s in PrintSize.values) s: s.label}, value: _options.print, onChanged: (v) => setState(() => _options = _options.copyWith(print: v))),
-          ] else
-            Padding(padding: const EdgeInsets.only(top: Space.m), child: Text('Pages keep their original size.', style: context.type.bodyMedium)),
-          const SectionLabel('Save a copy to', padding: EdgeInsets.only(top: Space.l, bottom: Space.xs)),
-          Row(children: [
-            Glyph(RubriumIcon.folder, color: c.muted),
-            const SizedBox(width: Space.m),
-            Expanded(child: Text(folder?.name ?? 'Rubrium only', style: context.type.bodyLarge, maxLines: 1, overflow: TextOverflow.ellipsis)),
-            if (folder != null) TextButton(onPressed: () => setState(() => _options = _options.copyWith(folder: () => null)), child: const Text('Clear')),
-            TextButton(onPressed: _chooseFolder, child: Text(folder == null ? 'Choose folder' : 'Change')),
-          ]),
-          const SizedBox(height: Space.l),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: () {
-                ref.read(preferenceStoreProvider).write('conversion_options', _options.encode());
-                ref.read(conversionQueueProvider.notifier).enqueue(widget.books, _options);
-                Navigator.pop(context, true);
-              },
-              child: Text(widget.books.length == 1 ? 'Convert' : 'Convert ${widget.books.length} books'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Convert to PDF', style: context.type.headlineSmall),
+            const SizedBox(height: Space.xs),
+            Text(
+              [
+                widget.books.length == 1 ? widget.books.single.title : '${widget.books.length} books',
+                if (widget.skipped > 0) '${widget.skipped} already PDF',
+              ].join(', '),
+              style: context.type.bodyMedium?.copyWith(color: c.muted),
             ),
-          ),
-        ]),
+            if (flows) ...[
+              const SectionLabel('Page size', padding: EdgeInsets.only(top: Space.l)),
+              ChoiceRow(
+                options: {for (final s in PaperSize.values) s: s.label},
+                value: _options.paper,
+                onChanged: (v) => setState(() => _options = _options.copyWith(paper: v)),
+              ),
+              const SectionLabel('Text size', padding: EdgeInsets.only(top: Space.l)),
+              ChoiceRow(
+                options: {for (final s in PrintSize.values) s: s.label},
+                value: _options.print,
+                onChanged: (v) => setState(() => _options = _options.copyWith(print: v)),
+              ),
+            ] else
+              Padding(
+                padding: const EdgeInsets.only(top: Space.m),
+                child: Text('Pages keep their original size.', style: context.type.bodyMedium),
+              ),
+            const SectionLabel(
+              'Save a copy to',
+              padding: EdgeInsets.only(top: Space.l, bottom: Space.xs),
+            ),
+            Row(
+              children: [
+                Glyph(RubriumIcon.folder, color: c.muted),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Text(folder?.name ?? 'Rubrium only', style: context.type.bodyLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                if (folder != null)
+                  TextButton(
+                    onPressed: () => setState(() => _options = _options.copyWith(folder: () => null)),
+                    child: const Text('Clear'),
+                  ),
+                TextButton(onPressed: _chooseFolder, child: Text(folder == null ? 'Choose folder' : 'Change')),
+              ],
+            ),
+            const SizedBox(height: Space.l),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () {
+                  ref.read(preferenceStoreProvider).write('conversion_options', _options.encode());
+                  ref.read(conversionQueueProvider.notifier).enqueue(widget.books, _options);
+                  Navigator.pop(context, true);
+                },
+                child: Text(widget.books.length == 1 ? 'Convert' : 'Convert ${widget.books.length} books'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

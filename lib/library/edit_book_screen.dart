@@ -41,37 +41,49 @@ class _EditBookScreenState extends ConsumerState<EditBookScreen> {
 
   Future<void> _save() async {
     final v = _values();
-    await ref.read(libraryProvider).updateMetadata(widget.book.id, title: v[0], author: v[1], publisher: v[2], published: v[3], language: v[4], isbn: v[5], description: v[6]);
+    await ref
+        .read(libraryProvider)
+        .updateMetadata(widget.book.id, title: v[0], author: v[1], publisher: v[2], published: v[3], language: v[4], isbn: v[5], description: v[6]);
     if (mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) => PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (popped, _) async {
-          if (popped) return;
-          if (!_changed || await confirm(context, title: 'Discard changes?', body: 'Your edits to this book have not been saved.', action: 'Discard', destructive: true)) {
-            if (context.mounted) Navigator.pop(context);
-          }
-        },
-        child: Scaffold(
-          appBar: AppBar(
-            leading: GlyphButton(RubriumIcon.close, label: 'Cancel', onPressed: () => Navigator.maybePop(context)),
-            title: const Text('Edit details'),
-            actions: [TextButton(onPressed: _save, child: const Text('Save')), const SizedBox(width: Space.s)],
-          ),
-          body: SafeArea(
-            top: false,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: ListView(padding: const EdgeInsets.fromLTRB(Space.gutter, Space.s, Space.gutter, Space.xxl), children: [
-                  for (final MapEntry(key: label, value: controller) in _fields.entries)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: Space.l),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        ExcludeSemantics(child: Text(label, style: context.type.labelMedium?.copyWith(color: context.colors.muted))),
+    canPop: false,
+    onPopInvokedWithResult: (popped, _) async {
+      if (popped) return;
+      if (!_changed ||
+          await confirm(context, title: 'Discard changes?', body: 'Your edits to this book have not been saved.', action: 'Discard', destructive: true)) {
+        if (context.mounted) Navigator.pop(context);
+      }
+    },
+    child: Scaffold(
+      appBar: AppBar(
+        leading: GlyphButton(RubriumIcon.close, label: 'Cancel', onPressed: () => Navigator.maybePop(context)),
+        title: const Text('Edit details'),
+        actions: [
+          TextButton(onPressed: _save, child: const Text('Save')),
+          const SizedBox(width: Space.s),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(Space.gutter, Space.s, Space.gutter, Space.xxl),
+              children: [
+                for (final MapEntry(key: label, value: controller) in _fields.entries)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.l),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ExcludeSemantics(
+                          child: Text(label, style: context.type.labelMedium?.copyWith(color: context.colors.muted)),
+                        ),
                         const SizedBox(height: 6),
                         Semantics(
                           label: label,
@@ -83,13 +95,15 @@ class _EditBookScreenState extends ConsumerState<EditBookScreen> {
                             textCapitalization: label == 'Author' || label == 'Publisher' ? TextCapitalization.words : TextCapitalization.sentences,
                           ),
                         ),
-                      ]),
+                      ],
                     ),
-                  Text('Changes apply to your library only. The file itself is left as it is.', style: context.type.bodySmall),
-                ]),
-              ),
+                  ),
+                Text('Changes apply to your library only. The file itself is left as it is.', style: context.type.bodySmall),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

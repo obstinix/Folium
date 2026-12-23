@@ -84,22 +84,37 @@ class ReadingStyle {
 
   PageTheme get theme => PageTheme.presets.where((t) => t.id == themeId).firstOrNull ?? PageTheme('custom', 'Custom', Color(customPaper), Color(customInk));
 
-  ReadingStyle copyWith({String? themeId, int? customPaper, int? customInk, BookFont? font, double? fontSize, double? lineHeight, double? paragraphSpacing, double? margin, bool? justify, bool? publisherStyles, PageFlow? flow, double? Function()? brightness, bool? tintDocuments, double? speechRate}) => ReadingStyle(
-        themeId: themeId ?? this.themeId,
-        customPaper: customPaper ?? this.customPaper,
-        customInk: customInk ?? this.customInk,
-        font: font ?? this.font,
-        fontSize: fontSize ?? this.fontSize,
-        lineHeight: lineHeight ?? this.lineHeight,
-        paragraphSpacing: paragraphSpacing ?? this.paragraphSpacing,
-        margin: margin ?? this.margin,
-        justify: justify ?? this.justify,
-        publisherStyles: publisherStyles ?? this.publisherStyles,
-        flow: flow ?? this.flow,
-        brightness: brightness == null ? this.brightness : brightness(),
-        tintDocuments: tintDocuments ?? this.tintDocuments,
-        speechRate: speechRate ?? this.speechRate,
-      );
+  ReadingStyle copyWith({
+    String? themeId,
+    int? customPaper,
+    int? customInk,
+    BookFont? font,
+    double? fontSize,
+    double? lineHeight,
+    double? paragraphSpacing,
+    double? margin,
+    bool? justify,
+    bool? publisherStyles,
+    PageFlow? flow,
+    double? Function()? brightness,
+    bool? tintDocuments,
+    double? speechRate,
+  }) => ReadingStyle(
+    themeId: themeId ?? this.themeId,
+    customPaper: customPaper ?? this.customPaper,
+    customInk: customInk ?? this.customInk,
+    font: font ?? this.font,
+    fontSize: fontSize ?? this.fontSize,
+    lineHeight: lineHeight ?? this.lineHeight,
+    paragraphSpacing: paragraphSpacing ?? this.paragraphSpacing,
+    margin: margin ?? this.margin,
+    justify: justify ?? this.justify,
+    publisherStyles: publisherStyles ?? this.publisherStyles,
+    flow: flow ?? this.flow,
+    brightness: brightness == null ? this.brightness : brightness(),
+    tintDocuments: tintDocuments ?? this.tintDocuments,
+    speechRate: speechRate ?? this.speechRate,
+  );
 
   /// Layout for a reflowable page of [size] whose text must stay clear of
   /// [insets] (status bar, cutouts and the page footer).
@@ -115,31 +130,40 @@ class ReadingStyle {
     if (publisherStyles) {
       // Headings sized for paper swamp a phone.
       css.write('h1{font-size:1.75em !important}h2{font-size:1.45em !important}h3{font-size:1.2em !important}');
-      css.write('p,div,span,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,em,i,b,strong,dt,dd,cite{color:${hex(t.ink)} !important;background-color:transparent !important}');
+      css.write(
+        'p,div,span,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,em,i,b,strong,dt,dd,cite{color:${hex(t.ink)} !important;background-color:transparent !important}',
+      );
       if (font != BookFont.literata) css.write('p,div,span,li,td,blockquote{font-family:"${font.family}",serif !important}');
     }
     css.write('html,body{color:${hex(t.ink)} !important;background-color:${hex(t.paper)} !important}');
     if (t.second != null) css.write('h1,h2,h3,h4,h5,h6,h1 *,h2 *,h3 *,h4 *,h5 *,h6 *{color:${hex(t.accent)} !important}');
     css.write('a{color:${hex(t.accent)} !important}');
-    return PageLayout(width: size.width, height: size.height, fontSize: fontSize, publisherStyles: publisherStyles, css: css.toString(), topMargin: top.roundToDouble());
+    return PageLayout(
+      width: size.width,
+      height: size.height,
+      fontSize: fontSize,
+      publisherStyles: publisherStyles,
+      css: css.toString(),
+      topMargin: top.roundToDouble(),
+    );
   }
 
   String encode() => jsonEncode({
-        'theme': themeId,
-        'paper': customPaper,
-        'ink': customInk,
-        'font': font.name,
-        'size': fontSize,
-        'line': lineHeight,
-        'paragraph': paragraphSpacing,
-        'margin': margin,
-        'justify': justify,
-        'publisher': publisherStyles,
-        'flow': flow.name,
-        'brightness': brightness,
-        'tint': tintDocuments,
-        'speech': speechRate,
-      });
+    'theme': themeId,
+    'paper': customPaper,
+    'ink': customInk,
+    'font': font.name,
+    'size': fontSize,
+    'line': lineHeight,
+    'paragraph': paragraphSpacing,
+    'margin': margin,
+    'justify': justify,
+    'publisher': publisherStyles,
+    'flow': flow.name,
+    'brightness': brightness,
+    'tint': tintDocuments,
+    'speech': speechRate,
+  });
 
   static ReadingStyle decode(String? source) {
     const base = ReadingStyle();

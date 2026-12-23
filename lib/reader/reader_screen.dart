@@ -62,8 +62,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   double? _brightness;
   static int _readers = 0;
 
-  ReaderController _newController() => ReaderController(book: widget.book, library: ref.read(libraryProvider), path: ref.read(libraryProvider).readable(widget.book).path, fontDirectory: ref.read(libraryFilesProvider).fonts.path)..addListener(_bookChanged);
-  SpeechController _newSpeech() => SpeechController(_book, rate: ref.read(readingStyleProvider).speechRate, onSentence: _clock.touch)..addListener(_speechChanged);
+  ReaderController _newController() => ReaderController(
+    book: widget.book,
+    library: ref.read(libraryProvider),
+    path: ref.read(libraryProvider).readable(widget.book).path,
+    fontDirectory: ref.read(libraryFilesProvider).fonts.path,
+  )..addListener(_bookChanged);
+  SpeechController _newSpeech() =>
+      SpeechController(_book, rate: ref.read(readingStyleProvider).speechRate, onSentence: _clock.touch)..addListener(_speechChanged);
 
   @override
   void initState() {
@@ -217,14 +223,23 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
       _screen = size;
       _insets = padding;
     } else {
-      _insets = EdgeInsets.fromLTRB(math.max(_insets.left, padding.left), math.max(_insets.top, padding.top), math.max(_insets.right, padding.right), math.max(_insets.bottom, padding.bottom));
+      _insets = EdgeInsets.fromLTRB(
+        math.max(_insets.left, padding.left),
+        math.max(_insets.top, padding.top),
+        math.max(_insets.right, padding.right),
+        math.max(_insets.bottom, padding.bottom),
+      );
     }
   }
 
   void _applyBrightness(double? value) {
     if (value == _brightness) return;
     _brightness = value;
-    unawaited(_quietly(() => value == null ? ScreenBrightness.instance.resetApplicationScreenBrightness() : ScreenBrightness.instance.setApplicationScreenBrightness(value)));
+    unawaited(
+      _quietly(
+        () => value == null ? ScreenBrightness.instance.resetApplicationScreenBrightness() : ScreenBrightness.instance.setApplicationScreenBrightness(value),
+      ),
+    );
   }
 
   // Actions ------------------------------------------------------------------------
@@ -271,10 +286,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   Future<void> _openLink(String uri) async {
     final target = Uri.tryParse(uri);
     if (target == null || !const {'http', 'https', 'mailto'}.contains(target.scheme)) return;
-    if (await confirm(context, title: 'Leave the book?', body: uri, action: 'Open link')) await _quietly(() => launchUrl(target, mode: LaunchMode.externalApplication));
+    if (await confirm(context, title: 'Leave the book?', body: uri, action: 'Open link'))
+      await _quietly(() => launchUrl(target, mode: LaunchMode.externalApplication));
   }
 
-  Future<void> _goToMark(Mark mark, {bool remember = true}) => _book.goToPlace((section: mark.section, offset: mark.start, pictures: mark.color == null ? mark.start - mark.end : 0), remember: remember);
+  Future<void> _goToMark(Mark mark, {bool remember = true}) =>
+      _book.goToPlace((section: mark.section, offset: mark.start, pictures: mark.color == null ? mark.start - mark.end : 0), remember: remember);
 
   List<Mark> get _marks => ref.read(marksProvider(widget.book.id)).value ?? const [];
 
@@ -284,10 +301,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   void _loadInfo(PageRef page) {
     if (_loading == page) return;
     _loading = page;
-    unawaited(_book.info(page).then((info) {
-      if (_loading == page) _loading = null;
-      if (mounted && info != null) setState(() {});
-    }));
+    unawaited(
+      _book.info(page).then((info) {
+        if (_loading == page) _loading = null;
+        if (mounted && info != null) setState(() {});
+      }),
+    );
   }
 
   Mark? _bookmarkHere(List<Mark> marks) {
@@ -319,7 +338,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     }
     final text = info.text.substring(0, end).replaceAll('\n', ' ').trim();
     final number = _book.absolutePage(page);
-    await _library.addMark(book: widget.book.id, section: _book.sectionOf(page), start: info.start, end: info.start - info.pictures, quote: text.isEmpty ? (number == null ? 'Bookmark' : 'Page ${number + 1}') : text, chapterTitle: _chapterTitle(page));
+    await _library.addMark(
+      book: widget.book.id,
+      section: _book.sectionOf(page),
+      start: info.start,
+      end: info.start - info.pictures,
+      quote: text.isEmpty ? (number == null ? 'Bookmark' : 'Page ${number + 1}') : text,
+      chapterTitle: _chapterTitle(page),
+    );
   }
 
   String? _chapterTitle(PageRef page) {
@@ -331,7 +357,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     final selection = _book.selection;
     final info = selection == null ? null : await _book.info(selection.ref);
     if (selection == null || info == null) return null;
-    return (start: info.offsetAt(selection.start), end: info.offsetAt(selection.end), quote: info.text.substring(selection.start, selection.end).trim(), page: selection.ref);
+    return (
+      start: info.offsetAt(selection.start),
+      end: info.offsetAt(selection.end),
+      quote: info.text.substring(selection.start, selection.end).trim(),
+      page: selection.ref,
+    );
   }
 
   Future<void> _onSelectionAction(SelectionAction action, {String? color}) async {
@@ -358,7 +389,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     final selected = await _selected();
     if (selected == null || !mounted) return;
     final selection = _book.selection!;
-    Future<Mark> save({String note = ''}) => _library.addMark(book: widget.book.id, color: color ?? 'straw', section: _book.sectionOf(selected.page), start: selected.start, end: selected.end, quote: selected.quote, note: note, chapterTitle: _chapterTitle(selected.page));
+    Future<Mark> save({String note = ''}) => _library.addMark(
+      book: widget.book.id,
+      color: color ?? 'straw',
+      section: _book.sectionOf(selected.page),
+      start: selected.start,
+      end: selected.end,
+      quote: selected.quote,
+      note: note,
+      chapterTitle: _chapterTitle(selected.page),
+    );
     switch (action) {
       case SelectionAction.highlight:
         await save();
@@ -401,7 +441,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
 
   Future<void> _showSearch(BuildContext context) async {
     final theme = Theme.of(context);
-    final hit = await Navigator.push(context, MaterialPageRoute<SearchHit>(builder: (_) => Theme(data: theme, child: SearchScreen(search: _search))));
+    final hit = await Navigator.push(
+      context,
+      MaterialPageRoute<SearchHit>(
+        builder: (_) => Theme(
+          data: theme,
+          child: SearchScreen(search: _search),
+        ),
+      ),
+    );
     if (!mounted) return;
     if (hit == null) return;
     _showControls(false);
@@ -459,62 +507,82 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
             onKeyEvent: _key,
             child: Scaffold(
               // A shade off the paper, so that the edges of fixed pages show.
-              backgroundColor: _book.ready && !_book.reflowable ? Color.lerp(shown.theme.paper, shown.theme.ink, shown.theme.isDark ? 0.10 : 0.07) : colors.ground,
+              backgroundColor: _book.ready && !_book.reflowable
+                  ? Color.lerp(shown.theme.paper, shown.theme.ink, shown.theme.isDark ? 0.10 : 0.07)
+                  : colors.ground,
               resizeToAvoidBottomInset: false,
-              body: Builder(builder: (context) {
-                if (_failure case final failure?) {
-                  return SafeArea(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      GlyphButton(RubriumIcon.back, label: 'Back to library', onPressed: () => Navigator.pop(context)),
-                      EmptyMessage(title: widget.book.title, body: failure.message),
-                    ]),
-                  );
-                }
-                if (!_book.ready) return const SizedBox.expand();
-                return Stack(fit: StackFit.expand, clipBehavior: Clip.hardEdge, children: [
-                  if (shown.flow == PageFlow.paged)
-                    PagedView(controller: _book, marks: marks, turner: _turner, insets: _insets, onTap: _tap, footer: (page) => PageFooter(controller: _book, page: page, bottom: _insets.bottom, side: shown.margin + _sides(shown, size)))
-                  else
-                    ScrollingView(controller: _book, marks: marks, turner: _turner, insets: _insets, onTap: _tap),
-                  PageRibbon(color: colors.ribbon, shown: bookmarked, top: _insets.top),
-                  ReaderControls(
-                    controller: _book,
-                    title: widget.book.title,
-                    shown: _controls && !busy && !_speech.active,
-                    bookmarked: bookmarked,
-                    onClose: () => Navigator.maybePop(context),
-                    onBookmark: _toggleBookmark,
-                    onSearch: () => _showSearch(context),
-                    onContents: () => _showContents(context),
-                    onAppearance: () {
-                      _showControls(false);
-                      showAppearanceSheet(context, reflowable: _book.reflowable, comic: _book.format.isComic);
-                    },
-                    onListen: _book.format.isComic
-                        ? null
-                        : () {
-                            _showControls(false);
-                            unawaited(_speech.start(_book.current));
+              body: Builder(
+                builder: (context) {
+                  if (_failure case final failure?) {
+                    return SafeArea(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          GlyphButton(RubriumIcon.back, label: 'Back to library', onPressed: () => Navigator.pop(context)),
+                          EmptyMessage(title: widget.book.title, body: failure.message),
+                        ],
+                      ),
+                    );
+                  }
+                  if (!_book.ready) return const SizedBox.expand();
+                  return Stack(
+                    fit: StackFit.expand,
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      if (shown.flow == PageFlow.paged)
+                        PagedView(
+                          controller: _book,
+                          marks: marks,
+                          turner: _turner,
+                          insets: _insets,
+                          onTap: _tap,
+                          footer: (page) => PageFooter(controller: _book, page: page, bottom: _insets.bottom, side: shown.margin + _sides(shown, size)),
+                        )
+                      else
+                        ScrollingView(controller: _book, marks: marks, turner: _turner, insets: _insets, onTap: _tap),
+                      PageRibbon(color: colors.ribbon, shown: bookmarked, top: _insets.top),
+                      ReaderControls(
+                        controller: _book,
+                        title: widget.book.title,
+                        shown: _controls && !busy && !_speech.active,
+                        bookmarked: bookmarked,
+                        onClose: () => Navigator.maybePop(context),
+                        onBookmark: _toggleBookmark,
+                        onSearch: () => _showSearch(context),
+                        onContents: () => _showContents(context),
+                        onAppearance: () {
+                          _showControls(false);
+                          showAppearanceSheet(context, reflowable: _book.reflowable, comic: _book.format.isComic);
+                        },
+                        onListen: _book.format.isComic
+                            ? null
+                            : () {
+                                _showControls(false);
+                                unawaited(_speech.start(_book.current));
+                              },
+                      ),
+                      if (_speech.active)
+                        SpeechBar(
+                          speech: _speech,
+                          onRate: (rate) {
+                            ref.read(readingStyleProvider.notifier).update((s) => s.copyWith(speechRate: rate));
+                            unawaited(_speech.setRate(rate));
                           },
-                  ),
-                  if (_speech.active)
-                    SpeechBar(
-                      speech: _speech,
-                      onRate: (rate) {
-                        ref.read(readingStyleProvider.notifier).update((s) => s.copyWith(speechRate: rate));
-                        unawaited(_speech.setRate(rate));
-                      },
-                    ),
-                  if (busy) SelectionBar(mark: _editing, dark: shown.theme.isDark, atTop: _selectionIsLow(size), onAction: _onSelectionAction),
-                  if (_book.canGoBack && !busy && !_speech.active && !_controls)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: _insets.bottom + 2,
-                      child: Center(child: BackPill(onBack: _book.goBack, onDismiss: _book.forgetBack)),
-                    ),
-                ]);
-              }),
+                        ),
+                      if (busy) SelectionBar(mark: _editing, dark: shown.theme.isDark, atTop: _selectionIsLow(size), onAction: _onSelectionAction),
+                      if (_book.canGoBack && !busy && !_speech.active && !_controls)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: _insets.bottom + 2,
+                          child: Center(
+                            child: BackPill(onBack: _book.goBack, onDismiss: _book.forgetBack),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),

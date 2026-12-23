@@ -168,7 +168,8 @@ class ReaderController extends ChangeNotifier {
   /// Raise when the engine lays out pages differently, so that page counts
   /// stored by an older version are not trusted.
   static const _layoutRevision = 3;
-  String _layoutKey(PageLayout l) => sha1.convert(utf8.encode('$_layoutRevision|${l.width}|${l.height}|${l.fontSize}|${l.publisherStyles}|${l.css}')).toString();
+  String _layoutKey(PageLayout l) =>
+      sha1.convert(utf8.encode('$_layoutRevision|${l.width}|${l.height}|${l.fontSize}|${l.publisherStyles}|${l.css}')).toString();
 
   Future<void> _countAll(int request, String key) async {
     bool stale() => _disposed || request != _requested;
@@ -324,8 +325,8 @@ class ReaderController extends ChangeNotifier {
         final (offset, pictures) = !reflowable
             ? (0, 0)
             : known != null
-                ? (known.start, known.pictures)
-                : await _worker.run(startOf(ref.chapter, ref.page), isStale: () => request != _requested);
+            ? (known.start, known.pictures)
+            : await _worker.run(startOf(ref.chapter, ref.page), isStale: () => request != _requested);
         if (ref != current && !_disposed) return;
         _place = (section: sectionOf(ref), offset: offset, pictures: pictures);
         _placeKnown = true;
@@ -501,13 +502,26 @@ class ReaderController extends ChangeNotifier {
   /// Draws the part of a page inside [region] (in page units) at [scale]
   /// device pixels per unit.
   Future<ui.Image?> detail(PageRef ref, Rect region, double scale, {required int forEpoch, required bool Function() isStale}) => _draw(
-        ref,
-        (scale: scale, x: (region.left * scale).round(), y: (region.top * scale).round(), width: math.max(1, (region.width * scale).round()), height: math.max(1, (region.height * scale).round())),
-        forEpoch,
-        isStale: isStale,
-      );
+    ref,
+    (
+      scale: scale,
+      x: (region.left * scale).round(),
+      y: (region.top * scale).round(),
+      width: math.max(1, (region.width * scale).round()),
+      height: math.max(1, (region.height * scale).round()),
+    ),
+    forEpoch,
+    isStale: isStale,
+  );
 
-  Future<ui.Image?> _draw(PageRef ref, ({double scale, int x, int y, int width, int height}) area, int request, {bool Function()? isStale, WorkPriority priority = WorkPriority.visible, int? newCount}) async {
+  Future<ui.Image?> _draw(
+    PageRef ref,
+    ({double scale, int x, int y, int width, int height}) area,
+    int request, {
+    bool Function()? isStale,
+    WorkPriority priority = WorkPriority.visible,
+    int? newCount,
+  }) async {
     final theme = style.theme;
     final paper = theme.paper.toARGB32() & 0xFFFFFF, ink = theme.ink.toARGB32() & 0xFFFFFF;
     final tint = !reflowable && tinted;
@@ -522,7 +536,9 @@ class ReaderController extends ChangeNotifier {
         // While a new layout is being prepared, the known pages are the old ones.
         final layout = newCount == null ? _layoutId : request;
         if (!_used.containsKey((layout, ref))) {
-          final info = newCount == null ? await this.info(ref, priority: priority) : await _worker.run(readPage(ref.chapter, ref.page, offsets: true), isStale: () => _disposed || request != _requested);
+          final info = newCount == null
+              ? await this.info(ref, priority: priority)
+              : await _worker.run(readPage(ref.chapter, ref.page, offsets: true), isStale: () => _disposed || request != _requested);
           if (info == null || request != _requested) return null;
           _trim(ref, info, page, layout, chapterEnd: ref.page + 1 == (newCount ?? _counts[ref.chapter]));
         }
@@ -548,7 +564,11 @@ class ReaderController extends ChangeNotifier {
     if (known != null) return known;
     final request = _requested;
     try {
-      final info = await _worker.run(readPage(ref.chapter, ref.page, offsets: reflowable), priority: priority, isStale: () => _disposed || request != _requested);
+      final info = await _worker.run(
+        readPage(ref.chapter, ref.page, offsets: reflowable),
+        priority: priority,
+        isStale: () => _disposed || request != _requested,
+      );
       if (_disposed || request != _requested) return null;
       _infos[ref] = info;
       if (_infos.length > 24) _infos.remove(_infos.keys.first);
@@ -583,7 +603,11 @@ class ReaderController extends ChangeNotifier {
       final int count = _counts[chapter] ?? await _worker.run(countPages(chapter), priority: WorkPriority.nearby);
       for (var from = 0; from < count; from += reflowable ? count : step) {
         if (_disposed || request != _requested) return;
-        yield await _worker.run(searchPages(chapter, from, reflowable ? count : math.min(count, from + step), query, sectionIsPage: !reflowable), priority: WorkPriority.nearby, isStale: () => _disposed || request != _requested);
+        yield await _worker.run(
+          searchPages(chapter, from, reflowable ? count : math.min(count, from + step), query, sectionIsPage: !reflowable),
+          priority: WorkPriority.nearby,
+          isStale: () => _disposed || request != _requested,
+        );
       }
     }
   }

@@ -68,7 +68,20 @@ String _utf16(Uint8List bytes, Endian endian) {
 int _cp1251(int b) {
   if (b < 0x80) return b;
   if (b >= 0xC0) return b - 0xC0 + 0x410;
-  return const {0xA8: 0x401, 0xB8: 0x451, 0xAB: 0xAB, 0xBB: 0xBB, 0x96: 0x2013, 0x97: 0x2014, 0x93: 0x201C, 0x94: 0x201D, 0x85: 0x2026, 0xB9: 0x2116, 0xA0: 0xA0}[b] ?? 0x20;
+  return const {
+        0xA8: 0x401,
+        0xB8: 0x451,
+        0xAB: 0xAB,
+        0xBB: 0xBB,
+        0x96: 0x2013,
+        0x97: 0x2014,
+        0x93: 0x201C,
+        0x94: 0x201D,
+        0x85: 0x2026,
+        0xB9: 0x2116,
+        0xA0: 0xA0,
+      }[b] ??
+      0x20;
 }
 
 String? _first(XmlNode root, String name) => cleanText(root.descendantElements.where((e) => e.localName == name).firstOrNull?.innerText);
@@ -78,33 +91,33 @@ String? _year(String? date) => date == null ? null : RegExp(r'\d{4}').firstMatch
 // --- EPUB (and Kindle reading copies) ------------------------------------------
 
 BookMetadata _epub(String path) => _withZip(path, (zip) {
-      final container = _xml(zip, 'META-INF/container.xml');
-      final opfPath = container?.descendantElements.where((e) => e.localName == 'rootfile').firstOrNull?.getAttribute('full-path');
-      final opf = opfPath == null ? null : _xml(zip, opfPath);
-      if (opf == null) return const BookMetadata();
-      final base = opfPath!.contains('/') ? opfPath.substring(0, opfPath.lastIndexOf('/') + 1) : '';
-      final metadata = opf.descendantElements.where((e) => e.localName == 'metadata').firstOrNull ?? opf.rootElement;
+  final container = _xml(zip, 'META-INF/container.xml');
+  final opfPath = container?.descendantElements.where((e) => e.localName == 'rootfile').firstOrNull?.getAttribute('full-path');
+  final opf = opfPath == null ? null : _xml(zip, opfPath);
+  if (opf == null) return const BookMetadata();
+  final base = opfPath!.contains('/') ? opfPath.substring(0, opfPath.lastIndexOf('/') + 1) : '';
+  final metadata = opf.descendantElements.where((e) => e.localName == 'metadata').firstOrNull ?? opf.rootElement;
 
-      final creators = metadata.descendantElements
-          .where((e) => e.localName == 'creator')
-          .where((e) => const {null, 'aut'}.contains(e.attributes.where((a) => a.localName == 'role').firstOrNull?.value))
-          .map((e) => cleanText(e.innerText))
-          .nonNulls;
-      String? isbn;
-      for (final id in metadata.descendantElements.where((e) => const {'identifier', 'source'}.contains(e.localName))) {
-        isbn ??= findIsbn(id.innerText);
-      }
-      return BookMetadata(
-        title: _first(metadata, 'title'),
-        author: creators.isEmpty ? null : creators.toSet().join(', '),
-        publisher: _first(metadata, 'publisher'),
-        published: _year(_first(metadata, 'date')),
-        language: _first(metadata, 'language'),
-        isbn: isbn,
-        description: _first(metadata, 'description'),
-        cover: _epubCover(zip, opf, base),
-      );
-    });
+  final creators = metadata.descendantElements
+      .where((e) => e.localName == 'creator')
+      .where((e) => const {null, 'aut'}.contains(e.attributes.where((a) => a.localName == 'role').firstOrNull?.value))
+      .map((e) => cleanText(e.innerText))
+      .nonNulls;
+  String? isbn;
+  for (final id in metadata.descendantElements.where((e) => const {'identifier', 'source'}.contains(e.localName))) {
+    isbn ??= findIsbn(id.innerText);
+  }
+  return BookMetadata(
+    title: _first(metadata, 'title'),
+    author: creators.isEmpty ? null : creators.toSet().join(', '),
+    publisher: _first(metadata, 'publisher'),
+    published: _year(_first(metadata, 'date')),
+    language: _first(metadata, 'language'),
+    isbn: isbn,
+    description: _first(metadata, 'description'),
+    cover: _epubCover(zip, opf, base),
+  );
+});
 
 Uint8List? _epubCover(Archive zip, XmlDocument opf, String base) {
   final items = opf.descendantElements.where((e) => e.localName == 'item').toList();
@@ -133,7 +146,9 @@ BookMetadata _fb2(String path) {
   final publish = find(doc, 'publish-info');
   final authors = <String>[];
   for (final a in title?.childElements.where((e) => e.localName == 'author') ?? <XmlElement>[]) {
-    final parts = [for (final n in ['first-name', 'middle-name', 'last-name']) _first(a, n)].nonNulls.join(' ');
+    final parts = [
+      for (final n in ['first-name', 'middle-name', 'last-name']) _first(a, n),
+    ].nonNulls.join(' ');
     final name = parts.isEmpty ? _first(a, 'nickname') : parts;
     if (name != null) authors.add(name);
   }
@@ -160,26 +175,32 @@ BookMetadata _fb2(String path) {
 // --- Comics ---------------------------------------------------------------------
 
 BookMetadata _comic(String path) => _withZip(path, (zip) {
-      final entry = zip.files.where((f) => f.name.toLowerCase().endsWith('comicinfo.xml')).firstOrNull;
-      if (entry == null) return const BookMetadata();
-      final info = XmlDocument.parse(_decode(_read(entry, _xmlLimit)!));
-      final series = _first(info, 'Series'), number = _first(info, 'Number'), title = _first(info, 'Title');
-      final numbered = series == null ? null : (number == null ? series : '$series #$number');
-      return BookMetadata(
-        title: numbered == null ? title : (title == null ? numbered : '$numbered: $title'),
-        author: _first(info, 'Writer') ?? _first(info, 'Penciller'),
-        publisher: _first(info, 'Publisher'),
-        published: _first(info, 'Year'),
-        language: _first(info, 'LanguageISO'),
-        description: _first(info, 'Summary'),
-      );
-    });
+  final entry = zip.files.where((f) => f.name.toLowerCase().endsWith('comicinfo.xml')).firstOrNull;
+  if (entry == null) return const BookMetadata();
+  final info = XmlDocument.parse(_decode(_read(entry, _xmlLimit)!));
+  final series = _first(info, 'Series'), number = _first(info, 'Number'), title = _first(info, 'Title');
+  final numbered = series == null ? null : (number == null ? series : '$series #$number');
+  return BookMetadata(
+    title: numbered == null ? title : (title == null ? numbered : '$numbered: $title'),
+    author: _first(info, 'Writer') ?? _first(info, 'Penciller'),
+    publisher: _first(info, 'Publisher'),
+    published: _first(info, 'Year'),
+    language: _first(info, 'LanguageISO'),
+    description: _first(info, 'Summary'),
+  );
+});
 
 // --- XPS ------------------------------------------------------------------------
 
 BookMetadata _xps(String path) => _withZip(path, (zip) {
-      final core = zip.files.where((f) => f.name.toLowerCase().endsWith('.psmdcp') || f.name.toLowerCase() == 'docprops/core.xml').firstOrNull;
-      if (core == null) return const BookMetadata();
-      final info = XmlDocument.parse(_decode(_read(core, _xmlLimit)!));
-      return BookMetadata(title: _first(info, 'title'), author: _first(info, 'creator'), published: _year(_first(info, 'created')), language: _first(info, 'language'), description: _first(info, 'description'));
-    });
+  final core = zip.files.where((f) => f.name.toLowerCase().endsWith('.psmdcp') || f.name.toLowerCase() == 'docprops/core.xml').firstOrNull;
+  if (core == null) return const BookMetadata();
+  final info = XmlDocument.parse(_decode(_read(core, _xmlLimit)!));
+  return BookMetadata(
+    title: _first(info, 'title'),
+    author: _first(info, 'creator'),
+    published: _year(_first(info, 'created')),
+    language: _first(info, 'language'),
+    description: _first(info, 'description'),
+  );
+});

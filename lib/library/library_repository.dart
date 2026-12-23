@@ -25,35 +25,45 @@ class LibraryRepository {
 
   Future<void> _edit(String id, BooksCompanion change) => (_db.update(_db.books)..where((b) => b.id.equals(id))).write(change);
 
-  Future<void> setFavourite(Iterable<String> ids, bool value) => (_db.update(_db.books)..where((b) => b.id.isIn(ids))).write(BooksCompanion(favourite: Value(value)));
+  Future<void> setFavourite(Iterable<String> ids, bool value) =>
+      (_db.update(_db.books)..where((b) => b.id.isIn(ids))).write(BooksCompanion(favourite: Value(value)));
 
   Future<void> markOpened(String id) => _edit(id, BooksCompanion(openedAt: Value(DateTime.now())));
 
   Future<void> savePosition(String id, {required int section, required int offset, int pictures = 0, required double progress}) => _db.transaction(() async {
-        final current = await book(id);
-        if (current == null) return;
-        await _edit(
-          id,
-          BooksCompanion(
-            section: Value(section),
-            offset: Value(offset),
-            pictures: Value(pictures),
-            progress: Value(progress),
-            finishedAt: progress >= 1 && current.finishedAt == null ? Value(DateTime.now()) : const Value.absent(),
-          ),
-        );
-      });
+    final current = await book(id);
+    if (current == null) return;
+    await _edit(
+      id,
+      BooksCompanion(
+        section: Value(section),
+        offset: Value(offset),
+        pictures: Value(pictures),
+        progress: Value(progress),
+        finishedAt: progress >= 1 && current.finishedAt == null ? Value(DateTime.now()) : const Value.absent(),
+      ),
+    );
+  });
 
   Future<void> setFinished(String id, bool finished) => _edit(
-        id,
-        finished
-            ? BooksCompanion(finishedAt: Value(DateTime.now()), progress: const Value(1))
-            : const BooksCompanion(finishedAt: Value(null), progress: Value(0), section: Value(0), offset: Value(0), pictures: Value(fromStart)),
-      );
+    id,
+    finished
+        ? BooksCompanion(finishedAt: Value(DateTime.now()), progress: const Value(1))
+        : const BooksCompanion(finishedAt: Value(null), progress: Value(0), section: Value(0), offset: Value(0), pictures: Value(fromStart)),
+  );
 
   Future<void> setPageCount(String id, int pages) => _edit(id, BooksCompanion(pageCount: Value(pages)));
 
-  Future<void> updateMetadata(String id, {required String title, String? author, String? publisher, String? published, String? language, String? isbn, String? description}) {
+  Future<void> updateMetadata(
+    String id, {
+    required String title,
+    String? author,
+    String? publisher,
+    String? published,
+    String? language,
+    String? isbn,
+    String? description,
+  }) {
     String? clean(String? v) => v == null || v.trim().isEmpty ? null : v.trim();
     final name = clean(title) ?? 'Untitled';
     return _edit(
@@ -86,7 +96,12 @@ class LibraryRepository {
   Stream<List<ShelfEntry>> watchShelfEntries() => _db.select(_db.shelfEntries).watch();
 
   /// Returns null if a shelf with that name exists already.
-  Future<Shelf?> createShelf(String name) => _db.into(_db.shelves).insertReturningOrNull(ShelvesCompanion.insert(name: name.trim(), createdAt: DateTime.now()), mode: InsertMode.insertOrIgnore);
+  Future<Shelf?> createShelf(String name) => _db
+      .into(_db.shelves)
+      .insertReturningOrNull(
+        ShelvesCompanion.insert(name: name.trim(), createdAt: DateTime.now()),
+        mode: InsertMode.insertOrIgnore,
+      );
 
   Future<bool> renameShelf(int id, String name) async {
     final taken = await (_db.select(_db.shelves)..where((s) => s.name.equals(name.trim()) & s.id.equals(id).not())).getSingleOrNull();
@@ -98,31 +113,58 @@ class LibraryRepository {
   Future<void> deleteShelf(int id) => (_db.delete(_db.shelves)..where((s) => s.id.equals(id))).go();
 
   Future<void> setOnShelf(int shelf, Iterable<String> books, bool on) => _db.batch((batch) {
-        if (on) {
-          batch.insertAll(_db.shelfEntries, [for (final book in books) ShelfEntriesCompanion.insert(shelf: shelf, book: book)], mode: InsertMode.insertOrIgnore);
-        } else {
-          batch.deleteWhere(_db.shelfEntries, (e) => e.shelf.equals(shelf) & e.book.isIn(books));
-        }
-      });
+    if (on) {
+      batch.insertAll(_db.shelfEntries, [for (final book in books) ShelfEntriesCompanion.insert(shelf: shelf, book: book)], mode: InsertMode.insertOrIgnore);
+    } else {
+      batch.deleteWhere(_db.shelfEntries, (e) => e.shelf.equals(shelf) & e.book.isIn(books));
+    }
+  });
 
   // Marks --------------------------------------------------------------------
 
-  Stream<List<Mark>> watchMarks(String book) => (_db.select(_db.marks)
-        ..where((m) => m.book.equals(book))
-        ..orderBy([(m) => OrderingTerm(expression: m.section), (m) => OrderingTerm(expression: m.start)]))
-      .watch();
+  Stream<List<Mark>> watchMarks(String book) =>
+      (_db.select(_db.marks)
+            ..where((m) => m.book.equals(book))
+            ..orderBy([(m) => OrderingTerm(expression: m.section), (m) => OrderingTerm(expression: m.start)]))
+          .watch();
   Stream<List<Mark>> watchAllMarks() => (_db.select(_db.marks)..orderBy([(m) => OrderingTerm(expression: m.createdAt, mode: OrderingMode.desc)])).watch();
 
-  Future<Mark> addMark({required String book, String? color, required int section, required int start, required int end, required String quote, String note = '', String? chapterTitle}) =>
-      _db.into(_db.marks).insertReturning(MarksCompanion.insert(book: book, color: Value(color), section: section, start: start, end: end, quote: quote, note: Value(note), chapterTitle: Value(chapterTitle), createdAt: DateTime.now()));
+  Future<Mark> addMark({
+    required String book,
+    String? color,
+    required int section,
+    required int start,
+    required int end,
+    required String quote,
+    String note = '',
+    String? chapterTitle,
+  }) => _db
+      .into(_db.marks)
+      .insertReturning(
+        MarksCompanion.insert(
+          book: book,
+          color: Value(color),
+          section: section,
+          start: start,
+          end: end,
+          quote: quote,
+          note: Value(note),
+          chapterTitle: Value(chapterTitle),
+          createdAt: DateTime.now(),
+        ),
+      );
 
-  Future<void> editMark(int id, {String? color, String? note}) => (_db.update(_db.marks)..where((m) => m.id.equals(id))).write(MarksCompanion(color: color == null ? const Value.absent() : Value(color), note: note == null ? const Value.absent() : Value(note)));
+  Future<void> editMark(int id, {String? color, String? note}) => (_db.update(_db.marks)..where((m) => m.id.equals(id))).write(
+    MarksCompanion(color: color == null ? const Value.absent() : Value(color), note: note == null ? const Value.absent() : Value(note)),
+  );
   Future<void> removeMark(int id) => (_db.delete(_db.marks)..where((m) => m.id.equals(id))).go();
 
   // Reading time ---------------------------------------------------------------
 
-  Stream<List<ReadingSession>> watchSessions() => (_db.select(_db.sessions)..orderBy([(s) => OrderingTerm(expression: s.startedAt, mode: OrderingMode.desc)])).watch();
-  Future<void> addSession(String book, DateTime startedAt, int seconds, int pages) => _db.into(_db.sessions).insert(SessionsCompanion.insert(book: book, startedAt: startedAt, seconds: seconds, pages: pages));
+  Stream<List<ReadingSession>> watchSessions() =>
+      (_db.select(_db.sessions)..orderBy([(s) => OrderingTerm(expression: s.startedAt, mode: OrderingMode.desc)])).watch();
+  Future<void> addSession(String book, DateTime startedAt, int seconds, int pages) =>
+      _db.into(_db.sessions).insert(SessionsCompanion.insert(book: book, startedAt: startedAt, seconds: seconds, pages: pages));
 
   // Layout cache ----------------------------------------------------------------
 
@@ -131,7 +173,8 @@ class LibraryRepository {
     return row?.counts.split(',').map(int.parse).toList();
   }
 
-  Future<void> savePageCounts(String book, String layout, List<int> counts) => _db.into(_db.layoutCaches).insertOnConflictUpdate(LayoutCachesCompanion.insert(book: book, layout: layout, counts: counts.join(',')));
+  Future<void> savePageCounts(String book, String layout, List<int> counts) =>
+      _db.into(_db.layoutCaches).insertOnConflictUpdate(LayoutCachesCompanion.insert(book: book, layout: layout, counts: counts.join(',')));
 }
 
 final libraryProvider = Provider<LibraryRepository>((ref) => LibraryRepository(ref.watch(databaseProvider), ref.watch(libraryFilesProvider)));
@@ -191,7 +234,8 @@ class LibraryView {
   final Set<String> formats;
   final LibraryGroup group;
 
-  LibraryView copyWith({LibrarySort? sort, bool? asList, Set<String>? formats, LibraryGroup? group}) => LibraryView(sort: sort ?? this.sort, asList: asList ?? this.asList, formats: formats ?? this.formats, group: group ?? this.group);
+  LibraryView copyWith({LibrarySort? sort, bool? asList, Set<String>? formats, LibraryGroup? group}) =>
+      LibraryView(sort: sort ?? this.sort, asList: asList ?? this.asList, formats: formats ?? this.formats, group: group ?? this.group);
 }
 
 class LibraryViewNotifier extends Notifier<LibraryView> {
@@ -211,7 +255,8 @@ class LibraryViewNotifier extends Notifier<LibraryView> {
     ref.read(preferenceStoreProvider).write('library_list', '$value');
   }
 
-  void toggleFormat(String format) => state = state.copyWith(formats: state.formats.contains(format) ? ({...state.formats}..remove(format)) : {...state.formats, format});
+  void toggleFormat(String format) =>
+      state = state.copyWith(formats: state.formats.contains(format) ? ({...state.formats}..remove(format)) : {...state.formats, format});
   void clearFormats() => state = state.copyWith(formats: const {});
   void show(LibraryGroup group) => state = state.copyWith(group: group);
 }
@@ -227,17 +272,20 @@ final visibleBooksProvider = Provider<List<Book>>((ref) {
 /// Filters and sorts for [view]. Books missing the sorted value go last.
 List<Book> arrange(List<Book> books, LibraryView view, List<ShelfEntry> entries) {
   final onShelf = switch (view.group) {
-    OnShelf(:final id) => {for (final e in entries) if (e.shelf == id) e.book},
+    OnShelf(:final id) => {
+      for (final e in entries)
+        if (e.shelf == id) e.book,
+    },
     BuiltIn() => const <String>{},
   };
   final bool Function(Book) inGroup = switch (view.group) {
     BuiltIn(:final group) => switch (group) {
-        BuiltInGroup.all => (_) => true,
-        BuiltInGroup.reading => (b) => b.openedAt != null && b.finishedAt == null,
-        BuiltInGroup.unread => (b) => b.openedAt == null && b.finishedAt == null,
-        BuiltInGroup.finished => (b) => b.finishedAt != null,
-        BuiltInGroup.favourites => (b) => b.favourite,
-      },
+      BuiltInGroup.all => (_) => true,
+      BuiltInGroup.reading => (b) => b.openedAt != null && b.finishedAt == null,
+      BuiltInGroup.unread => (b) => b.openedAt == null && b.finishedAt == null,
+      BuiltInGroup.finished => (b) => b.finishedAt != null,
+      BuiltInGroup.favourites => (b) => b.favourite,
+    },
     OnShelf() => (b) => onShelf.contains(b.id),
   };
   int byTitle(Book a, Book b) => compareNatural(a.sortTitle, b.sortTitle);
@@ -246,14 +294,16 @@ List<Book> arrange(List<Book> books, LibraryView view, List<ShelfEntry> entries)
     LibrarySort.opened => (a, b) => latest(a.openedAt, b.openedAt) != 0 ? latest(a.openedAt, b.openedAt) : b.addedAt.compareTo(a.addedAt),
     LibrarySort.added => (a, b) => b.addedAt.compareTo(a.addedAt),
     LibrarySort.title => byTitle,
-    LibrarySort.author => (a, b) => a.author == null || b.author == null ? (a.author == b.author ? 0 : (a.author == null ? 1 : -1)) : surnameKey(a.author!).compareTo(surnameKey(b.author!)),
+    LibrarySort.author =>
+      (a, b) => a.author == null || b.author == null
+          ? (a.author == b.author ? 0 : (a.author == null ? 1 : -1))
+          : surnameKey(a.author!).compareTo(surnameKey(b.author!)),
     LibrarySort.progress => (a, b) => b.progress.compareTo(a.progress),
   };
-  return books.where((b) => inGroup(b) && (view.formats.isEmpty || view.formats.contains(b.format))).toList()
-    ..sort((a, b) {
-      final first = order(a, b);
-      return first != 0 ? first : byTitle(a, b);
-    });
+  return books.where((b) => inGroup(b) && (view.formats.isEmpty || view.formats.contains(b.format))).toList()..sort((a, b) {
+    final first = order(a, b);
+    return first != 0 ? first : byTitle(a, b);
+  });
 }
 
 /// "Lewis Carroll" sorts under Carroll; "Carroll, Lewis" already does.
@@ -271,8 +321,7 @@ List<Book> searchBooks(List<Book> books, String query) {
   return books.where((b) {
     final text = foldText('${b.title} ${b.author ?? ''} ${b.publisher ?? ''} ${b.isbn ?? ''} ${b.fileName} ${b.format}');
     return words.every(text.contains);
-  }).toList()
-    ..sort((a, b) => compareNatural(a.sortTitle, b.sortTitle));
+  }).toList()..sort((a, b) => compareNatural(a.sortTitle, b.sortTitle));
 }
 
 /// Lower case without Latin accents, so "bronte" finds "Brontë".

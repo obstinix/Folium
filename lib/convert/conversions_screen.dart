@@ -29,28 +29,40 @@ class ConversionsScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: CustomScrollView(slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(Space.gutter, Space.s, Space.s, Space.m),
-              child: Row(children: [
-                Expanded(child: Semantics(header: true, child: Text('Convert', style: context.type.headlineLarge))),
-                if (rows.isNotEmpty && hasSources) TextButton(onPressed: choose, child: const Text('Choose books')),
-              ]),
-            ),
-          ),
-          if (rows.isEmpty && !conversions.isLoading)
+        child: CustomScrollView(
+          slivers: [
             SliverToBoxAdapter(
-              child: EmptyMessage(
-                title: 'Make a PDF of any book',
-                body: 'Conversion happens on this device and leaves the original as it is. Finished PDFs are listed here to open, save or share.',
-                action: hasSources ? FilledButton(onPressed: choose, child: const Text('Choose books')) : Text('Add a book to your library first.', style: context.type.bodyMedium),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(Space.gutter, Space.s, Space.s, Space.m),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(header: true, child: Text('Convert', style: context.type.headlineLarge)),
+                    ),
+                    if (rows.isNotEmpty && hasSources) TextButton(onPressed: choose, child: const Text('Choose books')),
+                  ],
+                ),
               ),
-            )
-          else
-            SliverList.separated(itemCount: rows.length, separatorBuilder: (_, _) => const Divider(indent: Space.gutter, endIndent: Space.gutter), itemBuilder: (_, i) => _ConversionRow(rows[i])),
-          const SliverToBoxAdapter(child: SizedBox(height: Space.xxl)),
-        ]),
+            ),
+            if (rows.isEmpty && !conversions.isLoading)
+              SliverToBoxAdapter(
+                child: EmptyMessage(
+                  title: 'Make a PDF of any book',
+                  body: 'Conversion happens on this device and leaves the original as it is. Finished PDFs are listed here to open, save or share.',
+                  action: hasSources
+                      ? FilledButton(onPressed: choose, child: const Text('Choose books'))
+                      : Text('Add a book to your library first.', style: context.type.bodyMedium),
+                ),
+              )
+            else
+              SliverList.separated(
+                itemCount: rows.length,
+                separatorBuilder: (_, _) => const Divider(indent: Space.gutter, endIndent: Space.gutter),
+                itemBuilder: (_, i) => _ConversionRow(rows[i]),
+              ),
+            const SliverToBoxAdapter(child: SizedBox(height: Space.xxl)),
+          ],
+        ),
       ),
     );
   }
@@ -69,13 +81,16 @@ class _ConversionRow extends ConsumerWidget {
     final working = job.status == ConversionStatus.running || job.status == ConversionStatus.queued;
     final detail = switch (job.status) {
       ConversionStatus.queued => '$format, waiting',
-      ConversionStatus.running => active == null || active.total == 0 ? '$format, preparing' : 'Page ${NumberFormat.decimalPattern().format(active.done)} of ${NumberFormat.decimalPattern().format(active.total)}',
+      ConversionStatus.running =>
+        active == null || active.total == 0
+            ? '$format, preparing'
+            : 'Page ${NumberFormat.decimalPattern().format(active.done)} of ${NumberFormat.decimalPattern().format(active.total)}',
       ConversionStatus.done => [
-          'From $format',
-          '${NumberFormat.decimalPattern().format(job.pages ?? 0)} ${job.pages == 1 ? 'page' : 'pages'}',
-          fileSize(job.sizeBytes ?? 0),
-          if (job.savedTo != null) 'saved to ${job.savedTo}',
-        ].join(', '),
+        'From $format',
+        '${NumberFormat.decimalPattern().format(job.pages ?? 0)} ${job.pages == 1 ? 'page' : 'pages'}',
+        fileSize(job.sizeBytes ?? 0),
+        if (job.savedTo != null) 'saved to ${job.savedTo}',
+      ].join(', '),
       ConversionStatus.failed => 'Not converted',
       ConversionStatus.cancelled => 'Cancelled',
       ConversionStatus.interrupted => 'Stopped when Rubrium closed',
@@ -84,32 +99,48 @@ class _ConversionRow extends ConsumerWidget {
       onTap: job.status == ConversionStatus.done ? () => _open(context, ref) : null,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Space.gutter, Space.m, Space.xs, Space.m),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(job.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.type.titleMedium?.copyWith(height: 1.25)),
-              const SizedBox(height: 2),
-              Text(detail, style: context.type.bodySmall),
-              if (job.error != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(job.error!, style: context.type.bodySmall?.copyWith(color: c.ribbon))),
-              if (job.status == ConversionStatus.running)
-                Padding(padding: const EdgeInsets.only(top: Space.s, right: Space.m), child: LinearProgressIndicator(minHeight: 3, value: active?.fraction, color: c.accent, backgroundColor: c.hairline)),
-            ]),
-          ),
-          if (working)
-            GlyphButton(RubriumIcon.close, label: 'Cancel conversion', onPressed: () => queue.cancel(job))
-          else ...[
-            if (job.status != ConversionStatus.done) TextButton(onPressed: () => queue.retry(job), child: const Text('Try again')),
-            PopupMenuButton<_Action>(
-              tooltip: 'More',
-              icon: Glyph(RubriumIcon.more, color: c.muted),
-              onSelected: (a) => _run(context, ref, a),
-              itemBuilder: (_) => [
-                if (job.status == ConversionStatus.done) ...const [PopupMenuItem(value: _Action.save, child: Text('Save a copy')), PopupMenuItem(value: _Action.share, child: Text('Share')), PopupMenuItem(value: _Action.retry, child: Text('Convert again'))],
-                PopupMenuItem(value: _Action.remove, child: Text(job.status == ConversionStatus.done ? 'Delete PDF' : 'Remove from list')),
-              ],
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(job.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.type.titleMedium?.copyWith(height: 1.25)),
+                  const SizedBox(height: 2),
+                  Text(detail, style: context.type.bodySmall),
+                  if (job.error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(job.error!, style: context.type.bodySmall?.copyWith(color: c.ribbon)),
+                    ),
+                  if (job.status == ConversionStatus.running)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.s, right: Space.m),
+                      child: LinearProgressIndicator(minHeight: 3, value: active?.fraction, color: c.accent, backgroundColor: c.hairline),
+                    ),
+                ],
+              ),
             ),
+            if (working)
+              GlyphButton(RubriumIcon.close, label: 'Cancel conversion', onPressed: () => queue.cancel(job))
+            else ...[
+              if (job.status != ConversionStatus.done) TextButton(onPressed: () => queue.retry(job), child: const Text('Try again')),
+              PopupMenuButton<_Action>(
+                tooltip: 'More',
+                icon: Glyph(RubriumIcon.more, color: c.muted),
+                onSelected: (a) => _run(context, ref, a),
+                itemBuilder: (_) => [
+                  if (job.status == ConversionStatus.done) ...const [
+                    PopupMenuItem(value: _Action.save, child: Text('Save a copy')),
+                    PopupMenuItem(value: _Action.share, child: Text('Share')),
+                    PopupMenuItem(value: _Action.retry, child: Text('Convert again')),
+                  ],
+                  PopupMenuItem(value: _Action.remove, child: Text(job.status == ConversionStatus.done ? 'Delete PDF' : 'Remove from list')),
+                ],
+              ),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
@@ -140,13 +171,26 @@ class _ConversionRow extends ConsumerWidget {
           if (context.mounted) showMessage(context, 'The PDF could not be saved there');
         }
       case _Action.share:
-        await SharePlus.instance.share(ShareParams(files: [XFile(file!.path, mimeType: 'application/pdf')], fileNameOverrides: [name]));
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file!.path, mimeType: 'application/pdf')],
+            fileNameOverrides: [name],
+          ),
+        );
       case _Action.retry:
         final book = job.book == null ? null : await ref.read(libraryProvider).book(job.book!);
         if (!context.mounted) return;
         book == null ? showMessage(context, 'This book is no longer in your library') : await showConvertSheet(context, [book]);
       case _Action.remove:
-        if (job.status == ConversionStatus.done && !await confirm(context, title: 'Delete this PDF?', body: 'The book it came from stays in your library.${job.savedTo == null ? '' : ' The copy in ${job.savedTo} is kept.'}', action: 'Delete', destructive: true)) return;
+        if (job.status == ConversionStatus.done &&
+            !await confirm(
+              context,
+              title: 'Delete this PDF?',
+              body: 'The book it came from stays in your library.${job.savedTo == null ? '' : ' The copy in ${job.savedTo} is kept.'}',
+              action: 'Delete',
+              destructive: true,
+            ))
+          return;
         await queue.remove(job);
     }
   }
@@ -165,13 +209,20 @@ class _ChooseBooksScreenState extends ConsumerState<ChooseBooksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final books = (ref.watch(booksProvider).value ?? const <Book>[]).where((b) => BookFormat.byName(b.format)!.convertsToPdf).toList()..sort((a, b) => a.sortTitle.compareTo(b.sortTitle));
+    final books = (ref.watch(booksProvider).value ?? const <Book>[]).where((b) => BookFormat.byName(b.format)!.convertsToPdf).toList()
+      ..sort((a, b) => a.sortTitle.compareTo(b.sortTitle));
     final all = _chosen.length == books.length;
     return Scaffold(
       appBar: AppBar(
         leading: GlyphButton(RubriumIcon.close, label: 'Close', onPressed: () => Navigator.pop(context)),
         title: const Text('Choose books'),
-        actions: [TextButton(onPressed: () => setState(() => all ? _chosen.clear() : _chosen.addAll(books.map((b) => b.id))), child: Text(all ? 'Clear' : 'Select all')), const SizedBox(width: Space.s)],
+        actions: [
+          TextButton(
+            onPressed: () => setState(() => all ? _chosen.clear() : _chosen.addAll(books.map((b) => b.id))),
+            child: Text(all ? 'Clear' : 'Select all'),
+          ),
+          const SizedBox(width: Space.s),
+        ],
       ),
       body: ListView.builder(
         itemCount: books.length,
@@ -180,7 +231,11 @@ class _ChooseBooksScreenState extends ConsumerState<ChooseBooksScreen> {
           return CheckboxListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: Space.gutter, vertical: 2),
             title: Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-            subtitle: Text([BookFormat.byName(book.format)!.label, if (book.author != null) book.author!].join(', '), maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(
+              [BookFormat.byName(book.format)!.label, if (book.author != null) book.author!].join(', '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             value: _chosen.contains(book.id),
             onChanged: (on) => setState(() => on! ? _chosen.add(book.id) : _chosen.remove(book.id)),
           );

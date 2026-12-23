@@ -50,7 +50,31 @@ bool endsSentence(PageText text, (int, int) range) {
 
 const _terminal = {0x2E, 0x21, 0x3F, 0x2026, 0x3002, 0xFF01, 0xFF1F, 0x0964};
 const _closing = {0x22, 0x27, 0x2019, 0x201D, 0x29, 0x5D, 0xBB, 0x300D};
-const _short = {'mr', 'mrs', 'ms', 'dr', 'st', 'prof', 'rev', 'hon', 'capt', 'col', 'gen', 'lt', 'sgt', 'jr', 'sr', 'vs', 'etc', 'no', 'vol', 'fig', 'eg', 'ie', 'cf'};
+const _short = {
+  'mr',
+  'mrs',
+  'ms',
+  'dr',
+  'st',
+  'prof',
+  'rev',
+  'hon',
+  'capt',
+  'col',
+  'gen',
+  'lt',
+  'sgt',
+  'jr',
+  'sr',
+  'vs',
+  'etc',
+  'no',
+  'vol',
+  'fig',
+  'eg',
+  'ie',
+  'cf',
+};
 
 /// True for "Mr." and for initials such as "J." in "J. Smith".
 bool _abbreviated(PageText text, int dot) {

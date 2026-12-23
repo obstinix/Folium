@@ -34,7 +34,13 @@ void main() {
       expect(titles(group(BuiltInGroup.finished)), ['Ulysses']);
       expect(titles(group(BuiltInGroup.favourites)), ['Dracula']);
       expect(titles(const LibraryView(formats: {'pdf'})), ['Beowulf']);
-      expect(titles(const LibraryView(sort: LibrarySort.title, group: OnShelf(7)), const [ShelfEntry(shelf: 7, book: 'Emma'), ShelfEntry(shelf: 8, book: 'Dracula')]), ['Emma']);
+      expect(
+        titles(const LibraryView(sort: LibrarySort.title, group: OnShelf(7)), const [
+          ShelfEntry(shelf: 7, book: 'Emma'),
+          ShelfEntry(shelf: 8, book: 'Dracula'),
+        ]),
+        ['Emma'],
+      );
     });
 
     test('searches every word, ignoring accents and case', () {
@@ -142,14 +148,25 @@ void main() {
   });
 
   test('notes export as Markdown', () {
-    Mark mark(String quote, {String? color, String note = '', String? chapter}) => Mark(id: 1, book: 'b', color: color, section: 0, start: 0, end: 1, quote: quote, note: note, chapterTitle: chapter, createdAt: DateTime(2026));
+    Mark mark(String quote, {String? color, String note = '', String? chapter}) =>
+        Mark(id: 1, book: 'b', color: color, section: 0, start: 0, end: 1, quote: quote, note: note, chapterTitle: chapter, createdAt: DateTime(2026));
     final text = notesAsMarkdown({
-      fakeBook('Emma', author: 'Jane Austen'): [mark('First\nline', color: 'straw', note: 'Good', chapter: 'One'), mark('A page', chapter: 'One'), mark('Next', color: 'sky', chapter: 'Two')],
+      fakeBook('Emma', author: 'Jane Austen'): [
+        mark('First\nline', color: 'straw', note: 'Good', chapter: 'One'),
+        mark('A page', chapter: 'One'),
+        mark('Next', color: 'sky', chapter: 'Two'),
+      ],
     });
     expect(text, '# Emma\nJane Austen\n\n## One\n\n> First\n> line\n\nGood\n\nBookmark: A page\n\n## Two\n\n> Next\n\n');
   });
 
-  test('sort keys ignore articles', () => expect([sortKey('The Hobbit'), sortKey('Theory'), surnameKey('Lewis Carroll'), surnameKey('Carroll, Lewis')], ['hobbit', 'theory', 'carroll lewis', 'carroll, lewis']));
+  test(
+    'sort keys ignore articles',
+    () => expect(
+      [sortKey('The Hobbit'), sortKey('Theory'), surnameKey('Lewis Carroll'), surnameKey('Carroll, Lewis')],
+      ['hobbit', 'theory', 'carroll lewis', 'carroll, lewis'],
+    ),
+  );
 
   test('every licence shown in the app is bundled', () async {
     TestWidgetsFlutterBinding.ensureInitialized();

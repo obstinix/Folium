@@ -19,9 +19,12 @@ void main(List<String> args) async {
 
     final tools = _findTools();
     final configure = <String>[
-      '-S', native.toFilePath(),
-      '-B', buildDir.path,
-      '-G', 'Ninja',
+      '-S',
+      native.toFilePath(),
+      '-B',
+      buildDir.path,
+      '-G',
+      'Ninja',
       '-DCMAKE_MAKE_PROGRAM=${tools.ninja.replaceAll(r'\', '/')}',
       '-DCMAKE_BUILD_TYPE=Release',
       ..._targetFlags(code),
@@ -39,12 +42,14 @@ void main(List<String> args) async {
       _ => 'so',
     };
     for (final (library, bindings) in [('rubrium_engine', 'bindings'), ('rubrium_ps', 'postscript_bindings')]) {
-      output.assets.code.add(CodeAsset(
-        package: input.packageName,
-        name: 'src/$bindings.dart',
-        linkMode: DynamicLoadingBundled(),
-        file: buildDir.uri.resolve('lib$library.$extension'),
-      ));
+      output.assets.code.add(
+        CodeAsset(
+          package: input.packageName,
+          name: 'src/$bindings.dart',
+          linkMode: DynamicLoadingBundled(),
+          file: buildDir.uri.resolve('lib$library.$extension'),
+        ),
+      );
     }
     output.dependencies.addAll([
       native.resolve('CMakeLists.txt'),

@@ -69,16 +69,39 @@ void main() {
         names.addAll(entry.packages);
       }
     });
-    expect(names, containsAll(['Rubrium', 'MuPDF', 'DjVuLibre', 'libmobi', 'libarchive', 'Ghostscript', 'AndroidX, Kotlin and other Android libraries', 'Atkinson Hyperlegible Next', 'Literata', 'Vollkorn', 'OpenDyslexic']));
+    expect(
+      names,
+      containsAll([
+        'Rubrium',
+        'MuPDF',
+        'DjVuLibre',
+        'libmobi',
+        'libarchive',
+        'Ghostscript',
+        'AndroidX, Kotlin and other Android libraries',
+        'Atkinson Hyperlegible Next',
+        'Literata',
+        'Vollkorn',
+        'OpenDyslexic',
+      ]),
+    );
   });
 
   testWidgets('a message with a button leaves by itself, unless a screen reader is on', (tester) async {
     for (final reader in [false, true]) {
-      await tester.pumpWidget(MediaQuery(
-        data: MediaQueryData(accessibleNavigation: reader),
-        child: MaterialApp(home: Scaffold(key: ValueKey(reader), body: const SizedBox())),
-      ));
-      showMessage(tester.element(find.byType(SizedBox).first), 'Added', action: SnackBarAction(label: 'Read', onPressed: () {}));
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(accessibleNavigation: reader),
+          child: MaterialApp(
+            home: Scaffold(key: ValueKey(reader), body: const SizedBox()),
+          ),
+        ),
+      );
+      showMessage(
+        tester.element(find.byType(SizedBox).first),
+        'Added',
+        action: SnackBarAction(label: 'Read', onPressed: () {}),
+      );
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Added'), findsOneWidget);
@@ -91,89 +114,115 @@ void main() {
 
   for (final MapEntry(key: name, value: (size, scale)) in _screens.entries) {
     for (final brightness in Brightness.values) {
-      testWidgets('screens fit: $name, ${brightness.name}', (tester) => tester.runAsync(() async {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        tester.platformDispatcher.textScaleFactorTestValue = scale;
-        tester.platformDispatcher.platformBrightnessTestValue = brightness;
-        addTearDown(tester.view.reset);
-        addTearDown(tester.platformDispatcher.clearAllTestValues);
+      testWidgets(
+        'screens fit: $name, ${brightness.name}',
+        (tester) => tester.runAsync(() async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          tester.platformDispatcher.platformBrightnessTestValue = brightness;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-        final library = TestLibrary();
-        await library.open();
-        final long = fakeBook('The Life and Strange Surprizing Adventures of Robinson Crusoe, of York, Mariner', author: 'Daniel Defoe and a Great Many Other Contributors', opened: DateTime(2026, 5), progress: 0.4);
-        final books = [long, fakeBook('Emma', author: 'Jane Austen', favourite: true), fakeBook('Beowulf', format: 'pdf', opened: DateTime(2026, 4), finished: DateTime(2026, 6), progress: 1)];
+          final library = TestLibrary();
+          await library.open();
+          final long = fakeBook(
+            'The Life and Strange Surprizing Adventures of Robinson Crusoe, of York, Mariner',
+            author: 'Daniel Defoe and a Great Many Other Contributors',
+            opened: DateTime(2026, 5),
+            progress: 0.4,
+          );
+          final books = [
+            long,
+            fakeBook('Emma', author: 'Jane Austen', favourite: true),
+            fakeBook('Beowulf', format: 'pdf', opened: DateTime(2026, 4), finished: DateTime(2026, 6), progress: 1),
+          ];
 
-        Future<void> settle() async {
-          for (var i = 0; i < 4; i++) {
-            await Future<void>.delayed(const Duration(milliseconds: 20));
-            await tester.pump(const Duration(milliseconds: 200));
+          Future<void> settle() async {
+            for (var i = 0; i < 4; i++) {
+              await Future<void>.delayed(const Duration(milliseconds: 20));
+              await tester.pump(const Duration(milliseconds: 200));
+            }
           }
-        }
 
-        /// Lists are only laid out as far as they are seen.
-        Future<void> toEnd() async {
-          final list = find.byWidgetPredicate((w) => w is ScrollView && w.scrollDirection == Axis.vertical).hitTestable();
-          for (var i = 0; i < 6 && list.evaluate().isNotEmpty; i++) {
-            await tester.drag(list.last, const Offset(0, -300), warnIfMissed: false);
-            await tester.pump(const Duration(milliseconds: 100));
+          /// Lists are only laid out as far as they are seen.
+          Future<void> toEnd() async {
+            final list = find.byWidgetPredicate((w) => w is ScrollView && w.scrollDirection == Axis.vertical).hitTestable();
+            for (var i = 0; i < 6 && list.evaluate().isNotEmpty; i++) {
+              await tester.drag(list.last, const Offset(0, -300), warnIfMissed: false);
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+            await settle();
           }
-          await settle();
-        }
 
-        await tester.pumpWidget(UncontrolledProviderScope(container: library.container, child: const RubriumApp()));
-        await settle();
-        expect(find.text('Your library is empty'), findsOneWidget);
-
-        for (final book in books) {
-          await library.db.into(library.db.books).insert(book.toCompanion(false));
-        }
-        await library.db.into(library.db.marks).insert(MarksCompanion.insert(book: long.id, section: 0, start: 10, end: 40, color: const Value('straw'), quote: 'My father, a wise and grave man, gave me serious and excellent counsel', note: const Value('Compare chapter two'), createdAt: DateTime(2026, 5, 2)));
-        await settle();
-        expect(find.text(long.title), findsWidgets);
-        await toEnd();
-        expect(find.text('Emma'), findsWidgets);
-
-        for (final tab in ['Convert', 'Journal', 'Library']) {
-          await tester.tap(find.text(tab).last);
+          await tester.pumpWidget(UncontrolledProviderScope(container: library.container, child: const RubriumApp()));
           await settle();
-        }
-        final context = tester.element(find.byType(HomeScreen));
-        for (final screen in <Widget>[BookScreen(id: long.id), EditBookScreen(book: long), const SettingsScreen()]) {
-          Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen)).ignore();
+          expect(find.text('Your library is empty'), findsOneWidget);
+
+          for (final book in books) {
+            await library.db.into(library.db.books).insert(book.toCompanion(false));
+          }
+          await library.db
+              .into(library.db.marks)
+              .insert(
+                MarksCompanion.insert(
+                  book: long.id,
+                  section: 0,
+                  start: 10,
+                  end: 40,
+                  color: const Value('straw'),
+                  quote: 'My father, a wise and grave man, gave me serious and excellent counsel',
+                  note: const Value('Compare chapter two'),
+                  createdAt: DateTime(2026, 5, 2),
+                ),
+              );
           await settle();
-          expect(find.byWidget(screen), findsOneWidget);
+          expect(find.text(long.title), findsWidgets);
           await toEnd();
-          if (screen is SettingsScreen) expect(find.text('Rubrium ${versionIn(File('pubspec.yaml').readAsStringSync())}'), findsOneWidget);
+          expect(find.text('Emma'), findsWidgets);
+
+          for (final tab in ['Convert', 'Journal', 'Library']) {
+            await tester.tap(find.text(tab).last);
+            await settle();
+          }
+          final context = tester.element(find.byType(HomeScreen));
+          for (final screen in <Widget>[BookScreen(id: long.id), EditBookScreen(book: long), const SettingsScreen()]) {
+            Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen)).ignore();
+            await settle();
+            expect(find.byWidget(screen), findsOneWidget);
+            await toEnd();
+            if (screen is SettingsScreen) expect(find.text('Rubrium ${versionIn(File('pubspec.yaml').readAsStringSync())}'), findsOneWidget);
+            Navigator.pop(context);
+            await settle();
+          }
+          showConvertSheet(context, [books[1]]).ignore();
+          await settle();
+          expect(find.text('Page size'), findsOneWidget);
           Navigator.pop(context);
           await settle();
-        }
-        showConvertSheet(context, [books[1]]).ignore();
-        await settle();
-        expect(find.text('Page size'), findsOneWidget);
-        Navigator.pop(context);
-        await settle();
 
-        // The chosen page colour is in sight, however far along the row it is.
-        ReadingStyle style() => library.container.read(readingStyleProvider);
-        for (final theme in [PageTheme.madder, PageTheme.day, PageTheme.redInk]) {
-          library.container.read(readingStyleProvider.notifier).update((s) => s.copyWith(themeId: theme.id));
-          showAppearanceSheet(context, reflowable: true).ignore();
-          await settle();
-          expect(find.text(theme.name).hitTestable(), findsOneWidget);
-          final next = PageTheme.presets[(PageTheme.presets.indexOf(theme) + 1) % PageTheme.presets.length];
-          await tester.ensureVisible(find.text(next.name));
-          await tester.tap(find.text(next.name));
-          await settle();
-          expect(style().themeId, next.id);
-          expect(find.text(next.name).hitTestable(), findsOneWidget);
-          Navigator.pop(context);
-          await settle();
-        }
+          // The chosen page colour is in sight, however far along the row it is.
+          ReadingStyle style() => library.container.read(readingStyleProvider);
+          for (final theme in [PageTheme.madder, PageTheme.day, PageTheme.redInk]) {
+            library.container.read(readingStyleProvider.notifier).update((s) => s.copyWith(themeId: theme.id));
+            showAppearanceSheet(context, reflowable: true).ignore();
+            await settle();
+            expect(find.text(theme.name).hitTestable(), findsOneWidget);
+            final next = PageTheme.presets[(PageTheme.presets.indexOf(theme) + 1) % PageTheme.presets.length];
+            await tester.ensureVisible(find.text(next.name));
+            await tester.tap(find.text(next.name));
+            await settle();
+            expect(style().themeId, next.id);
+            expect(find.text(next.name).hitTestable(), findsOneWidget);
+            Navigator.pop(context);
+            await settle();
+          }
 
-        await tester.pumpWidget(const SizedBox());
-        await library.destroy();
-      }), timeout: const Timeout(Duration(minutes: 1)));
+          await tester.pumpWidget(const SizedBox());
+          await library.destroy();
+        }),
+        timeout: const Timeout(Duration(minutes: 1)),
+      );
     }
   }
 }

@@ -15,7 +15,9 @@ Future<void> openBook(BuildContext context, Book book, {Mark? at}) async {
     navigator.popUntil((route) => route == current.$2);
     if (current.$1 == book.id && at == null) return;
   }
-  final route = MaterialPageRoute<void>(builder: (_) => ReaderScreen(book: book, at: at));
+  final route = MaterialPageRoute<void>(
+    builder: (_) => ReaderScreen(book: book, at: at),
+  );
   _open = (book.id, route);
   await (reading ? navigator.pushReplacement(route) : navigator.push(route));
 }

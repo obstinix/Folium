@@ -32,12 +32,14 @@ class TestLibrary {
       if (!target.existsSync()) font.copySync(target.path);
     }
     db = AppDatabase(NativeDatabase(files.database));
-    container = ProviderContainer(overrides: [
-      databaseProvider.overrideWithValue(db),
-      libraryFilesProvider.overrideWithValue(files),
-      platformFilesProvider.overrideWithValue(platform),
-      initialPreferencesProvider.overrideWithValue(await PreferenceStore.readAll(db)),
-    ]);
+    container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        libraryFilesProvider.overrideWithValue(files),
+        platformFilesProvider.overrideWithValue(platform),
+        initialPreferencesProvider.overrideWithValue(await PreferenceStore.readAll(db)),
+      ],
+    );
   }
 
   /// Closes and opens everything again, as if the app had been restarted.
@@ -87,24 +89,33 @@ class FakePlatformFiles implements PlatformFiles {
 }
 
 /// A hand-made book row for tests that need no file.
-Book fakeBook(String title, {String? author, String format = 'epub', DateTime? added, DateTime? opened, DateTime? finished, bool favourite = false, double progress = 0}) => Book(
-      id: title,
-      title: title,
-      sortTitle: title.toLowerCase(),
-      author: author,
-      format: format,
-      fileName: '$title.$format',
-      filePath: 'books/$title/original.$format',
-      coverAspect: 0.68,
-      sizeBytes: 1000,
-      checksum: title,
-      reflowable: true,
-      favourite: favourite,
-      addedAt: added ?? DateTime(2026),
-      openedAt: opened,
-      finishedAt: finished,
-      progress: progress,
-      section: 0,
-      offset: 0,
-      pictures: fromStart,
-    );
+Book fakeBook(
+  String title, {
+  String? author,
+  String format = 'epub',
+  DateTime? added,
+  DateTime? opened,
+  DateTime? finished,
+  bool favourite = false,
+  double progress = 0,
+}) => Book(
+  id: title,
+  title: title,
+  sortTitle: title.toLowerCase(),
+  author: author,
+  format: format,
+  fileName: '$title.$format',
+  filePath: 'books/$title/original.$format',
+  coverAspect: 0.68,
+  sizeBytes: 1000,
+  checksum: title,
+  reflowable: true,
+  favourite: favourite,
+  addedAt: added ?? DateTime(2026),
+  openedAt: opened,
+  finishedAt: finished,
+  progress: progress,
+  section: 0,
+  offset: 0,
+  pictures: fromStart,
+);

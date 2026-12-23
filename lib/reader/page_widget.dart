@@ -22,7 +22,16 @@ class PageTap {
 
 /// One page: its image, with marks, selection and links on top.
 class ReaderPage extends StatefulWidget {
-  const ReaderPage({super.key, required this.controller, required this.page, required this.width, required this.marks, required this.onTap, this.visible = true, this.zoom});
+  const ReaderPage({
+    super.key,
+    required this.controller,
+    required this.page,
+    required this.width,
+    required this.marks,
+    required this.onTap,
+    this.visible = true,
+    this.zoom,
+  });
 
   final ReaderController controller;
   final PageRef page;
@@ -177,7 +186,10 @@ class _ReaderPageState extends State<ReaderPage> {
     final text = _info!.text;
     bool inWord(int i) {
       final c = text.codepoints[i];
-      return PageText.isSignificant(c) && !const {0x2E, 0x2C, 0x3B, 0x3A, 0x21, 0x3F, 0x22, 0x201C, 0x201D, 0x28, 0x29, 0x5B, 0x5D, 0x2014, 0x2013, 0x2026, 0x3001, 0x3002}.contains(c) || c == 0xAD || c == 0x2D;
+      return PageText.isSignificant(c) &&
+              !const {0x2E, 0x2C, 0x3B, 0x3A, 0x21, 0x3F, 0x22, 0x201C, 0x201D, 0x28, 0x29, 0x5B, 0x5D, 0x2014, 0x2013, 0x2026, 0x3001, 0x3002}.contains(c) ||
+          c == 0xAD ||
+          c == 0x2D;
     }
 
     if (!inWord(index)) return (index, index + 1);
@@ -235,7 +247,9 @@ class _ReaderPageState extends State<ReaderPage> {
     // The finger holds the handle below the line, so aim a little higher.
     final i = _charAt(local.translate(0, -26), reach: 200);
     if (i == null) return;
-    final next = isStart ? TextSelectionOnPage(widget.page, math.min(i, selection.end - 1), selection.end) : TextSelectionOnPage(widget.page, selection.start, math.max(i + 1, selection.start + 1));
+    final next = isStart
+        ? TextSelectionOnPage(widget.page, math.min(i, selection.end - 1), selection.end)
+        : TextSelectionOnPage(widget.page, selection.start, math.max(i + 1, selection.start + 1));
     if (next.start != selection.start || next.end != selection.end) _book.selection = next;
   }
 
@@ -298,24 +312,38 @@ class _ReaderPageState extends State<ReaderPage> {
     return SizedBox(
       width: size.width,
       height: book.shownHeight(widget.page) * _scale,
-      child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: _tap,
-          onLongPressStart: _startSelection,
-          onLongPressMoveUpdate: _extendSelection,
-          child: Semantics(
-            label: info == null ? null : info.text.length < 1 ? 'Page without text' : info.text.substring(0, info.text.length),
-            textDirection: TextDirection.ltr,
-            child: RepaintBoundary(child: CustomPaint(painter: _PagePainter(_image, size, _detail, _detailRect, overlays, paper, dark))),
+      child: Stack(
+        clipBehavior: Clip.none,
+        fit: StackFit.expand,
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: _tap,
+            onLongPressStart: _startSelection,
+            onLongPressMoveUpdate: _extendSelection,
+            child: Semantics(
+              label: info == null
+                  ? null
+                  : info.text.length < 1
+                  ? 'Page without text'
+                  : info.text.substring(0, info.text.length),
+              textDirection: TextDirection.ltr,
+              child: RepaintBoundary(child: CustomPaint(painter: _PagePainter(_image, size, _detail, _detailRect, overlays, paper, dark))),
+            ),
           ),
-        ),
-        if (_failed) Center(child: Text('This page could not be drawn.', style: TextStyle(fontFamily: 'Atkinson', fontSize: 14, color: theme.ink))),
-        if (selected.isNotEmpty) ...[
-          _Handle(at: selected.first.bottomLeft, isStart: true, color: accent, onDrag: (g) => _dragHandle(true, g)),
-          _Handle(at: selected.last.bottomRight, isStart: false, color: accent, onDrag: (g) => _dragHandle(false, g)),
+          if (_failed)
+            Center(
+              child: Text(
+                'This page could not be drawn.',
+                style: TextStyle(fontFamily: 'Atkinson', fontSize: 14, color: theme.ink),
+              ),
+            ),
+          if (selected.isNotEmpty) ...[
+            _Handle(at: selected.first.bottomLeft, isStart: true, color: accent, onDrag: (g) => _dragHandle(true, g)),
+            _Handle(at: selected.last.bottomRight, isStart: false, color: accent, onDrag: (g) => _dragHandle(false, g)),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -354,7 +382,13 @@ class _PagePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PagePainter old) => old.image != image || old.detail != detail || old.detailRect != detailRect || old.paper != paper || old.overlays.length != overlays.length || !_same(old.overlays, overlays);
+  bool shouldRepaint(_PagePainter old) =>
+      old.image != image ||
+      old.detail != detail ||
+      old.detailRect != detailRect ||
+      old.paper != paper ||
+      old.overlays.length != overlays.length ||
+      !_same(old.overlays, overlays);
 
   static bool _same(List<(Color, List<Rect>)> a, List<(Color, List<Rect>)> b) {
     for (var i = 0; i < a.length; i++) {
@@ -376,18 +410,21 @@ class _Handle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Positioned(
-        left: at.dx - 24,
-        top: at.dy - 4,
-        width: 48,
-        height: 48,
-        child: RawGestureDetector(
-          behavior: HitTestBehavior.opaque,
-          gestures: {
-            _EagerPan: GestureRecognizerFactoryWithHandlers<_EagerPan>(_EagerPan.new, (pan) => pan.onUpdate = (d) => onDrag(d.globalPosition)),
-          },
-          child: Semantics(label: isStart ? 'Start of selection' : 'End of selection', child: CustomPaint(painter: _HandlePainter(color, isStart))),
-        ),
-      );
+    left: at.dx - 24,
+    top: at.dy - 4,
+    width: 48,
+    height: 48,
+    child: RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      gestures: {
+        _EagerPan: GestureRecognizerFactoryWithHandlers<_EagerPan>(_EagerPan.new, (pan) => pan.onUpdate = (d) => onDrag(d.globalPosition)),
+      },
+      child: Semantics(
+        label: isStart ? 'Start of selection' : 'End of selection',
+        child: CustomPaint(painter: _HandlePainter(color, isStart)),
+      ),
+    ),
+  );
 }
 
 /// Wins over page turning the moment the handle is touched.

@@ -22,9 +22,8 @@ class ReadingStats {
 
   /// The last seven days, oldest first.
   List<(DateTime, int)> get week => [
-        for (var i = 6; i >= 0; i--)
-          (DateTime(today.year, today.month, today.day - i), byDay[DateTime(today.year, today.month, today.day - i)] ?? 0),
-      ];
+    for (var i = 6; i >= 0; i--) (DateTime(today.year, today.month, today.day - i), byDay[DateTime(today.year, today.month, today.day - i)] ?? 0),
+  ];
 
   int get weekTotal => week.fold(0, (sum, d) => sum + d.$2);
 

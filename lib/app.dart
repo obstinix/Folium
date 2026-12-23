@@ -15,13 +15,13 @@ class RubriumApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
-        title: 'Rubrium',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(Brightness.light),
-        darkTheme: buildTheme(Brightness.dark),
-        themeMode: ref.watch(themeModeProvider),
-        home: const HomeScreen(),
-      );
+    title: 'Rubrium',
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(Brightness.light),
+    darkTheme: buildTheme(Brightness.dark),
+    themeMode: ref.watch(themeModeProvider),
+    home: const HomeScreen(),
+  );
 }
 
 /// Library, conversions and journal. A bar on phones, a rail on wide screens.
@@ -43,9 +43,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final wide = MediaQuery.sizeOf(context).width >= 720;
     final converting = ref.watch(conversionQueueProvider.select((a) => a != null));
     Widget icon(int i) => Badge(isLabelVisible: i == 1 && converting, smallSize: 8, backgroundColor: c.accent, child: Glyph(_tabs[i].$1));
-    final body = IndexedStack(index: _tab, children: [
-      for (final (i, screen) in const [LibraryScreen(), ConversionsScreen(), JournalScreen()].indexed) TickerMode(enabled: i == _tab, child: screen),
-    ]);
+    final body = IndexedStack(
+      index: _tab,
+      children: [
+        for (final (i, screen) in const [LibraryScreen(), ConversionsScreen(), JournalScreen()].indexed) TickerMode(enabled: i == _tab, child: screen),
+      ],
+    );
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: systemBars(Theme.of(context).brightness),
       child: PopScope(
@@ -55,28 +58,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         },
         child: Scaffold(
           body: wide
-              ? Row(children: [
-                  DecoratedBox(
-                    position: DecorationPosition.foreground,
-                    decoration: BoxDecoration(border: Border(right: BorderSide(color: c.hairline))),
-                    child: SafeArea(
-                      right: false,
-                      child: NavigationRail(
-                        selectedIndex: _tab,
-                        onDestinationSelected: (i) => setState(() => _tab = i),
-                        labelType: NavigationRailLabelType.all,
-                        destinations: [for (var i = 0; i < _tabs.length; i++) NavigationRailDestination(icon: icon(i), label: Text(_tabs[i].$2))],
+              ? Row(
+                  children: [
+                    DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(
+                        border: Border(right: BorderSide(color: c.hairline)),
+                      ),
+                      child: SafeArea(
+                        right: false,
+                        child: NavigationRail(
+                          selectedIndex: _tab,
+                          onDestinationSelected: (i) => setState(() => _tab = i),
+                          labelType: NavigationRailLabelType.all,
+                          destinations: [for (var i = 0; i < _tabs.length; i++) NavigationRailDestination(icon: icon(i), label: Text(_tabs[i].$2))],
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(child: body),
-                ])
+                    Expanded(child: body),
+                  ],
+                )
               : body,
           bottomNavigationBar: wide
               ? null
               : DecoratedBox(
-                  decoration: BoxDecoration(border: Border(top: BorderSide(color: c.hairline))),
-                  child: NavigationBar(selectedIndex: _tab, onDestinationSelected: (i) => setState(() => _tab = i), destinations: [for (var i = 0; i < _tabs.length; i++) NavigationDestination(icon: icon(i), label: _tabs[i].$2)]),
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: c.hairline)),
+                  ),
+                  child: NavigationBar(
+                    selectedIndex: _tab,
+                    onDestinationSelected: (i) => setState(() => _tab = i),
+                    destinations: [for (var i = 0; i < _tabs.length; i++) NavigationDestination(icon: icon(i), label: _tabs[i].$2)],
+                  ),
                 ),
         ),
       ),

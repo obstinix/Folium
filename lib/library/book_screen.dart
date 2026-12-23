@@ -34,7 +34,10 @@ class BookScreen extends ConsumerWidget {
     final c = context.colors;
     final format = BookFormat.byName(book.format)!;
     final shelves = ref.watch(shelvesProvider).value ?? const <Shelf>[];
-    final onShelves = {for (final e in ref.watch(shelfEntriesProvider).value ?? const <ShelfEntry>[]) if (e.book == id) e.shelf};
+    final onShelves = {
+      for (final e in ref.watch(shelfEntriesProvider).value ?? const <ShelfEntry>[])
+        if (e.book == id) e.shelf,
+    };
     final marks = ref.watch(marksProvider(id)).value ?? const <Mark>[];
     final seconds = (ref.watch(sessionsProvider).value ?? const <ReadingSession>[]).where((s) => s.book == id).fold(0, (sum, s) => sum + s.seconds);
     final date = DateFormat.yMMMMd();
@@ -57,7 +60,13 @@ class BookScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: GlyphButton(RubriumIcon.back, label: 'Back', onPressed: () => Navigator.pop(context)),
         actions: [
-          GlyphButton(RubriumIcon.star, filled: book.favourite, label: book.favourite ? 'Remove from favourites' : 'Add to favourites', color: book.favourite ? c.accent : null, onPressed: () => library.setFavourite([id], !book.favourite)),
+          GlyphButton(
+            RubriumIcon.star,
+            filled: book.favourite,
+            label: book.favourite ? 'Remove from favourites' : 'Add to favourites',
+            color: book.favourite ? c.accent : null,
+            onPressed: () => library.setFavourite([id], !book.favourite),
+          ),
           PopupMenuButton<_Action>(
             tooltip: 'More',
             icon: const Glyph(RubriumIcon.more),
@@ -79,46 +88,88 @@ class BookScreen extends ConsumerWidget {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: ListView(padding: const EdgeInsets.only(top: Space.s, bottom: Space.xxl), children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  BookCover(book: book, file: library.cover(book), width: coverWidth),
-                  const SizedBox(width: Space.gutter),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(book.title, style: context.type.headlineMedium, maxLines: 5, overflow: TextOverflow.ellipsis),
-                      if (book.author != null) Padding(padding: const EdgeInsets.only(top: Space.s), child: Text(book.author!, style: context.type.bodyLarge)),
-                      const SizedBox(height: Space.s),
-                      Text(positionLabel(book), style: context.type.labelMedium?.copyWith(color: book.openedAt != null && book.finishedAt == null ? c.ribbon : c.muted)),
-                    ]),
-                  ),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Space.gutter, Space.xl, Space.gutter, Space.s),
-                child: Row(spacing: Space.m, children: [
-                  Expanded(child: FilledButton(onPressed: () => openBook(context, book), child: Text(book.openedAt == null || book.finishedAt != null ? 'Read' : 'Continue'))),
-                  if (format.convertsToPdf) Expanded(child: OutlinedButton(onPressed: () => showConvertSheet(context, [book]), child: const Text('Convert to PDF'))),
-                ]),
-              ),
-              if (book.description != null) Padding(padding: const EdgeInsets.fromLTRB(Space.gutter, Space.l, Space.gutter, 0), child: _Description(book.description!)),
-              const SizedBox(height: Space.l),
-              const Divider(),
-              _LinkRow(label: 'Shelves', value: onShelves.isEmpty ? 'None' : shelves.where((s) => onShelves.contains(s.id)).map((s) => s.name).join(', '), onTap: () => showShelfPicker(context, {id})),
-              const Divider(),
-              _LinkRow(label: 'Notes and bookmarks', value: marks.isEmpty ? 'None' : '${marks.length}', onTap: marks.isEmpty ? null : () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => BookNotesScreen(book: book)))),
-              const Divider(),
-              const SizedBox(height: Space.s),
-              for (final (label, value) in facts)
+            child: ListView(
+              padding: const EdgeInsets.only(top: Space.s, bottom: Space.xxl),
+              children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.gutter, vertical: 7),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    SizedBox(width: 116, child: Text(label, style: context.type.bodyMedium?.copyWith(color: c.muted))),
-                    Expanded(child: SelectableText(value, style: context.type.bodyMedium)),
-                  ]),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BookCover(book: book, file: library.cover(book), width: coverWidth),
+                      const SizedBox(width: Space.gutter),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(book.title, style: context.type.headlineMedium, maxLines: 5, overflow: TextOverflow.ellipsis),
+                            if (book.author != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: Space.s),
+                                child: Text(book.author!, style: context.type.bodyLarge),
+                              ),
+                            const SizedBox(height: Space.s),
+                            Text(
+                              positionLabel(book),
+                              style: context.type.labelMedium?.copyWith(color: book.openedAt != null && book.finishedAt == null ? c.ribbon : c.muted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-            ]),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.gutter, Space.xl, Space.gutter, Space.s),
+                  child: Row(
+                    spacing: Space.m,
+                    children: [
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => openBook(context, book),
+                          child: Text(book.openedAt == null || book.finishedAt != null ? 'Read' : 'Continue'),
+                        ),
+                      ),
+                      if (format.convertsToPdf)
+                        Expanded(
+                          child: OutlinedButton(onPressed: () => showConvertSheet(context, [book]), child: const Text('Convert to PDF')),
+                        ),
+                    ],
+                  ),
+                ),
+                if (book.description != null)
+                  Padding(padding: const EdgeInsets.fromLTRB(Space.gutter, Space.l, Space.gutter, 0), child: _Description(book.description!)),
+                const SizedBox(height: Space.l),
+                const Divider(),
+                _LinkRow(
+                  label: 'Shelves',
+                  value: onShelves.isEmpty ? 'None' : shelves.where((s) => onShelves.contains(s.id)).map((s) => s.name).join(', '),
+                  onTap: () => showShelfPicker(context, {id}),
+                ),
+                const Divider(),
+                _LinkRow(
+                  label: 'Notes and bookmarks',
+                  value: marks.isEmpty ? 'None' : '${marks.length}',
+                  onTap: marks.isEmpty ? null : () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => BookNotesScreen(book: book))),
+                ),
+                const Divider(),
+                const SizedBox(height: Space.s),
+                for (final (label, value) in facts)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.gutter, vertical: 7),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 116,
+                          child: Text(label, style: context.type.bodyMedium?.copyWith(color: c.muted)),
+                        ),
+                        Expanded(child: SelectableText(value, style: context.type.bodyMedium)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -149,7 +200,35 @@ class BookScreen extends ConsumerWidget {
   }
 }
 
-const _languages = {'en': 'English', 'fr': 'French', 'de': 'German', 'es': 'Spanish', 'it': 'Italian', 'pt': 'Portuguese', 'ru': 'Russian', 'nl': 'Dutch', 'pl': 'Polish', 'sv': 'Swedish', 'da': 'Danish', 'no': 'Norwegian', 'fi': 'Finnish', 'ja': 'Japanese', 'zh': 'Chinese', 'ko': 'Korean', 'ar': 'Arabic', 'hi': 'Hindi', 'el': 'Greek', 'la': 'Latin', 'cs': 'Czech', 'hu': 'Hungarian', 'tr': 'Turkish', 'uk': 'Ukrainian', 'bn': 'Bengali', 'ta': 'Tamil', 'he': 'Hebrew'};
+const _languages = {
+  'en': 'English',
+  'fr': 'French',
+  'de': 'German',
+  'es': 'Spanish',
+  'it': 'Italian',
+  'pt': 'Portuguese',
+  'ru': 'Russian',
+  'nl': 'Dutch',
+  'pl': 'Polish',
+  'sv': 'Swedish',
+  'da': 'Danish',
+  'no': 'Norwegian',
+  'fi': 'Finnish',
+  'ja': 'Japanese',
+  'zh': 'Chinese',
+  'ko': 'Korean',
+  'ar': 'Arabic',
+  'hi': 'Hindi',
+  'el': 'Greek',
+  'la': 'Latin',
+  'cs': 'Czech',
+  'hu': 'Hungarian',
+  'tr': 'Turkish',
+  'uk': 'Ukrainian',
+  'bn': 'Bengali',
+  'ta': 'Tamil',
+  'he': 'Hebrew',
+};
 String _language(String code) => _languages[code.toLowerCase().split(RegExp('[-_]')).first] ?? code;
 
 class _LinkRow extends StatelessWidget {
@@ -159,27 +238,43 @@ class _LinkRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
-            child: Row(children: [
-              // The value moves below the label when large text leaves no room.
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Space.s),
-                  child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: Space.l, children: [
+    onTap: onTap,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
+        child: Row(
+          children: [
+            // The value moves below the label when large text leaves no room.
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.s),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: Space.l,
+                  children: [
                     Text(label, style: context.type.titleMedium),
-                    Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium?.copyWith(color: context.colors.muted)),
-                  ]),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.bodyMedium?.copyWith(color: context.colors.muted),
+                    ),
+                  ],
                 ),
               ),
-              if (onTap != null) Padding(padding: const EdgeInsets.only(left: Space.s), child: Glyph(RubriumIcon.forward, size: 18, color: context.colors.muted)),
-            ]),
-          ),
+            ),
+            if (onTap != null)
+              Padding(
+                padding: const EdgeInsets.only(left: Space.s),
+                child: Glyph(RubriumIcon.forward, size: 18, color: context.colors.muted),
+              ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Description extends StatefulWidget {
@@ -195,10 +290,17 @@ class _DescriptionState extends State<_Description> {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () => setState(() => _open = !_open),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.text, maxLines: _open ? null : 4, overflow: _open ? null : TextOverflow.ellipsis, style: context.type.bodyLarge),
-          if (widget.text.length > 180) Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text(_open ? 'Less' : 'More', style: context.type.labelLarge?.copyWith(color: context.colors.accent))),
-        ]),
-      );
+    onTap: () => setState(() => _open = !_open),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(widget.text, maxLines: _open ? null : 4, overflow: _open ? null : TextOverflow.ellipsis, style: context.type.bodyLarge),
+        if (widget.text.length > 180)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.xs),
+            child: Text(_open ? 'Less' : 'More', style: context.type.labelLarge?.copyWith(color: context.colors.accent)),
+          ),
+      ],
+    ),
+  );
 }
