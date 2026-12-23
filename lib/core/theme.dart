@@ -1,31 +1,31 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Rubrium's palette: bookcloth green on cool paper, with ribbon red reserved
-/// for reading position and nothing else.
+/// Rubrium's palette: black on white, as in a book, with red kept for your place
+/// in it and for warnings.
 class RubriumColors extends ThemeExtension<RubriumColors> {
   const RubriumColors({required this.ground, required this.surface, required this.ink, required this.muted, required this.hairline, required this.accent, required this.onAccent, required this.ribbon});
 
   static const light = RubriumColors(
-    ground: Color(0xFFF4F6F3),
+    ground: Color(0xFFF5F5F6),
     surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF18201C),
-    muted: Color(0xFF56625C),
-    hairline: Color(0xFFD5DCD6),
-    accent: Color(0xFF1B5843),
+    ink: Color(0xFF151417),
+    muted: Color(0xFF5D5A62),
+    hairline: Color(0xFFDBD9DF),
+    accent: Color(0xFF151417),
     onAccent: Color(0xFFFFFFFF),
-    ribbon: Color(0xFFB4372A),
+    ribbon: Color(0xFFD02414),
   );
 
   static const dark = RubriumColors(
-    ground: Color(0xFF101412),
-    surface: Color(0xFF1A201D),
-    ink: Color(0xFFE3E9E5),
-    muted: Color(0xFF98A59E),
-    hairline: Color(0xFF2B332F),
-    accent: Color(0xFF8AC9AE),
-    onAccent: Color(0xFF0C2119),
-    ribbon: Color(0xFFE2705F),
+    ground: Color(0xFF111013),
+    surface: Color(0xFF1B1A1E),
+    ink: Color(0xFFEFEDEA),
+    muted: Color(0xFFA3A0A8),
+    hairline: Color(0xFF302E35),
+    accent: Color(0xFFEFEDEA),
+    onAccent: Color(0xFF151417),
+    ribbon: Color(0xFFFF6A5A),
   );
 
   final Color ground, surface, ink, muted, hairline, accent, onAccent, ribbon;
@@ -93,7 +93,7 @@ ThemeData buildTheme(Brightness brightness, [RubriumColors? palette]) {
     labelMedium: ui(13, FontWeight.w600),
     labelSmall: ui(12, FontWeight.w400, color: c.muted),
   );
-  final scheme = ColorScheme.fromSeed(seedColor: c.accent, brightness: brightness).copyWith(
+  final scheme = ColorScheme.fromSeed(seedColor: c.accent, brightness: brightness, dynamicSchemeVariant: DynamicSchemeVariant.monochrome).copyWith(
     primary: c.accent,
     onPrimary: c.onAccent,
     secondaryContainer: Color.alphaBlend(c.accent.withValues(alpha: 0.14), c.surface),

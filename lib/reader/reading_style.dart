@@ -16,8 +16,9 @@ class PageTheme {
 
   bool get isDark => paper.computeLuminance() < 0.25;
 
-  /// Links on the page, and the controls that lie over it.
-  Color get accent => second ?? (isDark ? const Color(0xFF8AC9AE) : const Color(0xFF1B5843));
+  /// Links on the page, and the handles of a selection: red unless the page
+  /// brings its own second ink.
+  Color get accent => second ?? (isDark ? const Color(0xFFFF8A7A) : const Color(0xFFB3261A));
 
   static const day = PageTheme('day', 'Day', Color(0xFFFFFFFF), Color(0xFF16191A));
   static const linen = PageTheme('linen', 'Linen', Color(0xFFF1F2EC), Color(0xFF1E2421));

@@ -327,11 +327,24 @@ void main() {
     expect(ReadingStyle.decode('{"size": 900, "font": "gone"}').fontSize, 40);
   });
 
-  group('page colours', () {
-    double contrast(Color a, Color b) {
-      final x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
-      return x > y ? x / y : y / x;
+  double contrast(Color a, Color b) {
+    final x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
+    return x > y ? x / y : y / x;
+  }
+
+  test('the interface is easy to read', () {
+    for (final c in [RubriumColors.light, RubriumColors.dark]) {
+      for (final ground in [c.ground, c.surface]) {
+        expect(contrast(c.ink, ground), greaterThanOrEqualTo(7));
+        for (final color in [c.muted, c.accent, c.ribbon]) {
+          expect(contrast(color, ground), greaterThanOrEqualTo(4.5));
+        }
+      }
+      expect(contrast(c.onAccent, c.accent), greaterThanOrEqualTo(4.5));
     }
+  });
+
+  group('page colours', () {
 
     Color marked(Color paper, Color mark, {required bool dark}) {
       double blend(double p, double m) => dark ? p + m - p * m : p * m;

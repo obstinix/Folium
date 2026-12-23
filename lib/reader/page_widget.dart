@@ -291,7 +291,7 @@ class _ReaderPageState extends State<ReaderPage> {
       }
       if (selection != null) {
         selected = _boxes(selection.start, selection.end);
-        overlays.add((dark ? const Color(0xFF2F5D4C) : const Color(0xFFBCDCCD), selected));
+        overlays.add((dark ? const Color(0xFF4B4754) : const Color(0xFFD6D3DE), selected));
       }
     }
     final accent = theme.accent;
