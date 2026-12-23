@@ -4,14 +4,16 @@ project(rubrium_engine LANGUAGES C CXX ASM)
 
 include(cmake/sources.cmake)
 
+# Use packages that a project has published. GitHub's automatic archives of a tag
+# change when the tag is moved.
 rubrium_fetch(mupdf "https://mupdf.com/downloads/archive/mupdf-1.28.7-source.tar.gz"
   4052527c5064dc15033f8c2d842665afd409be520c9f52945ef703e5dec9d3ea mupdf-1.28.7-source MUPDF)
 rubrium_fetch(djvulibre "https://downloads.sourceforge.net/project/djvu/DjVuLibre/3.5.30/djvulibre-3.5.30.tar.gz"
   ee5e457d4cfebe566f94b99e5e3d3cc7f5c79ddb741c2ac2ba2e456f00329644 djvulibre-3.5.30 DJVU)
-rubrium_fetch(libmobi "https://github.com/bfabiszewski/libmobi/archive/refs/tags/v0.12.tar.gz"
-  78826d161c02ce93ff1cd62838b4d749df754f52185474b82e4093badf4689c1 libmobi-0.12 MOBI)
-rubrium_fetch(libarchive "https://github.com/libarchive/libarchive/archive/refs/tags/v3.8.12.tar.gz"
-  445790cf82c9faf44e7c812deb95ae2e3ea52eac4ee1f7e3eef54b641422cabd libarchive-3.8.12 LIBARCHIVE)
+rubrium_fetch(libmobi "https://github.com/bfabiszewski/libmobi/releases/download/v0.12/libmobi-0.12.tar.gz"
+  9a6fb2c56b916f8fa8b15e0c71008d908109508c944ea1d297881d4e277bf7e7 libmobi-0.12 MOBI)
+rubrium_fetch(libarchive "https://github.com/libarchive/libarchive/releases/download/v3.8.12/libarchive-3.8.12.tar.gz"
+  6f7a14d9988277aa115ef9b6c83a4aaae8e0ff0aa5861ed1e743dbd81f4d7454 libarchive-3.8.12 LIBARCHIVE)
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
