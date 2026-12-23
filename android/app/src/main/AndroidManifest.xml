@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <application
         android:label="Rubrium"
         android:name="${applicationName}"
@@ -56,6 +56,10 @@
                 <data android:mimeType="text/rtf" />
             </intent-filter>
         </activity>
+        <!-- Links open in the browser; a page inside Rubrium could not load without internet access. -->
+        <activity
+            android:name="io.flutter.plugins.urllauncher.WebViewActivity"
+            tools:node="remove" />
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

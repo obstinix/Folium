@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import io.flutter.plugin.common.BinaryMessenger
@@ -12,6 +13,8 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -25,11 +28,22 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : M
     private var pending: MethodChannel.Result? = null
     private var pendingSource: File? = null
     private var launchUris: List<Uri> = emptyList()
+    private val incoming = File(activity.cacheDir, "incoming")
 
-    fun onLaunch(intent: Intent?) {
-        // Reopening from Recents redelivers the old intent; the file is already in the library.
-        if (intent != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) launchUris = urisIn(intent)
+    init {
+        // Copies from an earlier run that nobody took. The worker does one thing
+        // at a time, so this is over before anything new arrives.
+        worker.execute { incoming.deleteRecursively() }
     }
+
+    /** [state] is what [onSave] kept if Android closed the app and now brings it back. */
+    fun onLaunch(intent: Intent?, state: Bundle?) {
+        pendingSource = state?.getString(SAVING)?.let(::File)
+        // Coming back, also from Recents, redelivers the old intent; that file is already in the library.
+        if (state == null && intent != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) launchUris = urisIn(intent)
+    }
+
+    fun onSave(state: Bundle) = state.putString(SAVING, pendingSource?.path)
 
     fun onNewIntent(intent: Intent) {
         val uris = urisIn(intent)
@@ -73,15 +87,11 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : M
 
     fun onResult(request: Int, resultCode: Int, data: Intent?): Boolean {
         if (request !in PICK..FOLDER) return false
-        val result = pending ?: return true
-        pending = null
         val chosen = if (resultCode == Activity.RESULT_OK) data else null
+        val result = pending ?: return finishAfterRestart(request, chosen)
+        pending = null
         when (request) {
-            PICK -> {
-                val clip = chosen?.clipData
-                val uris = if (clip != null) (0 until clip.itemCount).map { clip.getItemAt(it).uri } else listOfNotNull(chosen?.data)
-                copyIn(uris) { result.success(it) }
-            }
+            PICK -> copyIn(picked(chosen)) { result.success(it) }
             SAVE -> {
                 val source = pendingSource
                 pendingSource = null
@@ -103,6 +113,23 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : M
         return true
     }
 
+    /** Android closed the app while a picker was open, so nobody waits for the answer any more. */
+    private fun finishAfterRestart(request: Int, chosen: Intent?): Boolean {
+        val source = pendingSource
+        pendingSource = null
+        val target = chosen?.data
+        when (request) {
+            PICK -> launchUris = picked(chosen)
+            SAVE -> if (target != null) worker.execute { runCatching { writeTo(target, source ?: throw IOException("Nothing to save.")) } }
+        }
+        return true
+    }
+
+    private fun picked(chosen: Intent?): List<Uri> {
+        val clip = chosen?.clipData ?: return listOfNotNull(chosen?.data)
+        return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+    }
+
     private fun launch(request: Int, result: MethodChannel.Result, intent: Intent) {
         if (pending != null) {
             result.error("busy", "Another picker is already open.", null)
@@ -114,6 +141,7 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : M
             activity.startActivityForResult(intent, request)
         } catch (_: ActivityNotFoundException) {
             pending = null
+            pendingSource = null
             result.error("unavailable", "This device has no file picker.", null)
         }
     }
@@ -140,12 +168,12 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : M
     private fun copyIn(uris: List<Uri>, done: (List<Map<String, String>>) -> Unit) {
         worker.execute {
             val copies = uris.map { uri ->
-                val name = displayName(uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "Document"
-                val file = File(activity.cacheDir, "incoming/${UUID.randomUUID()}")
+                val name = (displayName(uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "Document").take(NAME_LIMIT)
+                val file = File(incoming, UUID.randomUUID().toString())
                 try {
-                    file.parentFile?.mkdirs()
+                    incoming.mkdirs()
                     val input = activity.contentResolver.openInputStream(uri) ?: throw IOException("No content")
-                    input.use { stream -> file.outputStream().use { stream.copyTo(it, BUFFER) } }
+                    input.use { stream -> file.outputStream().use { receive(stream, it) } }
                     mapOf("path" to file.path, "name" to name)
                 } catch (_: Exception) {
                     file.delete()
@@ -153,6 +181,17 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : M
                 }
             }
             activity.runOnUiThread { done(copies) }
+        }
+    }
+
+    /** Copies what another app sends, but never until the device is full: it decides how much there is. */
+    private fun receive(from: InputStream, to: OutputStream) {
+        val buffer = ByteArray(BUFFER)
+        while (true) {
+            val read = from.read(buffer)
+            if (read < 0) return
+            if (incoming.usableSpace < RESERVE) throw IOException("Not enough space.")
+            to.write(buffer, 0, read)
         }
     }
 
@@ -206,7 +245,10 @@ class FileBridge(private val activity: Activity, messenger: BinaryMessenger) : M
         const val PICK = 7101
         const val SAVE = 7102
         const val FOLDER = 7103
+        const val SAVING = "rubrium.saving"
         const val BUFFER = 1 shl 18
+        const val NAME_LIMIT = 255
+        const val RESERVE = 200L shl 20
         const val FOLDER_GRANTS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         const val FOLDER_FLAGS = FOLDER_GRANTS or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
     }

@@ -79,7 +79,8 @@ class Importer {
       final kind = format.engineKind, readingPath = reading.path;
       known = known.or(await Isolate.run(() => readContainerMetadata(format, readingPath)));
 
-      final probe = await _probe(readingPath, kind, known.cover);
+      // Work inside the engine cannot be interrupted, only left behind.
+      final probe = await _probe(readingPath, kind, known.cover).timeout(_patience, onTimeout: () => throw const Failure('This file takes too long to open.'));
       final meta = known.or(probe.metadata);
       final cover = await _saveCover(folder, probe.cover);
       final title = meta.title ?? titleFromFileName(fileName);
@@ -109,6 +110,7 @@ class Importer {
       return Imported(fileName, book);
     } catch (error) {
       if (await folder.exists()) await folder.delete(recursive: true);
+      if (consume) await _discard(source);
       return ImportFailed(fileName, Failure.from(error));
     }
   }
@@ -164,12 +166,18 @@ class Importer {
   }
 
   static const _coverWidth = 480;
+  static const _coverDots = 100e6;
+  static const _patience = Duration(minutes: 3);
 
   Future<ui.Image?> _decode(Uint8List bytes) async {
     try {
-      final codec = await ui.instantiateImageCodec(bytes, targetWidth: _coverWidth);
+      final descriptor = await ui.ImageDescriptor.encoded(await ui.ImmutableBuffer.fromUint8List(bytes));
+      // A few bytes can claim a picture that does not fit into memory.
+      if (descriptor.width * descriptor.height > _coverDots) return null;
+      final codec = await descriptor.instantiateCodec(targetWidth: _coverWidth);
       final image = (await codec.getNextFrame()).image;
       codec.dispose();
+      descriptor.dispose();
       return image.width < 40 || image.height < 40 ? null : image;
     } catch (_) {
       return null;

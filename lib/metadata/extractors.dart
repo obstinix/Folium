@@ -8,6 +8,10 @@ import 'package:xml/xml.dart';
 import '../core/format.dart';
 import 'book_metadata.dart';
 
+/// More than any real book needs. Beyond this, details are left out rather than
+/// filling the memory: a small archive can hold an endless page of blanks.
+const _xmlLimit = 8 << 20, _coverLimit = 64 << 20, _fb2Limit = 48 << 20;
+
 /// Reads metadata straight from the container. Runs offline and never throws:
 /// a book with broken metadata is still a book.
 BookMetadata readContainerMetadata(BookFormat format, String path) {
@@ -38,8 +42,11 @@ ArchiveFile? _entry(Archive zip, String name) {
   return zip.files.where((f) => f.isFile && f.name.toLowerCase() == wanted).firstOrNull;
 }
 
+/// The entry's contents. It never unpacks to more than the size it declares.
+Uint8List? _read(ArchiveFile? entry, int limit) => entry == null || entry.size > limit ? null : entry.readBytes();
+
 XmlDocument? _xml(Archive zip, String name) {
-  final bytes = _entry(zip, name)?.readBytes();
+  final bytes = _read(_entry(zip, name), _xmlLimit);
   return bytes == null ? null : XmlDocument.parse(_decode(bytes));
 }
 
@@ -105,7 +112,7 @@ Uint8List? _epubCover(Archive zip, XmlDocument opf, String base) {
   Uint8List? load(XmlElement? item) {
     final href = item?.getAttribute('href');
     if (href == null) return null;
-    return _entry(zip, Uri.parse(base).resolve(href).path)?.readBytes() ?? _entry(zip, Uri.decodeFull(base + href))?.readBytes();
+    return _read(_entry(zip, Uri.parse(base).resolve(href).path) ?? _entry(zip, Uri.decodeFull(base + href)), _coverLimit);
   }
 
   final declared = items.where((e) => (e.getAttribute('properties') ?? '').split(' ').contains('cover-image')).firstOrNull;
@@ -119,6 +126,7 @@ Uint8List? _epubCover(Archive zip, XmlDocument opf, String base) {
 // --- FB2 ------------------------------------------------------------------------
 
 BookMetadata _fb2(String path) {
+  if (File(path).lengthSync() > _fb2Limit) return const BookMetadata();
   final doc = XmlDocument.parse(_decode(File(path).readAsBytesSync()));
   XmlElement? find(XmlNode? root, String name) => root?.descendantElements.where((e) => e.localName == name).firstOrNull;
   final title = find(doc, 'title-info');
@@ -154,7 +162,7 @@ BookMetadata _fb2(String path) {
 BookMetadata _comic(String path) => _withZip(path, (zip) {
       final entry = zip.files.where((f) => f.name.toLowerCase().endsWith('comicinfo.xml')).firstOrNull;
       if (entry == null) return const BookMetadata();
-      final info = XmlDocument.parse(_decode(entry.readBytes()!));
+      final info = XmlDocument.parse(_decode(_read(entry, _xmlLimit)!));
       final series = _first(info, 'Series'), number = _first(info, 'Number'), title = _first(info, 'Title');
       final numbered = series == null ? null : (number == null ? series : '$series #$number');
       return BookMetadata(
@@ -172,6 +180,6 @@ BookMetadata _comic(String path) => _withZip(path, (zip) {
 BookMetadata _xps(String path) => _withZip(path, (zip) {
       final core = zip.files.where((f) => f.name.toLowerCase().endsWith('.psmdcp') || f.name.toLowerCase() == 'docprops/core.xml').firstOrNull;
       if (core == null) return const BookMetadata();
-      final info = XmlDocument.parse(_decode(core.readBytes()!));
+      final info = XmlDocument.parse(_decode(_read(core, _xmlLimit)!));
       return BookMetadata(title: _first(info, 'title'), author: _first(info, 'creator'), published: _year(_first(info, 'created')), language: _first(info, 'language'), description: _first(info, 'description'));
     });

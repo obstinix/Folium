@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rubrium/core/format.dart';
@@ -120,6 +121,23 @@ void main() {
     final next = await worker.run((d) => d.text(0, 1).substring(0, d.text(0, 1).length));
     expect(next, startsWith('Second page after a break'));
     await worker.close();
+  });
+
+  test('oversized parts of a book are left out, not unpacked', () async {
+    // The header of a picture of 60000 by 60000 dots, and nothing else.
+    final cover = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 234, 96, 0, 0, 234, 96, 8, 2, 0, 0, 0, 38, 124, 137, 119];
+    for (final (name, padding) in [('cover', 0), ('details', 10 << 20)]) {
+      final zip = Archive()
+        ..addFile(ArchiveFile.string('mimetype', 'application/epub+zip'))
+        ..addFile(ArchiveFile.string('META-INF/container.xml', '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="a.opf"/></rootfiles></container>'))
+        ..addFile(ArchiveFile.string('a.opf', '<package xmlns="http://www.idpf.org/2007/opf"><metadata><title>Big</title></metadata><manifest><item id="c" href="c.png" media-type="image/png" properties="cover-image"/><item id="t" href="t.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="t"/></spine></package>${' ' * padding}'))
+        ..addFile(ArchiveFile.bytes('c.png', cover))
+        ..addFile(ArchiveFile.string('t.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Text</p></body></html>'));
+      final file = File('${temp.path}/$name.epub')..writeAsBytesSync(ZipEncoder().encodeBytes(zip));
+      expect(file.lengthSync(), lessThan(100000));
+      final book = await bring(file.path);
+      expect(book.coverPath, isNotNull, reason: 'the first page takes the place of the cover');
+    }
   });
 
   test('metadata helpers', () {

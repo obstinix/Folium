@@ -305,7 +305,7 @@ class _ReaderPageState extends State<ReaderPage> {
           onLongPressStart: _startSelection,
           onLongPressMoveUpdate: _extendSelection,
           child: Semantics(
-            label: info?.text.substring(0, info.text.length),
+            label: info == null ? null : info.text.length < 1 ? 'Page without text' : info.text.substring(0, info.text.length),
             textDirection: TextDirection.ltr,
             child: RepaintBoundary(child: CustomPaint(painter: _PagePainter(_image, size, _detail, _detailRect, overlays, paper, dark))),
           ),
