@@ -82,20 +82,24 @@ class _AppearanceSheet extends ConsumerWidget {
                           padding: EdgeInsets.only(top: Space.l, bottom: Space.xs),
                         ),
                         for (final font in BookFont.values)
-                          InkWell(
-                            onTap: () => change((s) => s.copyWith(font: font)),
-                            child: SizedBox(
-                              height: 48,
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      font.label,
-                                      style: TextStyle(fontFamily: font.family, fontSize: 18, color: c.ink),
+                          Semantics(
+                            button: true,
+                            selected: style.font == font,
+                            child: InkWell(
+                              onTap: () => change((s) => s.copyWith(font: font)),
+                              child: SizedBox(
+                                height: 48,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        font.label,
+                                        style: TextStyle(fontFamily: font.family, fontSize: 18, color: c.ink),
+                                      ),
                                     ),
-                                  ),
-                                  if (style.font == font) Glyph(RubriumIcon.check, color: c.accent),
-                                ],
+                                    if (style.font == font) Glyph(RubriumIcon.check, color: c.accent),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -204,6 +208,15 @@ class _ThemeRowState extends State<_ThemeRow> {
   Widget build(BuildContext context) {
     final c = context.colors, style = widget.style, onChanged = widget.onChanged;
     final custom = PageTheme('custom', 'Custom', Color(style.customPaper), Color(style.customInk));
+    Future<void> choose(PageTheme theme) async {
+      if (theme.id == 'custom' && style.themeId == 'custom') {
+        final chosen = await showDialog<PageTheme>(context: context, builder: (_) => _CustomColours(custom));
+        if (chosen != null) onChanged((s) => s.copyWith(customPaper: chosen.paper.toARGB32(), customInk: chosen.ink.toARGB32()));
+      } else {
+        onChanged((s) => s.copyWith(themeId: theme.id));
+      }
+    }
+
     return SingleChildScrollView(
       controller: _scroll,
       scrollDirection: Axis.horizontal,
@@ -219,15 +232,9 @@ class _ThemeRowState extends State<_ThemeRow> {
                 selected: style.themeId == theme.id,
                 label: '${theme.name} page',
                 excludeSemantics: true,
+                onTap: () => choose(theme),
                 child: InkWell(
-                  onTap: () async {
-                    if (theme.id == 'custom' && style.themeId == 'custom') {
-                      final chosen = await showDialog<PageTheme>(context: context, builder: (_) => _CustomColours(custom));
-                      if (chosen != null) onChanged((s) => s.copyWith(customPaper: chosen.paper.toARGB32(), customInk: chosen.ink.toARGB32()));
-                    } else {
-                      onChanged((s) => s.copyWith(themeId: theme.id));
-                    }
-                  },
+                  onTap: () => choose(theme),
                   child: Column(
                     children: [
                       Container(
@@ -344,6 +351,7 @@ class _Stepper extends StatelessWidget {
       enabled: onTap != null,
       label: name,
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         child: SizedBox(

@@ -354,6 +354,8 @@ class _CurrentBook extends ConsumerWidget {
       selected: selecting ? selected : null,
       label: '${selecting ? '' : 'Continue reading '}${book.title}, ${positionLabel(book)}',
       excludeSemantics: true,
+      onTap: onTap,
+      onLongPress: onLongPress,
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -499,23 +501,31 @@ class _Shelves extends ConsumerWidget {
                   for (final book in shelf)
                     SizedBox(
                       width: width,
-                      child: InkWell(
+                      child: Semantics(
+                        button: true,
+                        label: '${selected.isEmpty ? 'About ' : ''}${book.title}',
+                        excludeSemantics: true,
                         onTap: () => onDetails(book),
                         onLongPress: () => onLongPress(book),
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: Space.s, bottom: Space.xs),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.type.labelMedium?.copyWith(height: 1.25)),
-                              const SizedBox(height: 2),
-                              Text(
-                                book.author ?? BookFormat.byName(book.format)!.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: context.type.labelSmall,
-                              ),
-                            ],
+                        child: InkWell(
+                          onTap: () => onDetails(book),
+                          onLongPress: () => onLongPress(book),
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            padding: const EdgeInsets.only(top: Space.s, bottom: Space.xs),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.type.labelMedium?.copyWith(height: 1.25)),
+                                const SizedBox(height: 2),
+                                Text(
+                                  book.author ?? BookFormat.byName(book.format)!.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.type.labelSmall,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

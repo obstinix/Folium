@@ -64,7 +64,7 @@ Lists are rows divided by hairlines, not cards.
 
 ## Icons
 
-Rubrium draws its own (`lib/ui/icons.dart`): a 24-unit grid, one stroke weight, square joins. Icons without a label need a tooltip, which is also read out by screen readers.
+Rubrium draws its own (`lib/ui/icons.dart`): a 24-unit grid, one stroke weight, square joins. Icons without a label need a tooltip, which is also read out by screen readers. Where `excludeSemantics` replaces what a control says, `Semantics` needs the control's `onTap` too, or Switch Access and Voice Access cannot press it; `test/ui_test.dart` checks every screen for that, for names and for a size of 48.
 
 ## Motion
 

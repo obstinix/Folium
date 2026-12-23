@@ -184,6 +184,7 @@ class _ReaderControlsState extends State<ReaderControls> {
       button: true,
       label: label,
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(

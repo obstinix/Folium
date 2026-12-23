@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'dart:ui' show Tristate;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show LicenseRegistry;
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,6 +147,27 @@ void main() {
             }
           }
 
+          // What a screen reader and unsteady fingers need, wherever the test has been.
+          final semantics = tester.ensureSemantics();
+          final problems = <String>{};
+          Future<void> usable(String where) async {
+            for (final guideline in [androidTapTargetGuideline, labeledTapTargetGuideline]) {
+              final result = await guideline.evaluate(tester);
+              if (!result.passed) problems.add('$where: ${result.reason}');
+            }
+            // A button that swallows the tap of its child can be read, but not pressed.
+            bool visit(SemanticsNode node) {
+              final data = node.getSemanticsData(), flags = data.flagsCollection;
+              if (flags.isButton && flags.isEnabled != Tristate.isFalse && !data.hasAction(SemanticsAction.tap)) {
+                problems.add('$where: "${data.label}" cannot be pressed');
+              }
+              node.visitChildren(visit);
+              return true;
+            }
+
+            tester.binding.renderViews.single.owner!.semanticsOwner!.rootSemanticsNode!.visitChildren(visit);
+          }
+
           /// Lists are only laid out as far as they are seen.
           Future<void> toEnd() async {
             final list = find.byWidgetPredicate((w) => w is ScrollView && w.scrollDirection == Axis.vertical).hitTestable();
@@ -158,6 +181,7 @@ void main() {
           await tester.pumpWidget(UncontrolledProviderScope(container: library.container, child: const RubriumApp()));
           await settle();
           expect(find.text('Your library is empty'), findsOneWidget);
+          await usable('Empty library');
 
           for (final book in books) {
             await library.db.into(library.db.books).insert(book.toCompanion(false));
@@ -178,19 +202,24 @@ void main() {
               );
           await settle();
           expect(find.text(long.title), findsWidgets);
+          await usable('Library');
           await toEnd();
+          await usable('Library, end');
           expect(find.text('Emma'), findsWidgets);
 
           for (final tab in ['Convert', 'Journal', 'Library']) {
             await tester.tap(find.text(tab).last);
             await settle();
+            await usable(tab);
           }
           final context = tester.element(find.byType(HomeScreen));
           for (final screen in <Widget>[BookScreen(id: long.id), EditBookScreen(book: long), const SettingsScreen()]) {
             Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen)).ignore();
             await settle();
             expect(find.byWidget(screen), findsOneWidget);
+            await usable('${screen.runtimeType}');
             await toEnd();
+            await usable('${screen.runtimeType}, end');
             if (screen is SettingsScreen) expect(find.text('Rubrium ${versionIn(File('pubspec.yaml').readAsStringSync())}'), findsOneWidget);
             Navigator.pop(context);
             await settle();
@@ -198,6 +227,7 @@ void main() {
           showConvertSheet(context, [books[1]]).ignore();
           await settle();
           expect(find.text('Page size'), findsOneWidget);
+          await usable('Convert sheet');
           Navigator.pop(context);
           await settle();
 
@@ -214,12 +244,16 @@ void main() {
             await settle();
             expect(style().themeId, next.id);
             expect(find.text(next.name).hitTestable(), findsOneWidget);
+            await settle(); // While the row of colours moves, nothing in it can be pressed.
+            await usable('Appearance');
             Navigator.pop(context);
             await settle();
           }
 
           await tester.pumpWidget(const SizedBox());
+          semantics.dispose();
           await library.destroy();
+          expect(problems, isEmpty);
         }),
         timeout: const Timeout(Duration(minutes: 1)),
       );
