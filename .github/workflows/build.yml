@@ -77,8 +77,8 @@ jobs:
           key: engine-sources-${{ hashFiles('packages/rubrium_engine/native/CMakeLists.txt', 'packages/rubrium_engine/native/cmake/*') }}
       - run: flutter pub get
       # Signed with the public debug key: good for checking, not for publishing.
-      - run: flutter build appbundle -P local-test=true
-      - run: flutter build apk --release --split-per-abi -P local-test=true
+      - run: sh tool/flutter_build.sh appbundle -P local-test=true
+      - run: sh tool/flutter_build.sh apk --release --split-per-abi -P local-test=true
       - name: 16 KB pages, permissions and API levels
         run: python3 tool/check_android.py build/app/outputs/flutter-apk/*-release.apk build/app/outputs/bundle/release/app-release.aab
       - name: Licences and known vulnerabilities
@@ -110,7 +110,7 @@ jobs:
           key: engine-sources-${{ hashFiles('packages/rubrium_engine/native/CMakeLists.txt', 'packages/rubrium_engine/native/cmake/*') }}
       - run: flutter pub get
       # Built before the emulator starts, so that the two do not compete.
-      - run: flutter build apk --debug --target-platform android-x64 --target integration_test/formats_test.dart
+      - run: sh tool/flutter_build.sh apk --debug --target-platform android-x64 --target integration_test/formats_test.dart
       - run: sh tool/samples/device_samples.sh "$RUNNER_TEMP/samples"
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
