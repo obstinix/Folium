@@ -124,8 +124,13 @@ class ReadingStyle {
     final css = StringBuffer()
       ..write('@page{margin:${top.round()}px ${(margin + sides).round()}px ${bottom.round()}px}')
       ..write('body{font-family:"${font.family}",serif;line-height:$lineHeight;margin:0;padding:0;text-align:${justify ? 'justify' : 'left'}}')
-      ..write('p,li,dd,blockquote{line-height:$lineHeight !important;text-align:${justify ? 'justify' : 'left'}}')
-      ..write('p{margin-bottom:${paragraphSpacing}em !important}')
+      ..write('p,div,span,li,dd,blockquote{line-height:$lineHeight !important}')
+      // Even lines need split words, or they get holes. Lists look better ragged.
+      ..write(justify ? 'p,dd,blockquote{text-align:justify;hyphens:auto}li{text-align:left}' : 'p,li,dd,blockquote{text-align:left}')
+      // Some books put an empty line between all paragraphs. That is space enough.
+      ..write('p+br+p{margin-top:0 !important}')
+      // MuPDF's own gap above a paragraph would hide the chosen one below it.
+      ..write('p{margin-top:0;margin-bottom:${paragraphSpacing}em !important}')
       ..write('h1,h2,h3,h4,h5,h6{text-align:left;line-height:1.25 !important}');
     if (publisherStyles) {
       // Headings sized for paper swamp a phone.
@@ -137,7 +142,7 @@ class ReadingStyle {
     }
     css.write('html,body{color:${hex(t.ink)} !important;background-color:${hex(t.paper)} !important}');
     if (t.second != null) css.write('h1,h2,h3,h4,h5,h6,h1 *,h2 *,h3 *,h4 *,h5 *,h6 *{color:${hex(t.accent)} !important}');
-    css.write('a{color:${hex(t.accent)} !important}');
+    css.write('a,a *{color:${hex(t.accent)} !important}');
     return PageLayout(
       width: size.width,
       height: size.height,

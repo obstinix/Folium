@@ -167,7 +167,7 @@ class ReaderController extends ChangeNotifier {
 
   /// Raise when the engine lays out pages differently, so that page counts
   /// stored by an older version are not trusted.
-  static const _layoutRevision = 3;
+  static const _layoutRevision = 4;
   String _layoutKey(PageLayout l) =>
       sha1.convert(utf8.encode('$_layoutRevision|${l.width}|${l.height}|${l.fontSize}|${l.publisherStyles}|${l.css}')).toString();
 
