@@ -14,7 +14,7 @@ The first version of Folium. The repository previously held an unused Flutter te
 
 ### Reader
 - Pages or continuous scrolling, contents, links, search, bookmarks, highlights and notes.
-- Page colours, typefaces, sizes, spacing, margins and brightness.
+- Thirteen page colours and one of your own, some with a second ink for headings and links, typefaces, sizes, spacing, margins and brightness.
 - Reading aloud with the voices on the device, and looking words up in an installed dictionary app.
 - The place in a book survives changes of text size, screen and app version.
 

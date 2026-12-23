@@ -67,11 +67,11 @@ extension FoliumTheme on BuildContext {
   TextTheme get type => Theme.of(this).textTheme;
 }
 
-/// Controls that sit on a page borrow its paper and ink.
-FoliumColors pageColors(Color paper, Color ink) {
+/// Controls that sit on a page borrow its paper and inks.
+FoliumColors pageColors(Color paper, Color ink, [Color? second]) {
   final base = paper.computeLuminance() < 0.25 ? FoliumColors.dark : FoliumColors.light;
   Color mix(double t) => Color.lerp(paper, ink, t)!;
-  return FoliumColors(ground: paper, surface: paper, ink: ink, muted: mix(0.68), hairline: mix(0.16), accent: base.accent, onAccent: base.onAccent, ribbon: base.ribbon);
+  return FoliumColors(ground: paper, surface: paper, ink: ink, muted: mix(0.7), hairline: mix(0.16), accent: second ?? base.accent, onAccent: second == null ? base.onAccent : paper, ribbon: base.ribbon);
 }
 
 ThemeData buildTheme(Brightness brightness, [FoliumColors? palette]) {

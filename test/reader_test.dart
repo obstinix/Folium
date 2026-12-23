@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folium/core/failure.dart';
+import 'package:folium/core/theme.dart';
 import 'package:folium/library/library_repository.dart';
 import 'package:folium/reader/engine_tasks.dart';
+import 'package:folium/reader/highlight.dart';
 import 'package:folium/reader/reader_controller.dart';
 import 'package:folium/reader/reading_clock.dart';
 import 'package:folium/reader/reading_style.dart';
@@ -206,6 +208,30 @@ void main() {
           await reader.close();
         }));
 
+    testWidgets('a second ink prints the headings and leaves the text alone', (tester) => tester.runAsync(() async {
+          final book = await library.bring('alice.epub');
+          for (final theme in [PageTheme.redInk, PageTheme.midnight, PageTheme.day]) {
+            final reader = await open(book, style: ReadingStyle(themeId: theme.id));
+            final image = (await reader.image((chapter: 4, page: 0), screen.width, forEpoch: reader.epoch, isStale: () => false))!;
+            final pixels = (await image.toByteData())!;
+            // The image has no more than a few hundred thousand pixels.
+            int count(Color wanted) {
+              final rgb = wanted.toARGB32() & 0xFFFFFF;
+              var found = 0;
+              for (var i = 0; i < pixels.lengthInBytes; i += 4) {
+                if (pixels.getUint32(i) >> 8 == rgb) found++;
+              }
+              return found;
+            }
+
+            expect(count(theme.paper), greaterThan(image.width * image.height ~/ 2), reason: theme.name);
+            expect(count(theme.ink), greaterThan(100), reason: theme.name);
+            expect(count(theme.accent), theme.second == null ? 0 : greaterThan(100), reason: theme.name);
+            image.dispose();
+            await reader.close();
+          }
+        }));
+
     testWidgets('scrolled pages meet without a gap or an overlap', (tester) => tester.runAsync(() async {
           final book = await library.bring('alice.epub');
           for (final lineHeight in [1.2, 1.5, 2.0]) {
@@ -299,6 +325,45 @@ void main() {
     expect(back.encode(), style.encode());
     expect(ReadingStyle.decode('nonsense').encode(), const ReadingStyle().encode());
     expect(ReadingStyle.decode('{"size": 900, "font": "gone"}').fontSize, 40);
+  });
+
+  group('page colours', () {
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
+      return x > y ? x / y : y / x;
+    }
+
+    Color marked(Color paper, Color mark, {required bool dark}) {
+      double blend(double p, double m) => dark ? p + m - p * m : p * m;
+      return Color.from(alpha: 1, red: blend(paper.r, mark.r), green: blend(paper.g, mark.g), blue: blend(paper.b, mark.b));
+    }
+
+    test('have names of their own and survive storage', () {
+      expect({for (final t in PageTheme.presets) t.id}, hasLength(PageTheme.presets.length));
+      expect({for (final t in PageTheme.presets) t.name}, hasLength(PageTheme.presets.length));
+      for (final t in PageTheme.presets) {
+        expect(ReadingStyle.decode(ReadingStyle(themeId: t.id).encode()).theme, same(t));
+      }
+    });
+
+    for (final t in PageTheme.presets) {
+      test('${t.name} is easy to read', () {
+        final c = pageColors(t.paper, t.ink, t.second);
+        expect(contrast(t.ink, t.paper), greaterThanOrEqualTo(7));
+        expect(contrast(t.accent, t.paper), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.accent, c.onAccent), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.muted, t.paper), greaterThanOrEqualTo(4.5));
+        expect(contrast(c.ribbon, t.paper), greaterThanOrEqualTo(3));
+        for (final mark in HighlightColor.values) {
+          final under = marked(t.paper, mark.on(dark: t.isDark), dark: t.isDark);
+          // The marker lies over the letters too.
+          final letters = marked(t.ink, mark.on(dark: t.isDark), dark: t.isDark);
+          expect(contrast(letters, under), greaterThanOrEqualTo(4.5), reason: mark.label);
+          final apart = (under.r - t.paper.r).abs() + (under.g - t.paper.g).abs() + (under.b - t.paper.b).abs();
+          expect(apart, greaterThan(0.2), reason: '${mark.label} must show on the paper');
+        }
+      });
+    }
   });
 
   test('queries are folded like the text they are compared with', () => expect(foldQuery('  Brontë’s   Émile '), "bronte's emile"));

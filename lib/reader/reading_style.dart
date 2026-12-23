@@ -4,20 +4,35 @@ import 'dart:ui';
 import 'package:folium_engine/folium_engine.dart';
 
 class PageTheme {
-  const PageTheme(this.id, this.name, this.paper, this.ink);
+  const PageTheme(this.id, this.name, this.paper, this.ink, [this.second]);
   final String id;
   final String name;
   final Color paper;
   final Color ink;
 
+  /// A second ink for headings and links. Without one, headings are printed in
+  /// [ink].
+  final Color? second;
+
   bool get isDark => paper.computeLuminance() < 0.25;
+
+  /// Links on the page, and the controls that lie over it.
+  Color get accent => second ?? (isDark ? const Color(0xFF8AC9AE) : const Color(0xFF1B5843));
 
   static const day = PageTheme('day', 'Day', Color(0xFFFFFFFF), Color(0xFF16191A));
   static const linen = PageTheme('linen', 'Linen', Color(0xFFF1F2EC), Color(0xFF1E2421));
   static const sepia = PageTheme('sepia', 'Sepia', Color(0xFFF3E7CF), Color(0xFF3F2F1E));
   static const dusk = PageTheme('dusk', 'Dusk', Color(0xFF26302C), Color(0xFFD3DBD5));
   static const night = PageTheme('night', 'Night', Color(0xFF000000), Color(0xFFA9B2AD));
-  static const presets = [day, linen, sepia, dusk, night];
+  static const redInk = PageTheme('red-ink', 'Red ink', Color(0xFFFBFBF8), Color(0xFF161518), Color(0xFFC4200F));
+  static const indigo = PageTheme('indigo', 'Indigo', Color(0xFFFBF6E8), Color(0xFF1D2F6F), Color(0xFF3159BE));
+  static const yellowback = PageTheme('yellowback', 'Yellowback', Color(0xFFFFE9A8), Color(0xFF1A1F4F), Color(0xFF2436B8));
+  static const wisteria = PageTheme('wisteria', 'Wisteria', Color(0xFFEFE8FC), Color(0xFF2A1550), Color(0xFF6D3DB5));
+  static const blossom = PageTheme('blossom', 'Blossom', Color(0xFFFFE8EE), Color(0xFF4A1028), Color(0xFFA81C55));
+  static const midnight = PageTheme('midnight', 'Midnight', Color(0xFF15183A), Color(0xFFE4E6F7), Color(0xFFFFD166));
+  static const pine = PageTheme('pine', 'Pine', Color(0xFF103C37), Color(0xFFDCEBE4), Color(0xFFFFC187));
+  static const madder = PageTheme('madder', 'Madder', Color(0xFF3B1019), Color(0xFFF6DFDC), Color(0xFFFF9A92));
+  static const presets = [day, linen, sepia, dusk, night, redInk, indigo, yellowback, wisteria, blossom, midnight, pine, madder];
 }
 
 enum BookFont {
@@ -102,7 +117,9 @@ class ReadingStyle {
       css.write('p,div,span,li,td,th,h1,h2,h3,h4,h5,h6,blockquote,em,i,b,strong,dt,dd,cite{color:${hex(t.ink)} !important;background-color:transparent !important}');
       if (font != BookFont.literata) css.write('p,div,span,li,td,blockquote{font-family:"${font.family}",serif !important}');
     }
-    css.write('html,body{color:${hex(t.ink)} !important;background-color:${hex(t.paper)} !important}a{color:${t.isDark ? '#8AC9AE' : '#1B5843'} !important}');
+    css.write('html,body{color:${hex(t.ink)} !important;background-color:${hex(t.paper)} !important}');
+    if (t.second != null) css.write('h1,h2,h3,h4,h5,h6,h1 *,h2 *,h3 *,h4 *,h5 *,h6 *{color:${hex(t.accent)} !important}');
+    css.write('a{color:${hex(t.accent)} !important}');
     return PageLayout(width: size.width, height: size.height, fontSize: fontSize, publisherStyles: publisherStyles, css: css.toString(), topMargin: top.roundToDouble());
   }
 

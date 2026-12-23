@@ -25,7 +25,7 @@ class _AppearanceSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final style = ref.watch(readingStyleProvider);
     void change(ReadingStyle Function(ReadingStyle) edit) => ref.read(readingStyleProvider.notifier).update(edit);
-    final c = pageColors(style.theme.paper, style.theme.ink);
+    final c = pageColors(style.theme.paper, style.theme.ink, style.theme.second);
     // Follows the page colours as they are being chosen.
     return Theme(
       data: buildTheme(style.theme.isDark ? Brightness.dark : Brightness.light, c),
@@ -38,43 +38,51 @@ class _AppearanceSheet extends ConsumerWidget {
             constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.56),
             child: ListView(
               shrinkWrap: true,
-              padding: EdgeInsets.fromLTRB(Space.gutter, Space.gutter, Space.gutter, MediaQuery.viewPaddingOf(context).bottom + Space.l),
+              padding: EdgeInsets.only(top: Space.gutter, bottom: MediaQuery.viewPaddingOf(context).bottom + Space.l),
               children: [
                 if (!comic) ...[
                   _ThemeRow(style: style, onChanged: change),
                   const SizedBox(height: Space.m),
                 ],
-                if (reflowable) ...[
-                  _Stepper(label: 'Text size', value: '${style.fontSize.round()}', onLess: style.fontSize <= 11 ? null : () => change((s) => s.copyWith(fontSize: s.fontSize.roundToDouble() - 1)), onMore: style.fontSize >= 40 ? null : () => change((s) => s.copyWith(fontSize: s.fontSize.roundToDouble() + 1))),
-                  _Stepper(label: 'Line spacing', value: style.lineHeight.toStringAsFixed(1), onLess: style.lineHeight <= 1.15 ? null : () => change((s) => s.copyWith(lineHeight: _step(s.lineHeight, -0.1))), onMore: style.lineHeight >= 2.35 ? null : () => change((s) => s.copyWith(lineHeight: _step(s.lineHeight, 0.1)))),
-                  _Stepper(label: 'Paragraph spacing', value: style.paragraphSpacing.toStringAsFixed(1), onLess: style.paragraphSpacing <= 0.05 ? null : () => change((s) => s.copyWith(paragraphSpacing: _step(s.paragraphSpacing, -0.2))), onMore: style.paragraphSpacing >= 1.95 ? null : () => change((s) => s.copyWith(paragraphSpacing: _step(s.paragraphSpacing, 0.2)))),
-                  _Stepper(label: 'Margins', value: '${style.margin.round()}', onLess: style.margin <= 10 ? null : () => change((s) => s.copyWith(margin: s.margin - 4)), onMore: style.margin >= 70 ? null : () => change((s) => s.copyWith(margin: s.margin + 4))),
-                  const SectionLabel('Font', padding: EdgeInsets.only(top: Space.l, bottom: Space.xs)),
-                  for (final font in BookFont.values)
-                    InkWell(
-                      onTap: () => change((s) => s.copyWith(font: font)),
-                      child: SizedBox(
-                        height: 48,
-                        child: Row(children: [
-                          Expanded(child: Text(font.label, style: TextStyle(fontFamily: font.family, fontSize: 18, color: c.ink))),
-                          if (style.font == font) Glyph(FoliumIcon.check, color: c.accent),
-                        ]),
-                      ),
-                    ),
-                ],
-                const SectionLabel('Page turning', padding: EdgeInsets.only(top: Space.l)),
-                ChoiceRow(options: const {PageFlow.paged: 'Pages', PageFlow.scroll: 'Scrolling'}, value: style.flow, onChanged: (v) => change((s) => s.copyWith(flow: v))),
-                const SectionLabel('Brightness', padding: EdgeInsets.only(top: Space.l)),
-                Row(children: [
-                  Glyph(FoliumIcon.sun, size: 20, color: c.muted),
-                  Expanded(child: Slider(value: style.brightness ?? 0.5, min: 0.02, label: 'Brightness', onChanged: (v) => change((s) => s.copyWith(brightness: () => v)))),
-                  TextButton(onPressed: style.brightness == null ? null : () => change((s) => s.copyWith(brightness: () => null)), child: Text(style.brightness == null ? 'Automatic' : 'Reset')),
-                ]),
-                if (reflowable) ...[
-                  _Switch(label: 'Justify text', value: style.justify, onChanged: (v) => change((s) => s.copyWith(justify: v))),
-                  _Switch(label: 'Keep the publisher’s styling', value: style.publisherStyles, onChanged: (v) => change((s) => s.copyWith(publisherStyles: v))),
-                ] else if (!comic)
-                  _Switch(label: 'Use page colours in documents', value: style.tintDocuments, onChanged: (v) => change((s) => s.copyWith(tintDocuments: v))),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (reflowable) ...[
+                        _Stepper(label: 'Text size', value: '${style.fontSize.round()}', onLess: style.fontSize <= 11 ? null : () => change((s) => s.copyWith(fontSize: s.fontSize.roundToDouble() - 1)), onMore: style.fontSize >= 40 ? null : () => change((s) => s.copyWith(fontSize: s.fontSize.roundToDouble() + 1))),
+                        _Stepper(label: 'Line spacing', value: style.lineHeight.toStringAsFixed(1), onLess: style.lineHeight <= 1.15 ? null : () => change((s) => s.copyWith(lineHeight: _step(s.lineHeight, -0.1))), onMore: style.lineHeight >= 2.35 ? null : () => change((s) => s.copyWith(lineHeight: _step(s.lineHeight, 0.1)))),
+                        _Stepper(label: 'Paragraph spacing', value: style.paragraphSpacing.toStringAsFixed(1), onLess: style.paragraphSpacing <= 0.05 ? null : () => change((s) => s.copyWith(paragraphSpacing: _step(s.paragraphSpacing, -0.2))), onMore: style.paragraphSpacing >= 1.95 ? null : () => change((s) => s.copyWith(paragraphSpacing: _step(s.paragraphSpacing, 0.2)))),
+                        _Stepper(label: 'Margins', value: '${style.margin.round()}', onLess: style.margin <= 10 ? null : () => change((s) => s.copyWith(margin: s.margin - 4)), onMore: style.margin >= 70 ? null : () => change((s) => s.copyWith(margin: s.margin + 4))),
+                        const SectionLabel('Font', padding: EdgeInsets.only(top: Space.l, bottom: Space.xs)),
+                        for (final font in BookFont.values)
+                          InkWell(
+                            onTap: () => change((s) => s.copyWith(font: font)),
+                            child: SizedBox(
+                              height: 48,
+                              child: Row(children: [
+                                Expanded(child: Text(font.label, style: TextStyle(fontFamily: font.family, fontSize: 18, color: c.ink))),
+                                if (style.font == font) Glyph(FoliumIcon.check, color: c.accent),
+                              ]),
+                            ),
+                          ),
+                      ],
+                      const SectionLabel('Page turning', padding: EdgeInsets.only(top: Space.l)),
+                      ChoiceRow(options: const {PageFlow.paged: 'Pages', PageFlow.scroll: 'Scrolling'}, value: style.flow, onChanged: (v) => change((s) => s.copyWith(flow: v))),
+                      const SectionLabel('Brightness', padding: EdgeInsets.only(top: Space.l)),
+                      Row(children: [
+                        Glyph(FoliumIcon.sun, size: 20, color: c.muted),
+                        Expanded(child: Slider(value: style.brightness ?? 0.5, min: 0.02, label: 'Brightness', onChanged: (v) => change((s) => s.copyWith(brightness: () => v)))),
+                        TextButton(onPressed: style.brightness == null ? null : () => change((s) => s.copyWith(brightness: () => null)), child: Text(style.brightness == null ? 'Automatic' : 'Reset')),
+                      ]),
+                      if (reflowable) ...[
+                        _Switch(label: 'Justify text', value: style.justify, onChanged: (v) => change((s) => s.copyWith(justify: v))),
+                        _Switch(label: 'Keep the publisher’s styling', value: style.publisherStyles, onChanged: (v) => change((s) => s.copyWith(publisherStyles: v))),
+                      ] else if (!comic)
+                        _Switch(label: 'Use page colours in documents', value: style.tintDocuments, onChanged: (v) => change((s) => s.copyWith(tintDocuments: v))),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -86,18 +94,63 @@ class _AppearanceSheet extends ConsumerWidget {
   static double _step(double value, double by) => double.parse((value + by).toStringAsFixed(1));
 }
 
-class _ThemeRow extends StatelessWidget {
+/// Every page colour in one row that slides sideways, from edge to edge.
+class _ThemeRow extends StatefulWidget {
   const _ThemeRow({required this.style, required this.onChanged});
   final ReadingStyle style;
   final void Function(ReadingStyle Function(ReadingStyle)) onChanged;
 
   @override
+  State<_ThemeRow> createState() => _ThemeRowState();
+}
+
+class _ThemeRowState extends State<_ThemeRow> {
+  static const _width = 52.0;
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _show(Duration.zero));
+  }
+
+  @override
+  void didUpdateWidget(_ThemeRow old) {
+    super.didUpdateWidget(old);
+    if (old.style.theme.id != widget.style.theme.id) WidgetsBinding.instance.addPostFrameCallback((_) => _show(Motion.settle));
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Brings the chosen colour to the middle, as far as the row allows.
+  void _show(Duration duration) {
+    if (!mounted || !_scroll.hasClients) return;
+    final found = PageTheme.presets.indexWhere((t) => t.id == widget.style.theme.id);
+    final index = found < 0 ? PageTheme.presets.length : found, position = _scroll.position;
+    final target = (Space.gutter + index * (_width + Space.s) - (position.viewportDimension - _width) / 2).clamp(0.0, position.maxScrollExtent);
+    if (duration == Duration.zero || MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(target);
+    } else {
+      _scroll.animateTo(target, duration: duration, curve: Motion.curve);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final c = context.colors, style = widget.style, onChanged = widget.onChanged;
     final custom = PageTheme('custom', 'Custom', Color(style.customPaper), Color(style.customInk));
-    return Row(spacing: Space.s, children: [
+    return SingleChildScrollView(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
+      child: Row(spacing: Space.s, children: [
       for (final theme in [...PageTheme.presets, custom])
-        Expanded(
+        SizedBox(
+          width: _width,
           child: Semantics(
             button: true,
             selected: style.themeId == theme.id,
@@ -117,7 +170,7 @@ class _ThemeRow extends StatelessWidget {
                   height: 48,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: theme.paper, borderRadius: BorderRadius.circular(4), border: Border.all(color: style.themeId == theme.id ? c.accent : c.hairline, width: style.themeId == theme.id ? 2.5 : 1)),
-                  child: theme.id == 'custom' && style.themeId == 'custom' ? Glyph(FoliumIcon.edit, size: 18, color: theme.ink) : Text('Aa', style: TextStyle(fontFamily: 'Literata', fontSize: 17, color: theme.ink)),
+                  child: theme.id == 'custom' && style.themeId == 'custom' ? Glyph(FoliumIcon.edit, size: 18, color: theme.ink) : Text('Aa', style: TextStyle(fontFamily: 'Literata', fontSize: 17, color: theme.second ?? theme.ink)),
                 ),
                 const SizedBox(height: 4),
                 FittedBox(fit: BoxFit.scaleDown, child: Text(theme.name, style: context.type.labelSmall?.copyWith(color: style.themeId == theme.id ? c.ink : c.muted))),
@@ -125,7 +178,8 @@ class _ThemeRow extends StatelessWidget {
             ),
           ),
         ),
-    ]);
+      ]),
+    );
   }
 }
 

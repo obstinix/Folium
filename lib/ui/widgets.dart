@@ -212,7 +212,13 @@ class _TextDialogState extends State<_TextDialog> {
 void showMessage(BuildContext context, String text, {SnackBarAction? action}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text), action: action));
+    ..showSnackBar(SnackBar(
+      content: Text(text),
+      action: action,
+      duration: Duration(seconds: action == null ? 4 : 8),
+      // It must not cover the controls for good, but a screen reader needs time.
+      persist: action != null && MediaQuery.accessibleNavigationOf(context),
+    ));
 }
 
 String fileSize(int bytes) {

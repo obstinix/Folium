@@ -7,11 +7,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folium/app.dart';
 import 'package:folium/convert/convert_sheet.dart';
+import 'package:folium/core/state.dart';
 import 'package:folium/library/book_screen.dart';
 import 'package:folium/library/edit_book_screen.dart';
+import 'package:folium/reader/appearance_sheet.dart';
+import 'package:folium/reader/reading_style.dart';
 import 'package:folium/settings/settings_screen.dart';
 import 'package:folium/storage/database.dart';
 import 'package:folium/ui/icons.dart';
+import 'package:folium/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/harness.dart';
@@ -58,6 +62,23 @@ void main() {
       }
     });
     expect(names, containsAll(['Folium', 'MuPDF', 'DjVuLibre', 'libmobi', 'libarchive', 'Ghostscript', 'Atkinson Hyperlegible Next', 'Literata', 'Vollkorn', 'OpenDyslexic']));
+  });
+
+  testWidgets('a message with a button leaves by itself, unless a screen reader is on', (tester) async {
+    for (final reader in [false, true]) {
+      await tester.pumpWidget(MediaQuery(
+        data: MediaQueryData(accessibleNavigation: reader),
+        child: MaterialApp(useInheritedMediaQuery: true, home: Scaffold(key: ValueKey(reader), body: const SizedBox())),
+      ));
+      showMessage(tester.element(find.byType(SizedBox).first), 'Added', action: SnackBarAction(label: 'Read', onPressed: () {}));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Added'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 9));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Added'), reader ? findsOneWidget : findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   for (final MapEntry(key: name, value: (size, scale)) in _screens.entries) {
@@ -123,6 +144,23 @@ void main() {
         expect(find.text('Page size'), findsOneWidget);
         Navigator.pop(context);
         await settle();
+
+        // The chosen page colour is in sight, however far along the row it is.
+        ReadingStyle style() => library.container.read(readingStyleProvider);
+        for (final theme in [PageTheme.madder, PageTheme.day, PageTheme.redInk]) {
+          library.container.read(readingStyleProvider.notifier).update((s) => s.copyWith(themeId: theme.id));
+          showAppearanceSheet(context, reflowable: true).ignore();
+          await settle();
+          expect(find.text(theme.name).hitTestable(), findsOneWidget);
+          final next = PageTheme.presets[(PageTheme.presets.indexOf(theme) + 1) % PageTheme.presets.length];
+          await tester.ensureVisible(find.text(next.name));
+          await tester.tap(find.text(next.name));
+          await settle();
+          expect(style().themeId, next.id);
+          expect(find.text(next.name).hitTestable(), findsOneWidget);
+          Navigator.pop(context);
+          await settle();
+        }
 
         await tester.pumpWidget(const SizedBox());
         await library.destroy();

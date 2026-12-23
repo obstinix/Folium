@@ -15,7 +15,7 @@ Folium is an offline ebook reader and library for Android and iOS. It opens thir
 
 - **Library.** Covers or list, shelves, favourites, search, sorting, filters, duplicate detection, and details you can correct.
 - **Reader.** Pages or continuous scrolling, contents, search, bookmarks, highlights in four colours, notes, reading aloud, and links with a way back.
-- **Page.** Five paper colours and one you mix yourself, four typefaces, text size, line and paragraph spacing, margins and brightness.
+- **Page.** Thirteen page colours and one you mix yourself, four typefaces, text size, line and paragraph spacing, margins and brightness.
 - **Convert.** One book or many at once, with progress, cancelling and a history. An interrupted conversion never leaves half a file.
 - **Journal.** Time spent reading, and every note in one place.
 - **Private.** No account, ads or tracking. The Android app asks for no permissions, not even internet access.

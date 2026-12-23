@@ -433,7 +433,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
 
     // The page keeps its old look until the new layout has been drawn.
     final shown = _book.ready ? _book.style : style;
-    final colors = pageColors(shown.theme.paper, shown.theme.ink);
+    final colors = pageColors(shown.theme.paper, shown.theme.ink, shown.theme.second);
     final brightness = shown.theme.isDark ? Brightness.dark : Brightness.light;
     final bookmarked = _book.ready && _bookmarkHere(marks) != null;
     final busy = _book.selection != null || _editing != null;

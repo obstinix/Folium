@@ -14,6 +14,26 @@ Folium looks to the bound book: cloth, ink, paper and one red ribbon. The books 
 | Accent | `#1B5843` | `#8AC9AE` | Actions and the current choice |
 | Ribbon | `#B4372A` | `#E2705F` | Your place in a book, and bookmarks. Nothing else. |
 
+Pages have colours of their own, chosen by the reader. Eight of them add a second ink:
+
+| Page | Paper | Ink | Second ink |
+| --- | --- | --- | --- |
+| Day | `#FFFFFF` | `#16191A` | |
+| Linen | `#F1F2EC` | `#1E2421` | |
+| Sepia | `#F3E7CF` | `#3F2F1E` | |
+| Dusk | `#26302C` | `#D3DBD5` | |
+| Night | `#000000` | `#A9B2AD` | |
+| Red ink | `#FBFBF8` | `#161518` | `#C4200F` |
+| Indigo | `#FBF6E8` | `#1D2F6F` | `#3159BE` |
+| Yellowback | `#FFE9A8` | `#1A1F4F` | `#2436B8` |
+| Wisteria | `#EFE8FC` | `#2A1550` | `#6D3DB5` |
+| Blossom | `#FFE8EE` | `#4A1028` | `#A81C55` |
+| Midnight | `#15183A` | `#E4E6F7` | `#FFD166` |
+| Pine | `#103C37` | `#DCEBE4` | `#FFC187` |
+| Madder | `#3B1019` | `#F6DFDC` | `#FF9A92` |
+
+The second ink prints headings and links, and replaces the accent in the controls over the page. Text on every page has a contrast of at least 7:1; links, small text and highlighted words have at least 4.5:1. The tests check this.
+
 No gradients, glows, blur or tinted cards. Shadows appear only on menus and messages that float.
 
 ## Type

@@ -294,7 +294,7 @@ class _ReaderPageState extends State<ReaderPage> {
         overlays.add((dark ? const Color(0xFF2F5D4C) : const Color(0xFFBCDCCD), selected));
       }
     }
-    final accent = dark ? const Color(0xFF8AC9AE) : const Color(0xFF1B5843);
+    final accent = theme.accent;
     return SizedBox(
       width: size.width,
       height: book.shownHeight(widget.page) * _scale,
